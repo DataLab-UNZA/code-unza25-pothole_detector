@@ -235,3 +235,23 @@ sudo -u potholes /opt/potholes/venv/bin/python /opt/potholes/app/backend/import_
 
 **Static public map (GitHub Pages):** from `backend/`, run `python export_static.py <job id> ...`; it writes `docs/` (GeoJSON, route, crops and a Leaflet page). Commit `docs/` and push. Pages serves `main` → `/docs`.
 
+## 11. Batch-process a whole drive (many clips into one run)
+
+`batch_process.py` turns a folder of dashcam clips (including the locked `RO/` clips) into ONE job, for example one per day of driving. It is resumable: a clip already processed is skipped, so the run can be stopped (Ctrl+C) and restarted with the same command. Detections closer than 15 m are merged (the same pothole is usually seen in two or three consecutive keyframes); the most confident one is kept and its popup says how many frames saw it (`--merge-m 0` keeps all).
+
+```bash
+cd backend
+python batch_process.py ~/Projects/work/2026/vlogs/vlogs-chipata26-scheduled-dashcam-exploring_chipata-20260617/DCIM \
+       --date 20260616 --job chipata-20260616 --title "Chipata, June 16, 2026"
+```
+
+A 3-minute clip takes about 1–2 minutes on a laptop with ONNX Runtime (`pip install onnxruntime`), so allow several hours for a full day's footage. Publish only the small files (crops and GeoJSON, not `clips/`) to the server, then import:
+
+```bash
+rsync -a --exclude clips data/jobs/chipata-20260616 <server>:/tmp/
+sudo mv /tmp/chipata-20260616 /opt/potholes/app/backend/data/jobs/ && sudo chown -R potholes: /opt/potholes/app/backend/data/jobs/chipata-20260616
+sudo -u potholes /opt/potholes/venv/bin/python /opt/potholes/app/backend/import_job.py \
+     /opt/potholes/app/backend/data/jobs/chipata-20260616 --title "Chipata, June 16, 2026"
+```
+
+The static map (`export_static.py`) clusters markers and has a survey-run filter ("All survey runs" by default). Pass every job to publish in one call, as `runs.json` is rewritten each time.
