@@ -273,3 +273,15 @@ Added December 3, 2026.
 - **GPS overlay parsing:** the parser now tries every coordinate candidate in the OCR text and keeps the first pair inside Zambia, so a garbled left-hand copy no longer hides a readable right-hand copy. It also accepts `~`, `+`, `%` as the decimal point and `8` for `S`. Most remaining "GPS not parsed" frames are genuinely unreadable (glare, bright sky behind the overlay).
 - **Routes:** batch runs store one line per clip in `track.geojson`; the API now returns all of them (`tracks`, a list of lines) instead of only the first clip's line.
 - **Replacing a job:** to remove a run from the live app, delete its rows from `jobs` and `detections` in `/opt/potholes/app/backend/data/potholes.db` (as the `potholes` user) and its folder under `data/jobs/`.
+
+## 14. Map-first layout, GPS interpolation and area names
+
+Added December 3, 2026.
+
+- **Home page is the map.** `/` opens the all-runs map; the former landing text ("how it works") is in **About**. Old `/results` and `/results?job=<id>` links redirect to `/` and `/?job=<id>`.
+- **Detections list** shows 25 at a time with **Load more**; picking a pothole on the map that is further down expands the list to include it.
+- **Route spikes:** a single route point that jumps more than 1 km away and straight back (a misread GPS digit) is dropped from route lines (`services/exporter.py: despike`), in batch output, the API and the static map.
+- **GPS interpolation (new runs only):** frames whose overlay cannot be read still go through detection; their position is interpolated in video time between the nearest good fixes before and after, if those are at most 10 s apart (`MAX_GAP_S` in `services/video_processor.py`). Such detections carry `gps_interpolated` and the popup says *Position estimated from nearby GPS readings*. Stats gain `keyframes_interpolated`. On the June 16 log this would recover about 39% of the lost keyframes. Test: `python tests/test_gps_interpolation.py`.
+- **Area names:** each detection gets `province`, `district`, `constituency` and `ward` from the 2016–2021 electoral boundaries in `backend/boundaries/` (from the DataLab Zambia Electoral Geospatial Dataset, https://doi.org/10.34740/kaggle/dsv/18483094, CC BY 4.0; simplified to about 50 m, rebuilt from the dataset's GeoJSON with shapely). Lookup is pure Python (`services/admin_areas.py`), so the server needs no GIS packages. Names are stored on import; older rows are filled automatically when the API starts. Points within about 50 m of a boundary may fall on the wrong side.
+- **Area filter:** the sidebar's **Area** section has Province → District → Constituency → Ward drop-downs listing only areas with potholes (with counts). Choosing one filters the map, list and figures, draws the area's outline (`GET /api/area?level=ward|constituency|district&name=…&district=…`) and zooms to it.
+- **Static map** popups also show the ward, constituency, district and province, and it has a confidence slider that opens at 50%.
