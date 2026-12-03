@@ -12,6 +12,10 @@ export interface PotholeDetection {
   frameImage: string; // URL path served by the backend, e.g. /data/<job>/frames/frame_000030.jpg
   frameIndex?: number;
   speedKmh?: number | null;
+  jobId?: string;
+  jobTitle?: string; // survey run name (all-runs view)
+  seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
+  clip?: string | null;
 }
 
 export interface Job {
@@ -30,6 +34,12 @@ export interface Results {
   track: [number, number][]; // [lon, lat]
   mapUrl: string;
   geojsonUrl: string;
+}
+
+export interface AllResults {
+  jobs: Job[];
+  detections: PotholeDetection[];
+  tracks: Record<string, [number, number][]>; // job id -> [lon, lat]
 }
 
 export const PUBLIC_MODE = process.env.NEXT_PUBLIC_PUBLIC_MODE === "1";

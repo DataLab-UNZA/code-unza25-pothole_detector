@@ -1,7 +1,7 @@
 export default function About() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-10 w-full space-y-5 leading-relaxed">
-      <h1 className="text-3xl font-semibold tracking-tight">About the Zambia Pothole Map</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">About the Road Condition Monitor</h1>
       <p>
         This map shows potholes found automatically in ordinary dashcam footage of Zambian roads. Each frame&apos;s
         GPS overlay is read with OCR, and an object-detection model (YOLOv8) flags potholes in the image. Every
