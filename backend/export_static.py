@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 from services import db
+from services.exporter import clean_track
 
 ROOT = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser()
@@ -33,7 +34,7 @@ for job in a.jobs:
         if c:
             shutil.copy2(src / c, dst / c)
     (dst / "detections.geojson").write_text(json.dumps(gj))
-    shutil.copy2(src / "track.geojson", dst / "track.geojson")
+    (dst / "track.geojson").write_text(json.dumps(clean_track(json.loads((src / "track.geojson").read_text()))))
     ts = [f["properties"]["timestamp"] for f in gj["features"]]
     index.append({"id": job, "title": stats.get("video", job), "detections": len(gj["features"]),
                   "date": (min(ts)[:10] if ts and "T" in min(ts) else "")})
