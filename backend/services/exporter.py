@@ -22,7 +22,7 @@ def to_geojson(detections):
          "geometry": {"type": "Point", "coordinates": [d["longitude"], d["latitude"]]},
          "properties": {k: d.get(k) for k in ("id", "confidence", "timestamp", "frame_image_path", "crop_image_path",
                                               "frame_index", "video_time", "speed_kmh", "label", "bbox",
-                                              "latitude", "longitude", "clip", "seen")}}
+                                              "latitude", "longitude", "clip", "seen", "gps_interpolated")}}
         for d in detections]}
 
 

@@ -14,6 +14,7 @@ export interface PotholeDetection {
   speedKmh?: number | null;
   jobId?: string;
   jobTitle?: string; // survey run name (all-runs view)
+  gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
 }

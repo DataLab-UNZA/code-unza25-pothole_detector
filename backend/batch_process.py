@@ -49,14 +49,14 @@ for i, clip in enumerate(clips, 1):
 # Merge the clips into the job folder
 (job_dir / "crops").mkdir(exist_ok=True)
 dets, tracks, stats = [], [], {"video": a.title, "clips": 0, "total_frames": 0, "keyframes_processed": 0,
-                               "keyframes_with_gps": 0, "keyframes_skipped": 0, "detections": 0,
+                               "keyframes_with_gps": 0, "keyframes_interpolated": 0, "keyframes_skipped": 0, "detections": 0,
                                "frames_with_potholes": 0, "processing_seconds": 0.0}
 for clip in clips:
     cdir = job_dir / "clips" / clip.stem
     s = json.loads((cdir / "stats.json").read_text())
-    for k in ("total_frames", "keyframes_processed", "keyframes_with_gps", "keyframes_skipped",
-              "detections", "frames_with_potholes", "processing_seconds"):
-        stats[k] += s[k]
+    for k in ("total_frames", "keyframes_processed", "keyframes_with_gps", "keyframes_interpolated",
+              "keyframes_skipped", "detections", "frames_with_potholes", "processing_seconds"):
+        stats[k] += s.get(k, 0)
     stats["clips"] += 1
     stats.update({k: s[k] for k in ("fps", "frame_interval", "conf_threshold", "model")})
     for f in json.loads((cdir / "detections.geojson").read_text())["features"]:

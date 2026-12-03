@@ -164,7 +164,8 @@ def _detection(job_id, d):
             "confidence": d["confidence"], "timestamp": d["timestamp"],
             "frameImage": f"{base}/crops/{d['id']}.jpg" if PUBLIC_MODE else f"{base}/{d['frame_image_path']}",
             "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
-            "speedKmh": d["speed_kmh"], "seen": d.get("seen"), "clip": d.get("clip")}
+            "speedKmh": d["speed_kmh"], "seen": d.get("seen"), "clip": d.get("clip"),
+            "gpsInterpolated": bool(d.get("gps_interpolated"))}
 
 
 def _track(job_id):
