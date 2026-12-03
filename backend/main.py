@@ -4,6 +4,7 @@ Run:  uvicorn main:app --port 8000      (from the backend/ folder)
 """
 from __future__ import annotations
 
+import os
 import shutil
 import threading
 import uuid
@@ -11,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -28,6 +29,28 @@ app.mount("/data", StaticFiles(directory=db.JOBS_DIR), name="data")
 _detector: Optional[PotholeDetector] = None
 _detector_lock = threading.Lock()
 _run_lock = threading.Lock()  # one video at a time on CPU
+
+# Production settings (see deploy/). UPLOAD_TOKEN set => uploads need it; PUBLIC_MODE=1 => only crops are exposed.
+UPLOAD_TOKEN = os.environ.get("UPLOAD_TOKEN", "")
+PUBLIC_MODE = os.environ.get("PUBLIC_MODE", "0") == "1"
+MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "1024"))
+MIN_FREE_GB = float(os.environ.get("MIN_FREE_GB", "5"))
+
+
+@app.middleware("http")
+async def _hide_private_files(request, call_next):
+    """In public mode never serve uploaded videos or full frames (faces, plates); crops only."""
+    parts = request.url.path.split("/")
+    if PUBLIC_MODE and len(parts) > 3 and parts[1] == "data" and (parts[3] in ("frames", "map.html")
+                                                                    or parts[3].startswith("input.")):
+        from fastapi.responses import PlainTextResponse
+        return PlainTextResponse("Not available", status_code=404)
+    return await call_next(request)
+
+
+def _check_token(token: Optional[str]):
+    if UPLOAD_TOKEN and token != UPLOAD_TOKEN:
+        raise HTTPException(401, "Uploads are restricted to DataLab staff: a valid upload token is required")
 
 
 class PotholeDetection(BaseModel):  # data model from the original specification
@@ -59,21 +82,32 @@ def get_detector(conf: float) -> PotholeDetector:
 def health():
     try:
         d = get_detector(DEFAULTS["conf"])
-        return {"ok": True, "model": d.model_path.name, "classes": d.names}
+        return {"ok": True, "model": d.model_path.name, "classes": d.names,
+                "uploadsRestricted": bool(UPLOAD_TOKEN), "publicMode": PUBLIC_MODE}
     except FileNotFoundError as e:
         return {"ok": False, "error": str(e)}
 
 
 @app.post("/api/upload")
-async def upload(file: UploadFile = File(...)):
+async def upload(file: UploadFile = File(...), x_upload_token: Optional[str] = Header(None)):
+    _check_token(x_upload_token)
+    if shutil.disk_usage(db.JOBS_DIR).free < MIN_FREE_GB * 1e9:
+        raise HTTPException(507, "The server is low on disk space; please try again later")
     if not file.filename.lower().endswith((".mp4", ".avi", ".mov", ".mkv")):
         raise HTTPException(400, "Please upload an MP4, AVI, MOV or MKV video")
     job_id = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
     job_dir = db.JOBS_DIR / job_id
     job_dir.mkdir(parents=True)
     dest = job_dir / ("input" + Path(file.filename).suffix.lower())
+    size = 0
     with dest.open("wb") as f:
-        shutil.copyfileobj(file.file, f, length=8 * 1024 * 1024)
+        while chunk := file.file.read(8 * 1024 * 1024):
+            size += len(chunk)
+            if size > MAX_UPLOAD_MB * 1e6:
+                f.close()
+                shutil.rmtree(job_dir, ignore_errors=True)
+                raise HTTPException(413, f"Video larger than {MAX_UPLOAD_MB} MB; split it into shorter clips")
+            f.write(chunk)
     db.upsert_job(con, job_id, filename=file.filename, created_at=datetime.now().isoformat(timespec="seconds"),
                   status="uploaded", progress=0, message="Uploaded")
     return {"jobId": job_id, "filename": file.filename, "sizeMB": round(dest.stat().st_size / 1e6, 1)}
@@ -99,7 +133,8 @@ def _run(job_id: str, req: ProcessRequest):
 
 
 @app.post("/api/process")
-def process(req: ProcessRequest):
+def process(req: ProcessRequest, x_upload_token: Optional[str] = Header(None)):
+    _check_token(x_upload_token)
     job = db.get_job(con, req.jobId)
     if not job:
         raise HTTPException(404, "Unknown jobId")
@@ -140,8 +175,8 @@ def results(job_id: str):
         "job": job,
         "detections": [{"id": d["id"], "latitude": d["latitude"], "longitude": d["longitude"],
                         "confidence": d["confidence"], "timestamp": d["timestamp"],
-                        "frameImage": f"{base}/{d['frame_image_path']}",
-                        "frame_image_path": d["frame_image_path"], "frameIndex": d["frame_index"],
+                        "frameImage": f"{base}/crops/{d['id']}.jpg" if PUBLIC_MODE else f"{base}/{d['frame_image_path']}",
+                        "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
                         "speedKmh": d["speed_kmh"]} for d in dets],
         "track": track,
         "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson",

@@ -55,7 +55,7 @@ export default function PotholeMap({ detections, track, onMapReady, selectedId }
             <Popup maxWidth={360}>
               <a href={assetUrl(d.frameImage)} target="_blank" rel="noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={assetUrl(d.frameImage)} alt="Frame with detected pothole" />
+                <img src={assetUrl(d.cropImage ?? d.frameImage)} alt="Frame with detected pothole" />
               </a>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                 <b style={{ fontSize: 14 }}>Pothole detected</b>

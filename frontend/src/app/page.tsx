@@ -5,7 +5,7 @@ const steps = [
   ["2", "Keyframes", "Every 30th frame is extracted with OpenCV (capped at 300)."],
   ["3", "GPS overlay", "The speed, coordinates and time burned into each frame are read with OCR."],
   ["4", "Detection", "A YOLO model trained on potholes scans each keyframe."],
-  ["5", "Map", "Each detection becomes a marker on a map of Zambia, with the frame as evidence."],
+  ["5", "Map", "Each detection becomes a marker on a map of Zambia, with a close-up photo of the pothole."],
 ];
 
 export default function Home() {
@@ -26,8 +26,8 @@ export default function Home() {
         ))}
       </ol>
       <div className="mt-10 flex gap-4">
-        <Link href="/upload" className="rounded-lg bg-rust text-white px-5 py-3 font-medium hover:bg-orange-700 transition-colors">Upload a video</Link>
-        <Link href="/results" className="rounded-lg border border-rule bg-white px-5 py-3 font-medium hover:bg-parchment transition-colors">View results map</Link>
+        <Link href="/results" className="rounded-lg bg-rust text-white px-5 py-3 font-medium hover:bg-orange-700 transition-colors">View the pothole map</Link>
+        <Link href="/about" className="rounded-lg border border-rule bg-white px-5 py-3 font-medium hover:bg-parchment transition-colors">About this project</Link>
       </div>
     </div>
   );

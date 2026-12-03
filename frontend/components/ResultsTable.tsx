@@ -16,7 +16,7 @@ export default function ResultsTable({ detections, onSelect, selectedId }: {
               className={`group flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
                 sel ? "bg-orange-50 shadow-[inset_3px_0_0_#ea580c]" : "hover:bg-parchment"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assetUrl(d.frameImage)} alt="" loading="lazy"
+              <img src={assetUrl(d.cropImage ?? d.frameImage)} alt="" loading="lazy"
                 className="h-[54px] w-24 shrink-0 rounded-md object-cover ring-1 ring-rule" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">

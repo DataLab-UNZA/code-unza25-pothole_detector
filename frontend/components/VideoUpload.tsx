@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
-import { api, type Job } from "@/lib/api";
+import { TOKEN_KEY, api, type Job } from "@/lib/api";
 
 type Phase = "idle" | "uploading" | "processing" | "done" | "error";
 
@@ -17,6 +17,9 @@ export default function VideoUpload() {
   const [interval, setIntervalN] = useState(30);
   const [maxKeyframes, setMaxKeyframes] = useState(300);
   const [conf, setConf] = useState(0.4);
+  const [token, setToken] = useState("");
+  useEffect(() => { try { setToken(localStorage.getItem(TOKEN_KEY) ?? ""); } catch { /* ignore */ } }, []);
+  const saveToken = (t: string) => { setToken(t); try { localStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ } };
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const onDrop = useCallback((accepted: File[]) => {
@@ -59,7 +62,8 @@ export default function VideoUpload() {
       }, 1500);
     } catch (e: unknown) {
       setPhase("error");
-      setError(e instanceof Error ? e.message + " – is the backend running on port 8000?" : String(e));
+      const detail = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setError(detail ?? (e instanceof Error ? e.message + " – is the backend running?" : String(e)));
     }
   };
 
@@ -87,6 +91,11 @@ export default function VideoUpload() {
           </div>
         )}
       </div>
+
+      <label className="block text-sm">Staff upload token
+        <input type="password" value={token} onChange={(e) => saveToken(e.target.value)} disabled={busy}
+          placeholder="Issued to DataLab staff" autoComplete="off"
+          className="block w-full rounded-md border border-rule bg-white px-2.5 py-1.5 mt-1" /></label>
 
       <div className="grid grid-cols-3 gap-4 text-sm">
         <label>Every Nth frame

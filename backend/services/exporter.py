@@ -20,7 +20,7 @@ def to_geojson(detections):
     return {"type": "FeatureCollection", "features": [
         {"type": "Feature",
          "geometry": {"type": "Point", "coordinates": [d["longitude"], d["latitude"]]},
-         "properties": {k: d.get(k) for k in ("id", "confidence", "timestamp", "frame_image_path",
+         "properties": {k: d.get(k) for k in ("id", "confidence", "timestamp", "frame_image_path", "crop_image_path",
                                               "frame_index", "video_time", "speed_kmh", "label", "bbox",
                                               "latitude", "longitude")}}
         for d in detections]}
@@ -99,12 +99,12 @@ if(TRACK.length>1){const ll=TRACK.map(c=>[c[1],c[0]]);L.polyline(ll,{color:'#1f2
 const markers={};
 DATA.features.forEach((f,i)=>{const p=f.properties,ll=[p.latitude,p.longitude];bounds.push(ll);
  const m=L.circleMarker(ll,{radius:6+10*p.confidence,color:'#5a1410',weight:2,fillColor:'#b8352b',fillOpacity:.8}).addTo(map);
- m.bindPopup(`<a href="${p.frame_image_path}" target="_blank"><img src="${p.frame_image_path}" alt="Detected frame"></a>
+ m.bindPopup(`<img src="${p.crop_image_path||p.frame_image_path}" alt="Detected pothole">
   <div><b>Pothole</b> · confidence <span class="conf">${(p.confidence*100).toFixed(1)}%</span></div>
   <div>${p.timestamp}${p.speed_kmh!=null?' · '+p.speed_kmh+' km/h':''}</div>
   <div>${Math.abs(p.latitude).toFixed(6)}°${p.latitude<0?'S':'N'}, ${p.longitude.toFixed(6)}°E · video ${p.video_time||''}</div>`,{maxWidth:340});
  markers[p.id]=m;
- const li=document.createElement('li');li.innerHTML=`<img src="${p.frame_image_path}" alt=""><div><span class="conf">${(p.confidence*100).toFixed(0)}%</span> ${p.timestamp}<br><small>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}</small></div>`;
+ const li=document.createElement('li');li.innerHTML=`<img src="${p.crop_image_path||p.frame_image_path}" alt=""><div><span class="conf">${(p.confidence*100).toFixed(0)}%</span> ${p.timestamp}<br><small>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}</small></div>`;
  li.onclick=()=>{map.flyTo(ll,17,{duration:2});setTimeout(()=>m.openPopup(),2000)};document.getElementById('list').appendChild(li);});
 function fitAll(){ if(bounds.length) map.fitBounds(bounds,{padding:[40,40],maxZoom:17}); }
 fitAll();

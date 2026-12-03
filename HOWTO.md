@@ -201,3 +201,37 @@ pothole_detector-v2-20261026/
 ```
 
 If the backend runs on another port or machine, start the frontend with `NEXT_PUBLIC_API_URL=http://localhost:8001 npm run dev`.
+
+## 10. Public deployment (datalab.unza.zm/potholes and GitHub Pages)
+
+Added December 3, 2026. Live app: https://datalab.unza.zm/potholes/ · static mirror: https://datalab-unza.github.io/code-unza25-pothole_detector/
+
+**Design.** The DataLab server is small (1 vCPU, 1.9 GB RAM) and also runs the Drupal site, so the server install is lean:
+- the model runs with ONNX Runtime (`backend/models/pothole.onnx`, about 300 MB RAM) instead of PyTorch;
+- the frontend is a static Next.js export served directly by Apache, so no Node process runs;
+- uvicorn (127.0.0.1:8001) runs under systemd at the lowest priority with a 1 GB memory cap (`deploy/potholes-api.service`);
+- Apache serves `/potholes/` from `/opt/potholes/www` and proxies `/potholes/api/` and `/potholes/data/` (`deploy/apache-potholes.conf`, included in the existing `drupal-le-ssl.conf` vhost, so no DNS change);
+- uploads need the staff token (`UPLOAD_TOKEN` in `/opt/potholes/potholes.env`, shared privately); the map is public;
+- `PUBLIC_MODE=1` publishes only close-up crops of the road surface (`crops/`), never full frames or videos (faces, number plates).
+
+**Build the frontend** (on a laptop, from `frontend/`):
+
+```bash
+rm -rf out && NEXT_PUBLIC_BASE_PATH=/potholes NEXT_PUBLIC_API_URL=/potholes NEXT_PUBLIC_PUBLIC_MODE=1 npx next build
+```
+
+**Export the ONNX model** (on a laptop, in the backend environment): `python download_model.py --onnx`, then copy `models/pothole.onnx` to `/opt/potholes/app/backend/models/` on the server.
+
+**Install or update on the server:** copy `frontend/out/` to the server, then `sudo bash deploy/deploy.sh <path to out>`. It creates the `potholes` user, installs `tesseract-ocr` and the lean Python packages (`deploy/requirements-server.txt`), clones or pulls this repository into `/opt/potholes/app`, and reloads Apache after a config test. Check with `systemctl status potholes-api` and `curl -s http://127.0.0.1:8001/api/health`.
+
+**Process footage on a laptop and publish the results** (much faster than the 1-core server, where a 3-minute clip takes about 5–10 minutes):
+
+```bash
+python process_video.py <video>                         # laptop; creates data/jobs/<job id>/
+rsync -a data/jobs/<job id> <server>:/opt/potholes/app/backend/data/jobs/
+sudo -u potholes /opt/potholes/venv/bin/python /opt/potholes/app/backend/import_job.py \
+     /opt/potholes/app/backend/data/jobs/<job id> --title "Chipata, June 16, 2026"
+```
+
+**Static public map (GitHub Pages):** from `backend/`, run `python export_static.py <job id> ...`; it writes `docs/` (GeoJSON, route, crops and a Leaflet page). Commit `docs/` and push. Pages serves `main` → `/docs`.
+

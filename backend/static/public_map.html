@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zambia Pothole Map · DataLab Research Group</title>
+<meta name="description" content="Potholes detected automatically in dashcam footage of Zambian roads">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+ html,body{margin:0;height:100%;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+ header{height:52px;background:#0f172a;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px}
+ header b{font-size:15px} header span{color:#94a3b8;font-size:12px} header a{margin-left:auto;color:#cbd5e1;font-size:13px}
+ #map{position:absolute;top:52px;bottom:0;left:0;right:0}
+ .panel{position:absolute;z-index:500;top:62px;left:10px;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0003;padding:10px 12px;max-width:260px;font-size:12px}
+ .panel h3{margin:0 0 6px;font-size:13px} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+ .leaflet-popup-content img{width:240px;border-radius:6px;display:block;margin-bottom:4px}
+ #about{display:none;margin-top:8px;border-top:1px solid #e2e8f0;padding-top:8px}
+ button{font:inherit;font-size:12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<header><b>Zambia Pothole Map</b><span>DataLab Research Group</span>
+ <a href="https://datalab.unza.zm/potholes/">Live app</a></header>
+<div id="map"></div>
+<div class="panel"><h3 id="summary">Loading…</h3>
+ <div><span class="dot" style="background:#dc2626"></span>High confidence (≥70%)</div>
+ <div><span class="dot" style="background:#f97316"></span>Medium (50–69%)</div>
+ <div><span class="dot" style="background:#eab308"></span>Low (&lt;50%)</div>
+ <button onclick="var a=document.getElementById('about');a.style.display=a.style.display=='block'?'none':'block'">About</button>
+ <div id="about">Potholes found automatically by an object-detection model (YOLOv8) in ordinary dashcam footage; positions come from the dashcam's GPS overlay. Markers are model detections, not inspections, so some are wrong. Only close-ups of the road surface are published.<br><br>
+ By the <a href="https://datalab.unza.zm">DataLab Research Group</a>, extending a <a href="https://datalab.unza.zm/publications/69">2024 capstone project</a>. <a href="https://github.com/DataLab-UNZA/code-unza25-pothole_detector">Source code</a>.</div>
+</div>
+<script src="leaflet/leaflet.js"></script>
+<script>
+const col=c=>c>=0.7?'#dc2626':c>=0.5?'#f97316':'#eab308';
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri'});
+const map=L.map('map',{layers:[osm]}).setView([-13.13,27.85],6);
+L.control.layers({'OpenStreetMap':osm,'Satellite (Esri)':sat}).addTo(map);
+(async()=>{
+ const runs=await (await fetch('runs.json')).json(); const all=L.featureGroup().addTo(map); let n=0;
+ for(const r of runs){
+  const base='runs/'+r.id+'/';
+  const tr=await (await fetch(base+'track.geojson')).json();
+  L.geoJSON(tr,{style:{color:'#0f766e',weight:4,opacity:.7}}).addTo(all);
+  const gj=await (await fetch(base+'detections.geojson')).json();
+  for(const f of gj.features){const p=f.properties;n++;
+   L.circleMarker([p.latitude,p.longitude],{radius:8,color:'#fff',weight:2,fillColor:col(p.confidence),fillOpacity:.95})
+    .bindPopup(`<img src="${base+p.crop_image_path}" alt="Detected pothole"><b>${Math.round(p.confidence*100)}% confidence</b><br>${(p.timestamp||'').replace('T',' ')}<br>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`)
+    .addTo(all);}
+ }
+ document.getElementById('summary').textContent=`${n} potholes · ${runs.length} survey run${runs.length==1?'':'s'}`;
+ if(all.getLayers().length) map.fitBounds(all.getBounds(),{padding:[30,30]});
+})();
+</script>
+</body>
+</html>
