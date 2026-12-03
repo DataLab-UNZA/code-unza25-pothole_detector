@@ -263,3 +263,13 @@ Added December 3, 2026. The app was renamed **Road Condition Monitor** and moved
 - **All survey runs** is the default view of `/results` (`/results?job=<id>` opens one run). It uses `GET /api/results-all` (every finished run's detections tagged with `jobId`, plus each run's route). Markers are clustered with Leaflet.markercluster (`react-leaflet-cluster`), unclustered from zoom 17.
 - Detections now store `seen` (frames that saw the pothole) and `clip`; the columns are added to older databases automatically on start-up, and `import_job.py` fills them from `detections.geojson`. Re-import a batch job to fill them.
 - **Phones** (narrower than 1024 px): a menu button opens the navigation; below it, a run selector and a **Map | List** switch. The list holds the summary, confidence filter, navigation and detections; tapping a detection returns to the map and flies to it.
+
+## 13. Chipata publishing and quality notes
+
+Added December 3, 2026.
+
+- **Quality (Chipata, June 2026):** about 58% of raw detections score 40–50%, mostly debris, sticks and tyre marks on gravel roads; concrete kerb and divider blocks are detected even above 70%. The public map therefore **opens at 50% confidence** (the slider still goes down to the run's 40% threshold), and every detection stays in the database. Kerb blocks need model work on Zambian roads, not a higher floor.
+- **June 17 run:** 54 clips, 421 raw → 198 merged detections (15 m), 93% of keyframes geolocated. Published on the server on December 3, 2026.
+- **GPS overlay parsing:** the parser now tries every coordinate candidate in the OCR text and keeps the first pair inside Zambia, so a garbled left-hand copy no longer hides a readable right-hand copy. It also accepts `~`, `+`, `%` as the decimal point and `8` for `S`. Most remaining "GPS not parsed" frames are genuinely unreadable (glare, bright sky behind the overlay).
+- **Routes:** batch runs store one line per clip in `track.geojson`; the API now returns all of them (`tracks`, a list of lines) instead of only the first clip's line.
+- **Replacing a job:** to remove a run from the live app, delete its rows from `jobs` and `detections` in `/opt/potholes/app/backend/data/potholes.db` (as the `potholes` user) and its folder under `data/jobs/`.
