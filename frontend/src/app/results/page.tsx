@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
-import { api, assetUrl, confColour, dateOf, type Job, type PotholeDetection, type Results } from "@/lib/api";
+import { PUBLIC_MODE, api, assetUrl, confColour, dateOf, type Job, type PotholeDetection, type Results } from "@/lib/api";
 import MapSidebar from "@/components/MapSidebar";
 import ResultsTable from "@/components/ResultsTable";
 
@@ -139,15 +139,15 @@ function ResultsView() {
             <span className="ml-auto text-[11px] text-muted">click to locate</span>
           </div>
           {res ? <ResultsTable detections={shown} onSelect={select} selectedId={selected} />
-               : <div className="p-6 text-center text-sm text-muted">{jobId ? "Loading…" : "Upload a video to begin."}</div>}
+               : <div className="p-6 text-center text-sm text-muted">{jobId ? "Loading…" : "Choose a survey run above."}</div>}
         </div>
 
         {res && (
           <div className="flex gap-2 border-t border-rule bg-white px-4 py-2.5">
             <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
               href={assetUrl(res.geojsonUrl)} target="_blank" rel="noreferrer">Download GeoJSON</a>
-            <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
-              href={assetUrl(res.mapUrl)} target="_blank" rel="noreferrer">Standalone map</a>
+            {!PUBLIC_MODE && <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
+              href={assetUrl(res.mapUrl)} target="_blank" rel="noreferrer">Standalone map</a>}
           </div>
         )}
       </aside>

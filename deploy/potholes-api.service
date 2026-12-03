@@ -1,0 +1,27 @@
+# /etc/systemd/system/potholes-api.service
+[Unit]
+Description=Zambia Pothole Map API (FastAPI, ONNX Runtime)
+After=network.target
+
+[Service]
+User=potholes
+Group=potholes
+WorkingDirectory=/opt/potholes/app/backend
+EnvironmentFile=/opt/potholes/potholes.env
+ExecStart=/opt/potholes/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8001 --workers 1
+Restart=on-failure
+# Keep the Drupal site (Apache + MySQL) in charge of the small 1-core, 2 GB server
+Nice=19
+CPUWeight=20
+IOSchedulingClass=idle
+MemoryHigh=800M
+MemoryMax=1000M
+OOMScoreAdjust=900
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/potholes/app/backend/data
+
+[Install]
+WantedBy=multi-user.target

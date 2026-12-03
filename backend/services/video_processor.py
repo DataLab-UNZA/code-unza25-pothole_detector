@@ -20,6 +20,20 @@ from .pothole_detector import PotholeDetector
 DEFAULTS = dict(frame_interval=30, max_keyframes=300, conf=0.4, thumb_width=960)
 
 
+def _crop(annotated, bbox, pad=0.6, min_side=220, out_w=360):
+    """Crop around one detection (road surface only) for public display: full frames stay private."""
+    h, w = annotated.shape[:2]
+    x1, y1, x2, y2 = bbox
+    bw, bh = x2 - x1, y2 - y1
+    px, py = max(bw * pad, (min_side - bw) / 2, 0), max(bh * pad, (min_side - bh) / 2, 0)
+    X1, Y1 = max(0, int(x1 - px)), max(0, int(y1 - py))
+    X2, Y2 = min(w, int(x2 + px)), min(h, int(y2 + py))
+    c = annotated[Y1:Y2, X1:X2]
+    if c.shape[1] > out_w:
+        c = cv2.resize(c, (out_w, int(c.shape[0] * out_w / c.shape[1])))
+    return c
+
+
 def _haversine_m(a, b):
     R = 6371000.0
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
@@ -41,6 +55,8 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
     video_path, job_dir = Path(video_path), Path(job_dir)
     frames_dir = job_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
+    crops_dir = job_dir / "crops"
+    crops_dir.mkdir(exist_ok=True)
 
     log = logging.getLogger(f"job.{job_dir.name}")
     log.setLevel(logging.INFO)
@@ -87,7 +103,9 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
                 h, w = annotated.shape[:2]
                 thumb = cv2.resize(annotated, (thumb_width, int(h * thumb_width / w))) if w > thumb_width else annotated
                 cv2.imwrite(str(frames_dir / fname), thumb, [cv2.IMWRITE_JPEG_QUALITY, 82])
-            records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname})
+            crops = [_crop(annotated, d["bbox"]) for d in dets]
+            records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname,
+                            "crops": crops})
         if progress_cb:
             progress_cb(min(0.99, n_key / planned), f"Keyframe {n_key}/{planned}: {n_hits} detections so far")
         idx += 1
@@ -129,9 +147,11 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
         track.append([r.longitude, r.latitude])
         ts = (datetime.fromtimestamp(base + vt).strftime("%Y-%m-%dT%H:%M:%S") if base is not None
               else f"video+{_hms(vt)}")
-        for d in rec["dets"]:
+        for d, crop in zip(rec["dets"], rec["crops"]):
+            did = uuid.uuid4().hex[:12]
+            cv2.imwrite(str(crops_dir / f"{did}.jpg"), crop, [cv2.IMWRITE_JPEG_QUALITY, 80])
             detections.append({
-                "id": uuid.uuid4().hex[:12],
+                "id": did, "crop_image_path": f"crops/{did}.jpg",
                 "latitude": r.latitude, "longitude": r.longitude,
                 "confidence": d["confidence"], "timestamp": ts,
                 "frame_image_path": f"frames/{rec['fname']}",
