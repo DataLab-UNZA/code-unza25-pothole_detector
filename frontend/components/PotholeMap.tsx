@@ -69,6 +69,9 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId 
               </div>
               <table style={{ width: "100%", marginTop: 6, fontSize: 12, color: "#475569" }}>
                 <tbody>
+                  {([["Ward", d.ward], ["Constituency", d.constituency], ["District", d.district], ["Province", d.province]] as const)
+                    .filter(([, v]) => v).map(([k, v]) =>
+                      <tr key={k}><td>{k}</td><td style={{ textAlign: "right", color: "#0f172a" }}>{v}</td></tr>)}
                   <tr><td>Time</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.timestamp.replace("T", " ")}</td></tr>
                   <tr><td>Position</td><td style={{ textAlign: "right", color: "#0f172a" }}>
                     {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E</td></tr>

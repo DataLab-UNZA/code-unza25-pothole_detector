@@ -40,7 +40,8 @@ export default function About() {
         <a className="text-rust underline" href="https://github.com/DataLab-UNZA/code-unza25-pothole_detector">GitHub</a>.
       </p>
       <p className="text-sm text-muted">
-        Base maps © OpenStreetMap contributors and Esri. Pothole model: Samdutse/pothole-yolov8 (Hugging Face).
+        Base maps © OpenStreetMap contributors and Esri. Pothole model: Samdutse/pothole-yolov8 (Hugging Face). Ward and constituency boundaries (2016–2021):{" "}
+        <a className="underline" href="https://doi.org/10.34740/kaggle/dsv/18483094">Zambia Electoral Geospatial Dataset</a>, DataLab Research Group (CC BY 4.0).
       </p>
     </div>
   );

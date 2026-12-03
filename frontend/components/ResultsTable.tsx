@@ -36,6 +36,7 @@ export default function ResultsTable({ detections, onSelect, selectedId }: {
                     {(d.confidence * 100).toFixed(0)}%
                   </span>
                 </div>
+                {d.ward && <div className="mt-0.5 truncate text-xs text-ink">{d.ward} ward · {d.constituency}</div>}
                 <div className="mt-0.5 truncate text-xs tabular-nums text-muted">
                   {Math.abs(d.latitude).toFixed(5)}°S, {d.longitude.toFixed(5)}°E
                   {d.speedKmh != null && <> · {d.speedKmh} km/h</>}

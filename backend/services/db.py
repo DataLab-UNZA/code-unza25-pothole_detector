@@ -6,6 +6,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
+from .admin_areas import FIELDS, lookup
+
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BACKEND_DIR / "data"
 JOBS_DIR = DATA_DIR / "jobs"
@@ -20,7 +22,8 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE TABLE IF NOT EXISTS detections (
   id TEXT PRIMARY KEY, job_id TEXT, latitude REAL, longitude REAL, confidence REAL,
   timestamp TEXT, frame_image_path TEXT, frame_index INTEGER, speed_kmh INTEGER,
-  label TEXT, bbox TEXT, seen INTEGER, clip TEXT, gps_interpolated INTEGER
+  label TEXT, bbox TEXT, seen INTEGER, clip TEXT, gps_interpolated INTEGER,
+  province TEXT, district TEXT, constituency TEXT, ward TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_det_job ON detections(job_id);
 """
@@ -33,9 +36,16 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     cols = {r[1] for r in con.execute("PRAGMA table_info(detections)")}
-    for col, typ in (("seen", "INTEGER"), ("clip", "TEXT"), ("gps_interpolated", "INTEGER")):  # databases created before December 2026
+    for col, typ in (("seen", "INTEGER"), ("clip", "TEXT"), ("gps_interpolated", "INTEGER"),
+                     ("province", "TEXT"), ("district", "TEXT"), ("constituency", "TEXT"), ("ward", "TEXT")):  # databases created before December 2026
         if col not in cols:
             con.execute(f"ALTER TABLE detections ADD COLUMN {col} {typ}")
+    # Fill in area names for detections imported before December 2026
+    rows = con.execute("SELECT id, latitude, longitude FROM detections WHERE province IS NULL").fetchall()
+    for r in rows:
+        n = lookup(r["latitude"], r["longitude"])
+        con.execute("UPDATE detections SET province=?, district=?, constituency=?, ward=? WHERE id=?",
+                    (*(n[k] for k in FIELDS), r["id"]))
     con.commit()
     return con
 
@@ -75,16 +85,25 @@ def list_jobs(con):
     return out
 
 
+def _named(dets):
+    """Area names for each detection (looked up unless already present)."""
+    for d in dets:
+        if not all(k in d for k in FIELDS):
+            d.update(lookup(d["latitude"], d["longitude"]))
+    return dets
+
+
 def insert_detections(con, job_id, dets):
     with _lock:
         con.execute("DELETE FROM detections WHERE job_id=?", (job_id,))
         con.executemany(
             "INSERT INTO detections (id, job_id, latitude, longitude, confidence, timestamp, frame_image_path,"
-            " frame_index, speed_kmh, label, bbox, seen, clip, gps_interpolated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " frame_index, speed_kmh, label, bbox, seen, clip, gps_interpolated,"
+            " province, district, constituency, ward) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [(d["id"], job_id, d["latitude"], d["longitude"], d["confidence"], d["timestamp"],
               d["frame_image_path"], d["frame_index"], d.get("speed_kmh"), d.get("label"),
               json.dumps(d.get("bbox")), d.get("seen"), d.get("clip"),
-              int(bool(d.get("gps_interpolated")))) for d in dets])
+              int(bool(d.get("gps_interpolated"))), *(d[k] for k in FIELDS)) for d in _named(dets)])
         con.commit()
 
 
