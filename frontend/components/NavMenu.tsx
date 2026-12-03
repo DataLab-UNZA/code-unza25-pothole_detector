@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [["/results", "Map"], ["/about", "About"], ["/upload", "Staff upload"]] as const;
+const LINKS = [["/", "Map"], ["/about", "About"], ["/upload", "Staff upload"]] as const;
 
 export default function NavMenu() {
   const [open, setOpen] = useState(false);
@@ -16,7 +16,7 @@ export default function NavMenu() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  const cls = (href: string) => `rounded-md px-3 py-1.5 ${path?.startsWith(href) ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`;
+  const cls = (href: string) => `rounded-md px-3 py-1.5 ${(href === "/" ? path === "/" : path?.startsWith(href)) ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`;
   return (
     <>
       <div className="ml-auto hidden gap-1 text-sm md:flex">
@@ -30,7 +30,6 @@ export default function NavMenu() {
       </button>
       {open && (
         <div className="absolute inset-x-0 top-14 z-[1000] flex flex-col gap-1 border-t border-slate-700 bg-ink p-3 text-base shadow-lg md:hidden">
-          <Link href="/" className={cls("/#")}>Home</Link>
           {LINKS.map(([h, l]) => <Link key={h} href={h} className={cls(h)}>{l}</Link>)}
           <span className="px-3 pt-2 text-xs text-slate-400">DataLab Research Group</span>
         </div>

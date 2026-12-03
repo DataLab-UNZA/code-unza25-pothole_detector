@@ -1,34 +1,228 @@
-import Link from "next/link";
+"use client";
 
-const steps = [
-  ["1", "Upload", "Drag a dashcam video (MP4/AVI) on to the upload page."],
-  ["2", "Keyframes", "Every 30th frame is extracted with OpenCV (capped at 300)."],
-  ["3", "GPS overlay", "The speed, coordinates and time burned into each frame are read with OCR."],
-  ["4", "Detection", "A YOLO model trained on potholes scans each keyframe."],
-  ["5", "Map", "Each detection becomes a marker on a map of Zambia, with a close-up photo of the pothole."],
-];
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter, useSearchParams } from "next/navigation";
+import type { Map as LeafletMap } from "leaflet";
+import { PUBLIC_MODE, api, assetUrl, confColour, dateOf, type AllResults, type Job, type PotholeDetection, type Results } from "@/lib/api";
+import MapSidebar from "@/components/MapSidebar";
+import ResultsTable from "@/components/ResultsTable";
 
-export default function Home() {
+const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
+  ssr: false, loading: () => <div className="grid h-full place-items-center text-muted">Loading map…</div>,
+});
+
+function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
-      <h1 className="text-4xl font-semibold tracking-tight leading-tight">From dashcam footage to a pothole map</h1>
-      <p className="mt-4 text-lg text-muted max-w-2xl">
-        An ordinary dashcam already records where the car is. This tool turns that footage into a geolocated
-        inventory of road defects, frame by frame.
-      </p>
-      <ol className="mt-10 grid sm:grid-cols-5 gap-3">
-        {steps.map(([n, t, d]) => (
-          <li key={n} className="rounded-xl border border-rule bg-white p-4 shadow-card">
-            <div className="text-rust font-bold text-2xl">{n}</div>
-            <div className="font-bold mt-1">{t}</div>
-            <div className="text-sm text-muted mt-1">{d}</div>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-10 flex gap-4">
-        <Link href="/results" className="rounded-lg bg-rust text-white px-5 py-3 font-medium hover:bg-orange-700 transition-colors">View the pothole map</Link>
-        <Link href="/about" className="rounded-lg border border-rule bg-white px-5 py-3 font-medium hover:bg-parchment transition-colors">About this project</Link>
+    <section className="border-b border-rule px-4 py-3.5">
+      <div className="mb-2.5 flex items-center">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</h2>
+        <div className="ml-auto">{right}</div>
       </div>
+      {children}
+    </section>
+  );
+}
+
+function Kpi({ value, label, accent }: { value: React.ReactNode; label: string; accent?: boolean }) {
+  return (
+    <div className="rounded-lg border border-rule bg-white px-3 py-2.5 shadow-card">
+      <div className={`text-2xl font-semibold tabular-nums leading-tight ${accent ? "text-rust" : "text-ink"}`}>{value}</div>
+      <div className="mt-0.5 text-[11px] text-muted">{label}</div>
     </div>
   );
+}
+
+const ALL = "all";
+
+interface View {
+  detections: PotholeDetection[];
+  tracks: [number, number][][];
+  jobs: Job[]; // runs included
+  geojsonUrl?: string;
+}
+
+function RunSelect({ jobs, jobId, onChange, className = "" }: { jobs: Job[]; jobId: string; onChange: (id: string) => void; className?: string }) {
+  return (
+    <select className={`w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm font-medium outline-none focus:border-rust ${className}`}
+      value={jobId} onChange={(e) => onChange(e.target.value)} aria-label="Survey run">
+      {!jobs.length && <option value="">No processed videos yet</option>}
+      {jobs.length > 0 && <option value={ALL}>All survey runs ({jobs.length})</option>}
+      {jobs.map((j) => <option key={j.id} value={j.id}>{j.filename}</option>)}
+    </select>
+  );
+}
+
+function Legend({ compact }: { compact?: boolean }) {
+  const items: [string, number][] = [["High (≥70%)", 0.8], ["Medium (50–69%)", 0.6], ["Low (<50%)", 0.4]];
+  if (compact) return (
+    <div className="pointer-events-none absolute bottom-6 left-2 z-[400] flex gap-2 rounded-md border border-rule bg-white/95 px-2 py-1 text-[10px] shadow-card md:hidden">
+      {items.map(([l, c]) => <span key={l} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: confColour(c) }} />{l.split(" ")[0]}</span>)}
+    </div>
+  );
+  return (
+    <div className="pointer-events-none absolute bottom-6 left-3 z-[400] hidden rounded-lg border border-rule bg-white/95 px-3 py-2 text-xs shadow-card md:block">
+      <div className="mb-1 font-semibold">Pothole confidence</div>
+      {items.map(([l, c]) => (
+        <div key={l} className="flex items-center gap-2">
+          <span className="inline-block h-3 w-3 rounded-full ring-2 ring-white" style={{ background: confColour(c) }} />{l}
+        </div>
+      ))}
+      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-1 w-4 rounded bg-brand opacity-70" />Dashcam route</div>
+      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-[#b5e28c] ring-2 ring-[#6ecc39]" />Group (number = potholes)</div>
+    </div>
+  );
+}
+
+function ResultsView() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobId, setJobId] = useState<string>(params.get("job") || ALL);
+  const [data, setData] = useState<View | null>(null);
+  const [map, setMap] = useState<LeafletMap | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [minConf, setMinConf] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"map" | "list">("map");
+
+  useEffect(() => {
+    api.get<Job[]>("/api/jobs").then(({ data }) => setJobs(data.filter((j) => j.status === "done")))
+      .catch(() => setError("Cannot reach the backend. Please try again later."));
+  }, []);
+
+  useEffect(() => {
+    setData(null); setSelected(null);
+    // Start at 50% (hides the noisiest detections); the slider can still go down to the run's threshold.
+    const DEFAULT_MIN = 0.5;
+    const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
+    if (jobId === ALL) {
+      api.get<AllResults>("/api/results-all").then(({ data: r }) => {
+        const title = Object.fromEntries(r.jobs.map((j) => [j.id, j.filename]));
+        setData({ jobs: r.jobs, tracks: Object.values(r.tracks).flat(1),
+          detections: r.detections.map((d) => ({ ...d, jobTitle: d.jobId ? title[d.jobId] : undefined })) });
+        setMinConf(r.jobs.length ? floor(r.jobs) : 0);
+      }).catch(() => setError("Could not load results."));
+    } else {
+      api.get<Results>(`/api/results/${jobId}`).then(({ data: r }) => {
+        setData({ jobs: [r.job], tracks: r.tracks, detections: r.detections, geojsonUrl: r.geojsonUrl });
+        setMinConf(floor([r.job]));
+      }).catch(() => setError("Could not load results."));
+    }
+  }, [jobId]);
+
+  const changeRun = (id: string) => { setJobId(id); router.replace(id === ALL ? "/" : `/?job=${id}`); };
+  const onMapReady = useCallback((m: LeafletMap) => setMap(m), []);
+  useEffect(() => { if (tab === "map") setTimeout(() => map?.invalidateSize(), 50); }, [tab, map]);
+  const select = (d: PotholeDetection) => {
+    setSelected(d.id);
+    setTab("map");
+    setTimeout(() => { map?.invalidateSize(); map?.flyTo([d.latitude, d.longitude], 18, { duration: 1.5 }); }, 60);
+  };
+
+  const all = jobId === ALL;
+  const single = !all ? data?.jobs[0] : undefined;
+  const s = single?.stats as Record<string, string | number> | undefined;
+  const threshold = data?.jobs.length ? Math.min(...data.jobs.map((j) => Number(j.stats?.conf_threshold ?? 0))) : 0;
+  const shown = useMemo(() => (data?.detections ?? []).filter((d) => d.confidence >= minConf), [data, minConf]);
+  const sum = (k: string) => (data?.jobs ?? []).reduce((a, j) => a + Number(j.stats?.[k] ?? 0), 0);
+  const gpsPct = Math.round((sum("keyframes_with_gps") / Math.max(1, sum("keyframes_processed"))) * 100);
+  const meanConf = shown.length ? shown.reduce((a, d) => a + d.confidence, 0) / shown.length : 0;
+  const counts = {
+    high: shown.filter((d) => d.confidence >= 0.7).length,
+    med: shown.filter((d) => d.confidence >= 0.5 && d.confidence < 0.7).length,
+    low: shown.filter((d) => d.confidence < 0.5).length,
+  };
+  const recDate = shown[0] ? dateOf(shown[0].timestamp) : "";
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 top-14 flex flex-col overflow-hidden lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[minmax(0,1fr)]">
+      {/* Mobile: run selector and Map | List switch */}
+      <div className="flex shrink-0 items-center gap-2 border-b border-rule bg-white px-3 py-2 lg:hidden">
+        <RunSelect jobs={jobs} jobId={jobId} onChange={changeRun} className="min-w-0 flex-1" />
+        <div className="flex shrink-0 rounded-lg bg-parchment p-0.5 text-xs font-semibold">
+          {(["map", "list"] as const).map((t) => (
+            <button key={t} onClick={() => setTab(t)}
+              className={`rounded-md px-3 py-1.5 ${tab === t ? "bg-white text-ink shadow-card" : "text-muted"}`}>
+              {t === "map" ? "Map" : `List · ${shown.length}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <aside className={`${tab === "list" ? "flex" : "hidden"} min-h-0 flex-1 flex-col border-r border-rule bg-paper lg:flex`}>
+        <div className="hidden border-b border-rule bg-white px-4 py-3 lg:block">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted">Survey run</label>
+          <RunSelect jobs={jobs} jobId={jobId} onChange={changeRun} className="mt-1" />
+          {s && (
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+              {recDate && <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Recorded {recDate}</span>}
+              <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Model {String(s.model)}</span>
+              <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Every {String(s.frame_interval)}th frame</span>
+            </div>
+          )}
+        </div>
+        {error && <div className="mx-4 mt-2 rounded-md bg-red-50 px-2 py-1.5 text-xs text-red-700">{error}</div>}
+
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+          {data && (
+            <Section title="Summary">
+              <div className="grid grid-cols-2 gap-2">
+                <Kpi value={shown.length} label="Potholes detected" accent />
+                {all ? <Kpi value={data.jobs.length} label="Survey runs" />
+                     : <Kpi value={new Set(shown.map((d) => d.frameIndex)).size} label="Frames with potholes" />}
+                <Kpi value={`${gpsPct}%`} label={`GPS read (${sum("keyframes_with_gps")}/${sum("keyframes_processed")} keyframes)`} />
+                <Kpi value={`${(meanConf * 100).toFixed(0)}%`} label="Mean confidence" />
+              </div>
+            </Section>
+          )}
+
+          {data && (
+            <Section title="Confidence filter" right={<span className="text-xs font-semibold tabular-nums">≥ {(minConf * 100).toFixed(0)}%</span>}>
+              <input type="range" min={threshold} max={0.9} step={0.05} value={minConf}
+                onChange={(e) => setMinConf(+e.target.value)} className="w-full" aria-label="Minimum confidence" />
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                {[["High ≥70%", counts.high, 0.8], ["Medium 50–69%", counts.med, 0.6], ["Low <50%", counts.low, 0.4]].map(([l, n, c]) => (
+                  <span key={l as string} className="flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: confColour(c as number) }} />
+                    {l as string} <b className="text-ink">{n as number}</b>
+                  </span>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          <Section title="Navigate">
+            <MapSidebar map={map} onGo={() => setTab("map")} />
+          </Section>
+
+          <div className="sticky top-0 z-[1] flex items-center border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Detections</h2>
+            <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">{shown.length}</span>
+            <span className="ml-auto text-[11px] text-muted">tap to locate</span>
+          </div>
+          {data ? <ResultsTable detections={shown} onSelect={select} selectedId={selected} />
+                : <div className="p-6 text-center text-sm text-muted">Loading…</div>}
+        </div>
+
+        {data?.geojsonUrl && (
+          <div className="flex gap-2 border-t border-rule bg-white px-4 py-2.5">
+            <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
+              href={assetUrl(data.geojsonUrl)} target="_blank" rel="noreferrer">Download GeoJSON</a>
+            {!PUBLIC_MODE && single && <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
+              href={assetUrl(`/data/${single.id}/map.html`)} target="_blank" rel="noreferrer">Standalone map</a>}
+          </div>
+        )}
+      </aside>
+
+      <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
+        <PotholeMap detections={shown} tracks={data?.tracks ?? []} onMapReady={onMapReady} selectedId={selected} />
+        {data && <><Legend /><Legend compact /></>}
+      </section>
+    </div>
+  );
+}
+
+export default function ResultsPage() {
+  return <Suspense fallback={<div className="p-6">Loading…</div>}><ResultsView /></Suspense>;
 }
