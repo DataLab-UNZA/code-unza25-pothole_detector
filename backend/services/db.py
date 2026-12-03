@@ -1,0 +1,91 @@
+"""SQLite storage for jobs and detections (prototype)."""
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = BACKEND_DIR / "data"
+JOBS_DIR = DATA_DIR / "jobs"
+DB_PATH = DATA_DIR / "potholes.db"
+_lock = threading.Lock()
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY, filename TEXT, created_at TEXT, status TEXT,
+  progress REAL DEFAULT 0, message TEXT, stats TEXT
+);
+CREATE TABLE IF NOT EXISTS detections (
+  id TEXT PRIMARY KEY, job_id TEXT, latitude REAL, longitude REAL, confidence REAL,
+  timestamp TEXT, frame_image_path TEXT, frame_index INTEGER, speed_kmh INTEGER,
+  label TEXT, bbox TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_det_job ON detections(job_id);
+"""
+
+
+def connect() -> sqlite3.Connection:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(DB_PATH, check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    con.executescript(SCHEMA)
+    return con
+
+
+def upsert_job(con, job_id, **fields):
+    with _lock:
+        cur = con.execute("SELECT id FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if "stats" in fields and not isinstance(fields["stats"], str):
+            fields["stats"] = json.dumps(fields["stats"])
+        if cur is None:
+            fields["id"] = job_id
+            cols = ",".join(fields)
+            con.execute(f"INSERT INTO jobs ({cols}) VALUES ({','.join('?' * len(fields))})",
+                        tuple(fields.values()))
+        elif fields:
+            sets = ",".join(f"{k}=?" for k in fields)
+            con.execute(f"UPDATE jobs SET {sets} WHERE id=?", (*fields.values(), job_id))
+        con.commit()
+
+
+def get_job(con, job_id):
+    r = con.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+    if not r:
+        return None
+    d = dict(r)
+    d["stats"] = json.loads(d["stats"]) if d.get("stats") else None
+    return d
+
+
+def list_jobs(con):
+    rows = con.execute("SELECT * FROM jobs ORDER BY created_at DESC").fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["stats"] = json.loads(d["stats"]) if d.get("stats") else None
+        out.append(d)
+    return out
+
+
+def insert_detections(con, job_id, dets):
+    with _lock:
+        con.execute("DELETE FROM detections WHERE job_id=?", (job_id,))
+        con.executemany(
+            "INSERT INTO detections VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            [(d["id"], job_id, d["latitude"], d["longitude"], d["confidence"], d["timestamp"],
+              d["frame_image_path"], d["frame_index"], d.get("speed_kmh"), d.get("label"),
+              json.dumps(d.get("bbox"))) for d in dets])
+        con.commit()
+
+
+def get_detections(con, job_id):
+    rows = con.execute("SELECT * FROM detections WHERE job_id=? ORDER BY frame_index", (job_id,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["bbox"] = json.loads(d["bbox"]) if d.get("bbox") else None
+        out.append(d)
+    return out

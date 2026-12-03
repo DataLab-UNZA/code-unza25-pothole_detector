@@ -1,0 +1,203 @@
+# Pothole Detector v2 (rebuilt October 26, 2026) — HOW-TO
+
+Dashcam video → keyframes (OpenCV) → GPS overlay OCR (Tesseract) → YOLO pothole detection (Ultralytics, CPU) → SQLite → Leaflet map of Zambia.
+Rebuilt from `scripts-unza25-pothole_detector_project` (specification) and `notes-unza25-pothole_detector_project-presentation_notes`.
+
+All commands below are run from the repository root (`code-unza25-pothole_detector/`) unless stated otherwise.
+
+---
+
+## 1. Environment (backend)
+
+System packages (Tesseract OCR and Node.js):
+
+```bash
+sudo apt update
+sudo apt install -y tesseract-ocr nodejs npm ffmpeg
+tesseract --version     # must print 4.x or 5.x
+node --version          # must be v18.17 or newer
+```
+
+Create the virtual environment inside this project folder and install into it:
+
+```bash
+git clone https://github.com/DataLab-UNZA/code-unza25-pothole_detector.git
+cd code-unza25-pothole_detector
+python3 -m venv env-datalab_pothole_mapper_app
+source env-datalab_pothole_mapper_app/bin/activate
+pip install --upgrade pip
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r backend/requirements.txt
+```
+
+The prompt then starts with `(env-datalab_pothole_mapper_app)`. Each time you come back, run the `cd` and `source` lines again; type `deactivate` to leave.
+The CPU-only PyTorch line comes first because otherwise pip pulls about 3 GB of CUDA libraries the T14 cannot use.
+
+Check the GPS parser works on your machine (uses the real dashcam frame in `tests/`):
+
+```bash
+python tests/test_gps_parser.py
+```
+
+Expected output ends with `All GPS parser tests passed.` and shows
+`{'latitude': -15.305353, 'longitude': 28.321301, 'timestamp': '2026-02-09T13:14:16', 'speed_kmh': 52, ...}`.
+
+## 2. Frontend dependencies
+
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+## 3. Model download
+
+Default: **Samdutse/pothole-yolov8** (YOLOv8s, object detection, fine-tuned on the Smartathon pothole dataset from Roboflow Universe; model card reports mAP50 0.816, mAP50-95 0.518).
+
+```bash
+cd backend
+python download_model.py          # saves backend/models/pothole.pt and prints its classes
+cd ..
+```
+
+Equivalent direct download:
+
+```bash
+wget -O backend/models/pothole.pt https://huggingface.co/Samdutse/pothole-yolov8/resolve/main/best.pt
+```
+
+Alternative if the default is poor on Lusaka footage: **keremberke/yolov8s-pothole-segmentation** (YOLOv8s segmentation, 23.8 MB; the backend uses its boxes):
+
+```bash
+cd backend && python download_model.py --alt && cd ..
+```
+
+Licence: neither model card states a licence. Both were trained with Ultralytics YOLOv8, which is AGPL-3.0, so treat the weights as AGPL-3.0 (fine for research and teaching demonstrations; do not ship them in closed-source software). Model pages:
+https://huggingface.co/Samdutse/pothole-yolov8 and https://huggingface.co/keremberke/yolov8s-pothole-segmentation
+
+Any other Ultralytics `.pt` (e.g. the capstone `best.pt`, or one trained in Colab) can be dropped in as `backend/models/pothole.pt`, or used without copying via `POTHOLE_MODEL=/full/path/best.pt`.
+
+Quick visual check of the model on the clip (the command from the original notes; opens a live window, press `q` to stop):
+
+```bash
+yolo predict model=backend/models/pothole.pt source="$(find ~ -name sample-unza25-pothole_detector-central_street_to_great_east_road.mp4 -print -quit)" save=False show=True conf=0.4
+```
+
+### Fallback: train your own on Colab
+
+`colab/train_pothole_yolo11n-colab-20261026.ipynb` — upload it to Colab, set the runtime to T4 GPU, Run all. It asks for a Roboflow API key (free account → Settings → API Keys), downloads Roboflow Universe `nyamuu/potholeyolov8-bmpsd` v1 (780 images, CC BY 4.0), trains YOLO11n for 60 epochs (about 15–25 minutes on a T4), prints mAP50, and saves `MyDrive/pothole_detector-v2/pothole-yolo11n-best.pt`. Copy that file to `backend/models/pothole.pt`.
+
+## 4. Run (two commands, two terminals)
+
+Terminal 1 — backend (activate the environment first):
+
+```bash
+source env-datalab_pothole_mapper_app/bin/activate
+cd backend && uvicorn main:app --port 8000
+```
+
+Terminal 2 — frontend:
+
+```bash
+cd frontend && npm run dev
+```
+
+Open http://localhost:3000. API documentation: http://localhost:8000/docs. Model check: http://localhost:8000/api/health.
+
+## 5. Process the sample video
+
+### Command line (no upload, no browser needed)
+
+```bash
+source env-datalab_pothole_mapper_app/bin/activate
+cd backend
+python process_video.py "$(find ~ -name sample-unza25-pothole_detector-central_street_to_great_east_road.mp4 -print -quit)"
+```
+
+It prints progress, then the paths of `map.html` and `detections.geojson`. The job also appears on the web Results page (the backend does not need to be running while you do this).
+
+Defaults (demo-safe): every 30th frame, at most 300 keyframes, confidence ≥ 0.4, frames whose GPS cannot be read, or whose position is more than ~300 m from the median of the neighbouring keyframes (an OCR digit error), are skipped and listed in `skipped_frames.json` and `processing.log`. Override with `--interval 15 --max-keyframes 300 --conf 0.3`. The 4 min 25 s clip at 30 fps gives about 265 keyframes.
+
+### Web upload
+
+Uploading the full clip works, but a one-minute cut is quicker for a live demonstration:
+
+```bash
+SRC="$(find ~ -name sample-unza25-pothole_detector-central_street_to_great_east_road.mp4 -print -quit)"
+ffmpeg -i "$SRC" -ss 00:00:00 -t 00:01:00 -c copy ~/Videos/sample-unza25-pothole_detector-first_minute.mp4
+```
+
+Then go to http://localhost:3000/upload, drop the file, press **Detect potholes**; the page moves to the map automatically when processing finishes.
+
+## 6. Where the outputs are
+
+Each run creates its own folder under `backend/data/jobs/`, named by date and time (the command line prints its path), containing:
+
+| File | Purpose |
+|---|---|
+| `map.html` | Standalone Leaflet map (no build step, Leaflet bundled locally). Double-click to open; works even if Next.js fails. |
+| `detections.geojson` | One point per detection: id, latitude, longitude, confidence, timestamp, frame_image_path, speed, video time. Opens in QGIS or geojson.io. |
+| `track.geojson` | The dashcam route (all keyframes with readable GPS). |
+| `frames/*.jpg` | Annotated keyframes that contain potholes (boxes drawn). |
+| `stats.json`, `processing.log`, `skipped_frames.json` | Run summary, per-frame log, frames skipped for unreadable or implausible GPS. |
+
+All detections are also stored in SQLite: `backend/data/potholes.db` (tables `jobs`, `detections`).
+
+Open the newest standalone map from the project folder:
+
+```bash
+xdg-open "$(ls -td backend/data/jobs/*/ | head -1)map.html"
+```
+
+## 7. Screenshot-worthy screens
+
+1. **Home page** — http://localhost:3000 : the five-step pipeline.
+2. **Upload page** — http://localhost:3000/upload : drag-and-drop zone, settings, progress bar while processing.
+3. **Map with markers** — http://localhost:3000/results : red markers (size = confidence) along the dashed dashcam route; statistics and the Province / Search / GPS tabs on the left.
+4. **Marker popup** — click any marker (or a row in the table, which flies to it): the annotated frame, confidence, overlay timestamp, speed and coordinates.
+5. **Detected frame** — click the image in a popup to open the full annotated frame with the bounding box.
+6. **Fallback map** — `map.html` from section 6, same markers and popups.
+
+
+## 8. Known limitations
+
+- **Detection quality is unverified on Lusaka footage.** No precision or recall has yet been measured on Zambian footage. Check a clip with the `yolo predict … show=True` command; if it misses obvious potholes, lower `--conf` to 0.25, switch to the alternative model, or fine-tune with the Colab notebook.
+- **The models were trained elsewhere** (Saudi and mixed public imagery), not on Zambian roads; expect false positives on shadows, patches and speed humps and misses on water-filled potholes.
+- **OCR**: tested on a real dashcam frame (`52 KM/H S15.305353 E28.321301 … 09/02/2026 13:14:16`, date on the right) and on the spec format (`49 KM/H S15.39546 E28.34733 29/03/2024 08:35:17`, all on the left). A frame whose overlay cannot be read is skipped and logged; readings that imply a jump of more than 60 m/s are treated as OCR errors.
+- **Location accuracy** is that of the dashcam GPS (a few metres) and marks the car's position, not the pothole's, which is typically 5–20 m ahead.
+- **Several boxes in one frame** become several markers at the same point.
+- **Not built** (as in the original notes' "next phase"): clustering, filtering by confidence/date/province, statistics dashboard, export from the UI, real-time processing.
+- **Map tiles and place search need internet.** The default base map is Esri Streets, with Esri Satellite and OpenStreetMap selectable top right (Esri needs no API key; CARTO now does). OpenStreetMap's own servers refuse `map.html` opened from disk (403 \"Access blocked\"); it works when the same page is opened through the backend, which is what the "Standalone map.html" link on the web Results page does. Without internet, markers, route and popups still display on a grey background.
+- **One video at a time**; processing is CPU-only. Uploads of large clips go straight to the backend; the command-line route avoids the upload altogether.
+
+## 9. Project layout
+
+```
+pothole_detector-v2-20261026/
+├── HOWTO.md
+├── environment.yml                      # conda alternative: conda env create -f environment.yml
+├── backend/                             # FastAPI
+│   ├── main.py                          # POST /api/upload, POST /api/process, GET /api/results/{jobId}, /api/status, /api/jobs
+│   ├── process_video.py                 # command-line processing
+│   ├── download_model.py
+│   ├── requirements.txt
+│   ├── services/
+│   │   ├── video_processor.py           # keyframes, GPS, detection, outputs
+│   │   ├── pothole_detector.py          # Ultralytics YOLO wrapper (detect or segment weights)
+│   │   ├── gps_parser.py                # Tesseract OCR + tolerant regex
+│   │   ├── exporter.py                  # detections.geojson, track.geojson, map.html
+│   │   └── db.py                        # SQLite
+│   ├── static/leaflet/                  # Leaflet 1.9.4 (BSD-2-Clause) for map.html
+│   └── models/                          # pothole.pt goes here
+├── frontend/                            # Next.js 14 + TypeScript + Tailwind + react-leaflet + react-dropzone
+│   ├── src/app/{page,upload/page,results/page}.tsx
+│   ├── components/{VideoUpload,PotholeMap,MapSidebar,ResultsTable}.tsx
+│   └── lib/api.ts                       # API base URL, data types, province zoom levels
+├── colab/train_pothole_yolo11n-colab-20261026.ipynb
+└── tests/
+    ├── frame_sample.png                 # the real dashcam frame used for OCR testing
+    ├── test_gps_parser.py
+    └── make_smoke_test_video.py         # synthetic clip for testing the plumbing only, not detection
+```
+
+If the backend runs on another port or machine, start the frontend with `NEXT_PUBLIC_API_URL=http://localhost:8001 npm run dev`.
