@@ -5,3 +5,4 @@ frontend/.next/
 __pycache__/
 backend/models/*.onnx
 frontend/out/
+frontend/*.zip
