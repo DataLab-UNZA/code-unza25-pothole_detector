@@ -158,26 +158,38 @@ def jobs():
     return db.list_jobs(con)
 
 
+def _detection(job_id, d):
+    base = f"/data/{job_id}"
+    return {"id": d["id"], "jobId": job_id, "latitude": d["latitude"], "longitude": d["longitude"],
+            "confidence": d["confidence"], "timestamp": d["timestamp"],
+            "frameImage": f"{base}/crops/{d['id']}.jpg" if PUBLIC_MODE else f"{base}/{d['frame_image_path']}",
+            "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
+            "speedKmh": d["speed_kmh"], "seen": d.get("seen"), "clip": d.get("clip")}
+
+
+def _track(job_id):
+    import json
+    track_file = db.JOBS_DIR / job_id / "track.geojson"
+    if not track_file.exists():
+        return []
+    feats = json.loads(track_file.read_text()).get("features", [])
+    return feats[0]["geometry"]["coordinates"] if feats else []
+
+
 @app.get("/api/results/{job_id}")
 def results(job_id: str):
     job = db.get_job(con, job_id)
     if not job:
         raise HTTPException(404, "Unknown jobId")
-    dets = db.get_detections(con, job_id)
-    track_file = db.JOBS_DIR / job_id / "track.geojson"
-    track = []
-    if track_file.exists():
-        import json
-        feats = json.loads(track_file.read_text()).get("features", [])
-        track = feats[0]["geometry"]["coordinates"] if feats else []
     base = f"/data/{job_id}"
-    return {
-        "job": job,
-        "detections": [{"id": d["id"], "latitude": d["latitude"], "longitude": d["longitude"],
-                        "confidence": d["confidence"], "timestamp": d["timestamp"],
-                        "frameImage": f"{base}/crops/{d['id']}.jpg" if PUBLIC_MODE else f"{base}/{d['frame_image_path']}",
-                        "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
-                        "speedKmh": d["speed_kmh"]} for d in dets],
-        "track": track,
-        "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson",
-    }
+    return {"job": job, "detections": [_detection(job_id, d) for d in db.get_detections(con, job_id)],
+            "track": _track(job_id), "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson"}
+
+
+@app.get("/api/results-all")
+def results_all():
+    """Every finished survey run on one map: detections tagged with their run, plus each run's route."""
+    jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
+    return {"jobs": jobs,
+            "detections": [_detection(j["id"], d) for j in jobs for d in db.get_detections(con, j["id"])],
+            "tracks": {j["id"]: _track(j["id"]) for j in jobs}}

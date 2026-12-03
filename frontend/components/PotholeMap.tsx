@@ -3,31 +3,33 @@
 import { useEffect } from "react";
 import { CircleMarker, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import type { Map as LeafletMap, LatLngTuple } from "leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 import { assetUrl, confColour, confLabel, type PotholeDetection } from "@/lib/api";
 
 interface Props {
   detections: PotholeDetection[];
-  track: [number, number][];
+  tracks: [number, number][][];
   onMapReady: (m: LeafletMap) => void;
   selectedId?: string | null;
 }
 
-function FitBounds({ detections, track }: { detections: PotholeDetection[]; track: [number, number][] }) {
+function FitBounds({ detections, tracks }: { detections: PotholeDetection[]; tracks: [number, number][][] }) {
   const map = useMap();
   useEffect(() => {
     const pts: LatLngTuple[] = [
-      ...track.map(([lon, lat]) => [lat, lon] as LatLngTuple),
+      ...tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple),
       ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
     ];
     if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
-  }, [detections, track, map]);
+  }, [detections, tracks, map]);
   return null;
 }
 
-export default function PotholeMap({ detections, track, onMapReady, selectedId }: Props) {
+export default function PotholeMap({ detections, tracks, onMapReady, selectedId }: Props) {
+  const small = typeof window !== "undefined" && window.innerWidth < 768;
   return (
     <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
-      <LayersControl position="topright" collapsed={false}>
+      <LayersControl position="topright" collapsed={small}>
         <LayersControl.BaseLayer name="Streets (Esri)">
           <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
             attribution="Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors" maxZoom={19} />
@@ -41,12 +43,13 @@ export default function PotholeMap({ detections, track, onMapReady, selectedId }
             attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
         </LayersControl.BaseLayer>
       </LayersControl>
-      {track.length > 1 && (
-        <Polyline positions={track.map(([lon, lat]) => [lat, lon] as LatLngTuple)}
+      {tracks.filter((t) => t.length > 1).map((t, i) => (
+        <Polyline key={i} positions={t.map(([lon, lat]) => [lat, lon] as LatLngTuple)}
           pathOptions={{ color: "#0f766e", weight: 5, opacity: 0.6, lineCap: "round" }}>
           <Tooltip>Dashcam route</Tooltip>
         </Polyline>
-      )}
+      ))}
+      <MarkerClusterGroup chunkedLoading maxClusterRadius={45} disableClusteringAtZoom={17} showCoverageOnHover={false}>
       {detections.map((d) => {
         const sel = d.id === selectedId;
         return (
@@ -69,6 +72,8 @@ export default function PotholeMap({ detections, track, onMapReady, selectedId }
                   <tr><td>Time</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.timestamp.replace("T", " ")}</td></tr>
                   <tr><td>Position</td><td style={{ textAlign: "right", color: "#0f172a" }}>
                     {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E</td></tr>
+                  {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.seen} frames</td></tr>}
+                  {d.jobTitle && <tr><td>Survey run</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.jobTitle}</td></tr>}
                   {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.speedKmh} km/h</td></tr>}
                 </tbody>
               </table>
@@ -76,7 +81,8 @@ export default function PotholeMap({ detections, track, onMapReady, selectedId }
           </CircleMarker>
         );
       })}
-      <FitBounds detections={detections} track={track} />
+      </MarkerClusterGroup>
+      <FitBounds detections={detections} tracks={tracks} />
     </MapContainer>
   );
 }

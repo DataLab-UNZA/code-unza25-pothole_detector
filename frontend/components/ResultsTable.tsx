@@ -31,6 +31,9 @@ export default function ResultsTable({ detections, onSelect, selectedId }: {
                   {Math.abs(d.latitude).toFixed(5)}°S, {d.longitude.toFixed(5)}°E
                   {d.speedKmh != null && <> · {d.speedKmh} km/h</>}
                 </div>
+                {(d.jobTitle || (d.seen ?? 0) > 1) && <div className="truncate text-[11px] text-muted">
+                  {d.jobTitle}{d.jobTitle && (d.seen ?? 0) > 1 && " · "}{(d.seen ?? 0) > 1 && `seen in ${d.seen} frames`}
+                </div>}
               </div>
             </button>
           </li>

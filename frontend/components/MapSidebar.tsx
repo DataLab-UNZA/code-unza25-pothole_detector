@@ -6,14 +6,14 @@ import { PROVINCES } from "@/lib/api";
 
 type Tab = "Province" | "Place" | "Coordinates";
 
-export default function MapSidebar({ map }: { map: LeafletMap | null }) {
+export default function MapSidebar({ map, onGo }: { map: LeafletMap | null; onGo?: () => void }) {
   const [tab, setTab] = useState<Tab>("Province");
   const [q, setQ] = useState("");
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
-  const fly = (la: number, lo: number, z: number) => { map?.flyTo([la, lo], z, { duration: 2 }); };
+  const fly = (la: number, lo: number, z: number) => { onGo?.(); setTimeout(() => { map?.invalidateSize(); map?.flyTo([la, lo], z, { duration: 2 }); }, 60); };
 
   const search = async () => {
     setMsg(null);
