@@ -23,8 +23,8 @@ ZM_LON = (21.8, 33.8)
 
 _D = r"[0-9OoQDlI|iTt]"          # characters OCR returns for digits
 _CD = r"[0-9OoQDlI|iTt/]"        # coordinate digits: also '/' which Tesseract returns for '7'
-_SEP = r"\s*(?:[.:,;·'\-]{1,2}|\s)\s*"  # what OCR returns for the decimal point ('.', '..', ':', ' ')
-LAT_RE = re.compile(rf"([SsNn5$§])\s*({_CD}{{1,2}}){_SEP}({_CD}{{3,7}})")
+_SEP = r"\s*(?:[.:,;·'\-+~%]{1,2}|\s)\s*"  # what OCR returns for the decimal point ('.', '..', ':', ' ')
+LAT_RE = re.compile(rf"([SsNn5$§8])\s*({_CD}{{1,2}}){_SEP}({_CD}{{3,7}})")
 LON_RE = re.compile(rf"([EeFfWw3£€B])\s*({_CD}{{1,3}}){_SEP}({_CD}{{3,7}})")
 # Fallback when the hemisphere letters are lost: two decimal numbers in a row
 PAIR_RE = re.compile(rf"({_CD}{{1,2}}){_SEP}({_CD}{{4,7}})\s+\S?\s*({_CD}{{2,3}}){_SEP}({_CD}{{4,7}})")
@@ -67,19 +67,24 @@ def parse_overlay_text(text: str) -> Optional[GPSReading]:
     """Parse OCR text of the overlay. Returns None if no plausible coordinates."""
     t = " ".join(text.split())
     lat = lon = None
-    m_lat, m_lon = LAT_RE.search(t), None
-    if m_lat:
-        m_lon = LON_RE.search(t, m_lat.end())
-    if m_lat and m_lon:
-        lat = float(f"{_fix_int(_num(m_lat.group(2)), 8.0, 18.6)}.{_num(m_lat.group(3))}")
-        lon = float(f"{_fix_int(_num(m_lon.group(2)), 21.8, 33.8)}.{_num(m_lon.group(3))}")
-        if m_lat.group(1) in "Nn":
-            pass  # northern hemisphere, keep positive
-        else:
-            lat = -lat  # S, 5, $, § -> south
-        if m_lon.group(1) in "Ww":
-            lon = -lon
-    else:
+    # The overlay is often read twice (left and right copies) and the first copy may be garbled,
+    # so try every latitude candidate with the nearest longitude after it, and keep the first
+    # pair that falls inside Zambia.
+    for m_lat in LAT_RE.finditer(t):
+        m_lon = LON_RE.search(t, m_lat.end(), m_lat.end() + 25)
+        if not m_lon:
+            continue
+        try:
+            la = float(f"{_fix_int(_num(m_lat.group(2)), 8.0, 18.6)}.{_num(m_lat.group(3))}")
+            lo = float(f"{_fix_int(_num(m_lon.group(2)), 21.8, 33.8)}.{_num(m_lon.group(3))}")
+        except ValueError:
+            continue
+        la = la if m_lat.group(1) in "Nn" else -la   # S, 5, $, §, 8 -> south
+        lo = -lo if m_lon.group(1) in "Ww" else lo
+        if ZM_LAT[0] <= la <= ZM_LAT[1] and ZM_LON[0] <= lo <= ZM_LON[1]:
+            lat, lon = la, lo
+            break
+    if lat is None:
         m = PAIR_RE.search(t)
         if m:  # assume S/E (Zambia) when letters were lost
             lat = -float(f"{_num(m.group(1))}.{_num(m.group(2))}")

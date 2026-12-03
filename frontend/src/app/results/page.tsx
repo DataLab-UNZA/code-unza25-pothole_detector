@@ -82,7 +82,7 @@ function ResultsView() {
   const [data, setData] = useState<View | null>(null);
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [minConf, setMinConf] = useState(0);
+  const [minConf, setMinConf] = useState(0.5); // public default: hide the noisiest (<50%) detections; slider still goes lower
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"map" | "list">("map");
 
