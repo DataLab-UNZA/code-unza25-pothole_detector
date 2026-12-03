@@ -1,0 +1,160 @@
+"""Video -> keyframes -> GPS overlay OCR -> YOLO -> detections (+ GeoJSON and standalone map.html)."""
+from __future__ import annotations
+
+import json
+import logging
+import math
+import statistics
+from datetime import datetime
+import time
+import uuid
+from pathlib import Path
+from typing import Callable, Optional
+
+import cv2
+
+from .exporter import write_outputs
+from .gps_parser import read_overlay
+from .pothole_detector import PotholeDetector
+
+DEFAULTS = dict(frame_interval=30, max_keyframes=300, conf=0.4, thumb_width=960)
+
+
+def _haversine_m(a, b):
+    R = 6371000.0
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(h))
+
+
+def _hms(seconds: float) -> str:
+    s = int(seconds)
+    return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+
+def process_video(video_path: str | Path, job_dir: str | Path, detector: PotholeDetector,
+                  frame_interval: int = DEFAULTS["frame_interval"],
+                  max_keyframes: int = DEFAULTS["max_keyframes"],
+                  thumb_width: int = DEFAULTS["thumb_width"],
+                  title: Optional[str] = None,
+                  progress_cb: Optional[Callable[[float, str], None]] = None) -> dict:
+    video_path, job_dir = Path(video_path), Path(job_dir)
+    frames_dir = job_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+
+    log = logging.getLogger(f"job.{job_dir.name}")
+    log.setLevel(logging.INFO)
+    log.handlers.clear()
+    fh = logging.FileHandler(job_dir / "processing.log", mode="w")
+    fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    log.addHandler(fh)
+    log.addHandler(logging.StreamHandler())
+
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open video {video_path}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    planned = min(max_keyframes, max(1, total // frame_interval + 1)) if total else max_keyframes
+    log.info("Video %s: %d frames @ %.2f fps; every %dth frame, cap %d keyframes, conf %.2f, model %s",
+             video_path.name, total, fps, frame_interval, max_keyframes, detector.conf, detector.model_path.name)
+
+    records, skipped = [], []
+    idx, n_key, n_hits, t0 = 0, 0, 0, time.time()
+    # Pass 1: OCR + detection on every keyframe
+    while n_key < max_keyframes:
+        ok = cap.grab()
+        if not ok:
+            break
+        if idx % frame_interval:
+            idx += 1
+            continue
+        ok, frame = cap.retrieve()
+        if not ok:
+            break
+        n_key += 1
+        vt = idx / fps
+        reading, raw = read_overlay(frame)
+        if reading is None:
+            skipped.append({"frame_index": idx, "video_time": _hms(vt), "reason": "gps_unparsed", "ocr": raw})
+            log.warning("frame %d (%s): GPS not parsed; skipped. OCR=%r", idx, _hms(vt), raw[:120])
+        else:
+            dets, annotated = detector.detect(frame)
+            fname = None
+            if dets:
+                n_hits += len(dets)
+                fname = f"frame_{idx:06d}.jpg"
+                h, w = annotated.shape[:2]
+                thumb = cv2.resize(annotated, (thumb_width, int(h * thumb_width / w))) if w > thumb_width else annotated
+                cv2.imwrite(str(frames_dir / fname), thumb, [cv2.IMWRITE_JPEG_QUALITY, 82])
+            records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname})
+        if progress_cb:
+            progress_cb(min(0.99, n_key / planned), f"Keyframe {n_key}/{planned}: {n_hits} detections so far")
+        idx += 1
+    cap.release()
+
+    # Pass 2a: reject positions far from the median of neighbouring keyframes (OCR digit errors)
+    good = []
+    for i, rec in enumerate(records):
+        nb = [records[j] for j in range(max(0, i - 5), min(len(records), i + 6)) if j != i]
+        if len(nb) >= 3:
+            mlat = statistics.median(n["r"].latitude for n in nb)
+            mlon = statistics.median(n["r"].longitude for n in nb)
+            dt = statistics.median(abs(n["vt"] - rec["vt"]) for n in nb)
+            dist = _haversine_m((mlat, mlon), (rec["r"].latitude, rec["r"].longitude))
+            limit = 300.0 + 35.0 * dt
+            if dist > limit:
+                skipped.append({"frame_index": rec["idx"], "video_time": _hms(rec["vt"]), "reason": "gps_outlier",
+                                "ocr": rec["raw"], "distance_from_neighbours_m": round(dist)})
+                log.warning("frame %d (%s): GPS %.0f m from neighbours (> %.0f m); treated as OCR error, skipped",
+                            rec["idx"], _hms(rec["vt"]), dist, limit)
+                if rec["fname"]:
+                    (frames_dir / rec["fname"]).unlink(missing_ok=True)
+                continue
+        good.append(rec)
+
+    # Pass 2b: overlay clock = median(OCR time - video time) + video time (fixes misread seconds)
+    offsets = []
+    for rec in good:
+        if rec["r"].timestamp:
+            try:
+                offsets.append(datetime.fromisoformat(rec["r"].timestamp).timestamp() - rec["vt"])
+            except ValueError:
+                pass
+    base = statistics.median(offsets) if offsets else None
+
+    detections, track = [], []
+    for rec in good:
+        r, vt = rec["r"], rec["vt"]
+        track.append([r.longitude, r.latitude])
+        ts = (datetime.fromtimestamp(base + vt).strftime("%Y-%m-%dT%H:%M:%S") if base is not None
+              else f"video+{_hms(vt)}")
+        for d in rec["dets"]:
+            detections.append({
+                "id": uuid.uuid4().hex[:12],
+                "latitude": r.latitude, "longitude": r.longitude,
+                "confidence": d["confidence"], "timestamp": ts,
+                "frame_image_path": f"frames/{rec['fname']}",
+                "frame_index": rec["idx"], "video_time": _hms(vt), "speed_kmh": r.speed_kmh,
+                "label": d["label"], "bbox": d["bbox"],
+            })
+        if rec["dets"]:
+            log.info("frame %d (%s) %s: %d detection(s), max conf %.2f", rec["idx"], _hms(vt), ts,
+                     len(rec["dets"]), max(d["confidence"] for d in rec["dets"]))
+    skipped.sort(key=lambda x: x["frame_index"])
+
+    stats = {
+        "video": title or video_path.name, "fps": round(fps, 2), "total_frames": total,
+        "keyframes_processed": n_key, "keyframes_with_gps": len(track),
+        "keyframes_skipped": len(skipped), "detections": len(detections),
+        "frames_with_potholes": len({d["frame_index"] for d in detections}),
+        "frame_interval": frame_interval, "max_keyframes": max_keyframes, "conf_threshold": detector.conf,
+        "model": detector.model_path.name, "processing_seconds": round(time.time() - t0, 1),
+    }
+    (job_dir / "skipped_frames.json").write_text(json.dumps(skipped, indent=2))
+    write_outputs(job_dir, detections, track, stats, title=title or video_path.stem)
+    log.info("Done: %s", json.dumps(stats))
+    for h in list(log.handlers):
+        h.close()
+        log.removeHandler(h)
+    return {"detections": detections, "track": track, "stats": stats, "skipped": skipped}

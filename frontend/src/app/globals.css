@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { -webkit-font-smoothing: antialiased; }
+.leaflet-container { font-family: Inter, ui-sans-serif, system-ui, "Segoe UI", Roboto, Ubuntu, sans-serif; background: #e5e7eb; }
+.leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.25); }
+.leaflet-popup-content { width: 340px !important; margin: 10px 12px; font-size: 13px; line-height: 1.45; color: #0f172a; }
+.leaflet-popup-content img { width: 100%; border-radius: 6px; cursor: zoom-in; display: block; }
+.leaflet-control-layers { border-radius: 8px !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 1px 3px rgba(15,23,42,.12) !important; font-size: 12px; padding: 6px 10px !important; }
+.leaflet-bar { border-radius: 8px !important; overflow: hidden; border: 1px solid #e2e8f0 !important; box-shadow: 0 1px 3px rgba(15,23,42,.12) !important; }
+input[type="range"] { accent-color: #ea580c; }
+.scroll-thin::-webkit-scrollbar { width: 8px; } .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }

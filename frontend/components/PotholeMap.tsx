@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect } from "react";
+import { CircleMarker, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import type { Map as LeafletMap, LatLngTuple } from "leaflet";
+import { assetUrl, confColour, confLabel, type PotholeDetection } from "@/lib/api";
+
+interface Props {
+  detections: PotholeDetection[];
+  track: [number, number][];
+  onMapReady: (m: LeafletMap) => void;
+  selectedId?: string | null;
+}
+
+function FitBounds({ detections, track }: { detections: PotholeDetection[]; track: [number, number][] }) {
+  const map = useMap();
+  useEffect(() => {
+    const pts: LatLngTuple[] = [
+      ...track.map(([lon, lat]) => [lat, lon] as LatLngTuple),
+      ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
+    ];
+    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
+  }, [detections, track, map]);
+  return null;
+}
+
+export default function PotholeMap({ detections, track, onMapReady, selectedId }: Props) {
+  return (
+    <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
+      <LayersControl position="topright" collapsed={false}>
+        <LayersControl.BaseLayer name="Streets (Esri)">
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+            attribution="Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors" maxZoom={19} />
+        </LayersControl.BaseLayer>
+        <LayersControl.BaseLayer name="Satellite (Esri)">
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics" maxZoom={19} />
+        </LayersControl.BaseLayer>
+        <LayersControl.BaseLayer checked name="OpenStreetMap">
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
+        </LayersControl.BaseLayer>
+      </LayersControl>
+      {track.length > 1 && (
+        <Polyline positions={track.map(([lon, lat]) => [lat, lon] as LatLngTuple)}
+          pathOptions={{ color: "#0f766e", weight: 5, opacity: 0.6, lineCap: "round" }}>
+          <Tooltip>Dashcam route</Tooltip>
+        </Polyline>
+      )}
+      {detections.map((d) => {
+        const sel = d.id === selectedId;
+        return (
+          <CircleMarker key={d.id} center={[d.latitude, d.longitude]} radius={sel ? 11 : 7 + 6 * d.confidence}
+            pathOptions={{ color: sel ? "#0f172a" : "#ffffff", weight: sel ? 3 : 2, fillColor: confColour(d.confidence), fillOpacity: 0.95 }}>
+            <Popup maxWidth={360}>
+              <a href={assetUrl(d.frameImage)} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={assetUrl(d.frameImage)} alt="Frame with detected pothole" />
+              </a>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
+                <b style={{ fontSize: 14 }}>Pothole detected</b>
+                <span style={{ marginLeft: "auto", background: confColour(d.confidence), color: "#fff", borderRadius: 999,
+                  padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>
+                  {confLabel(d.confidence)} · {(d.confidence * 100).toFixed(1)}%
+                </span>
+              </div>
+              <table style={{ width: "100%", marginTop: 6, fontSize: 12, color: "#475569" }}>
+                <tbody>
+                  <tr><td>Time</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.timestamp.replace("T", " ")}</td></tr>
+                  <tr><td>Position</td><td style={{ textAlign: "right", color: "#0f172a" }}>
+                    {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E</td></tr>
+                  {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.speedKmh} km/h</td></tr>}
+                </tbody>
+              </table>
+            </Popup>
+          </CircleMarker>
+        );
+      })}
+      <FitBounds detections={detections} track={track} />
+    </MapContainer>
+  );
+}
