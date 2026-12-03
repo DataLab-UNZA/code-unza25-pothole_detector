@@ -70,3 +70,17 @@ def annotate(dets: list[dict]) -> list[dict]:
     for d in dets:
         d.update(lookup(d["latitude"], d["longitude"]))
     return dets
+
+
+def outline(level: str, name: str, district: str | None = None):
+    """GeoJSON FeatureCollection of a ward or constituency (or all wards of a district/province)."""
+    if level == "constituency":
+        feats = [(p, polys) for _, polys, p in _layer("constituencies_2016_2021.geojson") if p["constituency"] == name]
+    elif level in ("ward", "district", "province"):
+        feats = [(p, polys) for _, polys, p in _layer("wards_2016_2021.geojson")
+                 if p[level] == name and (level != "ward" or not district or p["district"] == district)]
+    else:
+        feats = []
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": p, "geometry": {"type": "MultiPolygon", "coordinates": polys}}
+        for p, polys in feats]}

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
 import { PUBLIC_MODE, api, assetUrl, confColour, dateOf, type AllResults, type Job, type PotholeDetection, type Results } from "@/lib/api";
 import MapSidebar from "@/components/MapSidebar";
+import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
 import ResultsTable from "@/components/ResultsTable";
 
 const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
@@ -85,6 +86,8 @@ function ResultsView() {
   const [minConf, setMinConf] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"map" | "list">("map");
+  const [area, setArea] = useState<Area>({});
+  const [outline, setOutline] = useState<GeoJSON.FeatureCollection | null>(null);
 
   useEffect(() => {
     api.get<Job[]>("/api/jobs").then(({ data }) => setJobs(data.filter((j) => j.status === "done")))
@@ -92,7 +95,7 @@ function ResultsView() {
   }, []);
 
   useEffect(() => {
-    setData(null); setSelected(null);
+    setData(null); setSelected(null); setArea({});
     // Start at 50% (hides the noisiest detections); the slider can still go down to the run's threshold.
     const DEFAULT_MIN = 0.5;
     const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
@@ -124,7 +127,14 @@ function ResultsView() {
   const single = !all ? data?.jobs[0] : undefined;
   const s = single?.stats as Record<string, string | number> | undefined;
   const threshold = data?.jobs.length ? Math.min(...data.jobs.map((j) => Number(j.stats?.conf_threshold ?? 0))) : 0;
-  const shown = useMemo(() => (data?.detections ?? []).filter((d) => d.confidence >= minConf), [data, minConf]);
+  const confOk = useMemo(() => (data?.detections ?? []).filter((d) => d.confidence >= minConf), [data, minConf]);
+  const shown = useMemo(() => confOk.filter((d) => inArea(d, area)), [confOk, area]);
+  useEffect(() => {  // outline of the deepest area chosen (a province is too large to draw)
+    const level = (["ward", "constituency", "district"] as const).find((k) => area[k]);
+    if (!level) { setOutline(null); return; }
+    api.get<GeoJSON.FeatureCollection>("/api/area", { params: { level, name: area[level], district: area.district } })
+      .then(({ data }) => setOutline(data)).catch(() => setOutline(null));
+  }, [area]);
   const sum = (k: string) => (data?.jobs ?? []).reduce((a, j) => a + Number(j.stats?.[k] ?? 0), 0);
   const gpsPct = Math.round((sum("keyframes_with_gps") / Math.max(1, sum("keyframes_processed"))) * 100);
   const meanConf = shown.length ? shown.reduce((a, d) => a + d.confidence, 0) / shown.length : 0;
@@ -192,6 +202,14 @@ function ResultsView() {
             </Section>
           )}
 
+          {data && (
+            <Section title="Area" right={Object.keys(area).length > 0 &&
+              <button onClick={() => setArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
+              <AreaFilter detections={confOk} area={area} onChange={setArea} />
+              <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.</p>
+            </Section>
+          )}
+
           <Section title="Navigate">
             <MapSidebar map={map} onGo={() => setTab("map")} />
           </Section>
@@ -216,7 +234,7 @@ function ResultsView() {
       </aside>
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
-        <PotholeMap detections={shown} tracks={data?.tracks ?? []} onMapReady={onMapReady} selectedId={selected} />
+        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} onMapReady={onMapReady} selectedId={selected} />
         {data && <><Legend /><Legend compact /></>}
       </section>
     </div>
