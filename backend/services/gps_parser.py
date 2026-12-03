@@ -109,7 +109,14 @@ def _prep(gray: np.ndarray, thresh: int = 140) -> np.ndarray:
 
 
 def _ocr(img: np.ndarray, psm: int) -> str:
-    return pytesseract.image_to_string(img, config=f"--psm {psm}")
+    # Tesseract occasionally crashes on an odd frame (e.g. TesseractError -8, SIGFPE); treat that
+    # frame as unreadable instead of stopping a long batch run.
+    for _ in range(2):
+        try:
+            return pytesseract.image_to_string(img, config=f"--psm {psm}")
+        except (pytesseract.TesseractError, RuntimeError):
+            continue
+    return ""
 
 
 def read_overlay(frame_bgr: np.ndarray, strip_frac: float = 0.055) -> tuple[Optional[GPSReading], str]:
