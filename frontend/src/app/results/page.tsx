@@ -99,13 +99,13 @@ function ResultsView() {
     if (jobId === ALL) {
       api.get<AllResults>("/api/results-all").then(({ data: r }) => {
         const title = Object.fromEntries(r.jobs.map((j) => [j.id, j.filename]));
-        setData({ jobs: r.jobs, tracks: Object.values(r.tracks),
+        setData({ jobs: r.jobs, tracks: Object.values(r.tracks).flat(1),
           detections: r.detections.map((d) => ({ ...d, jobTitle: d.jobId ? title[d.jobId] : undefined })) });
         setMinConf(r.jobs.length ? floor(r.jobs) : 0);
       }).catch(() => setError("Could not load results."));
     } else {
       api.get<Results>(`/api/results/${jobId}`).then(({ data: r }) => {
-        setData({ jobs: [r.job], tracks: [r.track], detections: r.detections, geojsonUrl: r.geojsonUrl });
+        setData({ jobs: [r.job], tracks: r.tracks, detections: r.detections, geojsonUrl: r.geojsonUrl });
         setMinConf(floor([r.job]));
       }).catch(() => setError("Could not load results."));
     }

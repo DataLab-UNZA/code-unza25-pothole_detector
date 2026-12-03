@@ -31,7 +31,7 @@ export interface Job {
 export interface Results {
   job: Job;
   detections: PotholeDetection[];
-  track: [number, number][]; // [lon, lat]
+  tracks: [number, number][][]; // one [lon, lat] line per clip
   mapUrl: string;
   geojsonUrl: string;
 }
@@ -39,7 +39,7 @@ export interface Results {
 export interface AllResults {
   jobs: Job[];
   detections: PotholeDetection[];
-  tracks: Record<string, [number, number][]>; // job id -> [lon, lat]
+  tracks: Record<string, [number, number][][]>; // job id -> lines of [lon, lat]
 }
 
 export const PUBLIC_MODE = process.env.NEXT_PUBLIC_PUBLIC_MODE === "1";

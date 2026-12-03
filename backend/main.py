@@ -173,7 +173,8 @@ def _track(job_id):
     if not track_file.exists():
         return []
     feats = json.loads(track_file.read_text()).get("features", [])
-    return feats[0]["geometry"]["coordinates"] if feats else []
+    # One line per clip for batch jobs; a single-clip job has one line.
+    return [f["geometry"]["coordinates"] for f in feats if f.get("geometry")]
 
 
 @app.get("/api/results/{job_id}")
@@ -183,7 +184,7 @@ def results(job_id: str):
         raise HTTPException(404, "Unknown jobId")
     base = f"/data/{job_id}"
     return {"job": job, "detections": [_detection(job_id, d) for d in db.get_detections(con, job_id)],
-            "track": _track(job_id), "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson"}
+            "tracks": _track(job_id), "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson"}
 
 
 @app.get("/api/results-all")
