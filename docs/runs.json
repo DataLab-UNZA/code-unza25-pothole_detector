@@ -1,8 +1,14 @@
 [
  {
-  "id": "20261203-045421-c5d122",
-  "title": "20260616081728_000004.MP4",
-  "detections": 33,
+  "id": "chipata-20260616",
+  "title": "Chipata, June 16, 2026",
+  "detections": 589,
   "date": "2026-06-16"
+ },
+ {
+  "id": "chipata-20260617",
+  "title": "Chipata, June 17, 2026",
+  "detections": 198,
+  "date": "2026-06-17"
  }
 ]

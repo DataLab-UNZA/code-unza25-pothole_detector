@@ -25,6 +25,8 @@
 <div id="map"></div>
 <div class="panel"><h3 id="summary">Loading…</h3>
  <select id="run" aria-label="Survey run"><option value="">All survey runs</option></select>
+ <label for="conf">Minimum confidence: <b id="confv">50%</b></label>
+ <input id="conf" type="range" min="40" max="90" step="5" value="50" style="width:100%">
  <div><span class="dot" style="background:#dc2626"></span>High confidence (≥70%)</div>
  <div><span class="dot" style="background:#f97316"></span>Medium (50–69%)</div>
  <div><span class="dot" style="background:#eab308"></span>Low (&lt;50%)</div>
@@ -40,14 +42,25 @@ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri'});
 const map=L.map('map',{layers:[osm]}).setView([-13.13,27.85],6);
 L.control.layers({'OpenStreetMap':osm,'Satellite (Esri)':sat}).addTo(map);
-const layers={},sel=document.getElementById('run');
-function show(id){
+const layers={},sel=document.getElementById('run'),conf=document.getElementById('conf');
+function pinsFor(r,feats,min){
+ const pins=L.markerClusterGroup({maxClusterRadius:45,disableClusteringAtZoom:17,showCoverageOnHover:false}); pins.runId=r.id; const base='runs/'+r.id+'/'; let n=0;
+ for(const f of feats){const p=f.properties; if(p.confidence<min)continue; n++;
+  pins.addLayer(L.circleMarker([p.latitude,p.longitude],{radius:8,color:'#fff',weight:2,fillColor:col(p.confidence),fillOpacity:.95})
+   .bindPopup(`<img src="${base+p.crop_image_path}" alt="Detected pothole"><b>${Math.round(p.confidence*100)}% confidence</b>${p.ward?`<br>${p.ward} ward, ${p.constituency}<br>${p.district} district, ${p.province} Province`:''}${p.seen>1?` · seen in ${p.seen} frames`:''}${p.gps_interpolated?'<br><i>Position estimated from nearby GPS readings</i>':''}<br>${r.title}<br>${(p.timestamp||'').replace('T',' ')}<br>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`));}
+ pins.n=n; return pins;
+}
+function refilter(){const min=conf.value/100; document.getElementById('confv').textContent=conf.value+'%';
+ for(const k in layers){const g=layers[k]; if(g.pins)map.removeLayer(g.pins); g.pins=pinsFor(g.r,g.feats,min); g.n=g.pins.n;}
+ for(const o of sel.options)if(o.value)o.text=`${layers[o.value].r.title} (${layers[o.value].n})`;
+}
+function show(id,fit=true){
  map.eachLayer(l=>{if(l.runId)map.removeLayer(l)});
  const ids=id?[id]:Object.keys(layers), b=L.latLngBounds(); let n=0;
  for(const k of ids){const g=layers[k]; g.track.addTo(map); g.pins.addTo(map); n+=g.n;
   if(g.track.getBounds().isValid())b.extend(g.track.getBounds()); if(g.pins.getBounds().isValid())b.extend(g.pins.getBounds());}
  document.getElementById('summary').textContent=`${n} pothole${n==1?'':'s'} · ${ids.length} survey run${ids.length==1?'':'s'}`;
- if(b.isValid())map.fitBounds(b,{padding:[30,30],maxZoom:16});
+ if(fit&&b.isValid())map.fitBounds(b,{padding:[30,30],maxZoom:16});
 }
 (async()=>{
  const runs=await (await fetch('runs.json')).json();
@@ -55,14 +68,10 @@ function show(id){
   const base='runs/'+r.id+'/';
   const [tr,gj]=await Promise.all([fetch(base+'track.geojson').then(x=>x.json()),fetch(base+'detections.geojson').then(x=>x.json())]);
   const track=L.geoJSON(tr,{style:{color:'#0f766e',weight:4,opacity:.7}}); track.runId=r.id;
-  const pins=L.markerClusterGroup({maxClusterRadius:45,disableClusteringAtZoom:17,showCoverageOnHover:false}); pins.runId=r.id;
-  for(const f of gj.features){const p=f.properties;
-   pins.addLayer(L.circleMarker([p.latitude,p.longitude],{radius:8,color:'#fff',weight:2,fillColor:col(p.confidence),fillOpacity:.95})
-    .bindPopup(`<img src="${base+p.crop_image_path}" alt="Detected pothole"><b>${Math.round(p.confidence*100)}% confidence</b>${p.seen>1?` · seen in ${p.seen} frames`:''}<br>${r.title}<br>${(p.timestamp||'').replace('T',' ')}<br>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`));}
-  layers[r.id]={track,pins,n:gj.features.length};
-  sel.add(new Option(`${r.title} (${gj.features.length})`,r.id));
+  layers[r.id]={track,r,feats:gj.features};
+  sel.add(new Option(r.title,r.id));
  }
- sel.onchange=()=>show(sel.value); show('');
+ refilter(); sel.onchange=()=>show(sel.value); conf.oninput=()=>{refilter(); show(sel.value,false);}; show('');
 })();
 </script>
 </body>

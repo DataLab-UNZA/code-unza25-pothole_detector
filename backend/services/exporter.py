@@ -37,10 +37,34 @@ def despike(coords, km=1.0):
     return out + list(coords[-1:]) if len(coords) > 1 else out
 
 
+def split_jumps(coords, km=1.0, min_pts=5):
+    """Split a route at jumps over km (runs of misread GPS digits) and drop the short stray pieces."""
+    d = lambda a, b: ((a[0] - b[0]) * 108) ** 2 + ((a[1] - b[1]) * 111) ** 2
+    pieces, cur = [], list(coords[:1])
+    for a, b in zip(coords, coords[1:]):
+        if d(a, b) > km * km:
+            pieces.append(cur)
+            cur = []
+        cur.append(b)
+    pieces.append(cur)
+    keep = [p for p in pieces if len(p) >= min_pts]
+    return keep or [max(pieces, key=len)] if coords else []
+
+
+def clean_lines(coords):
+    """Route line(s) for drawing: one-point spikes removed, split at remaining big jumps."""
+    return [p for p in split_jumps(despike(coords)) if len(p) > 1]
+
+
 def clean_track(gj):
+    feats = []
     for f in gj.get("features", []):
         if f["geometry"]["type"] == "LineString":
-            f["geometry"]["coordinates"] = despike(f["geometry"]["coordinates"])
+            feats += [{"type": "Feature", "properties": f.get("properties", {}),
+                       "geometry": {"type": "LineString", "coordinates": c}} for c in clean_lines(f["geometry"]["coordinates"])]
+        else:
+            feats.append(f)
+    gj["features"] = feats
     return gj
 
 
