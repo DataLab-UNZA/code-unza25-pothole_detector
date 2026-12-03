@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { CircleMarker, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
-import type { Map as LeafletMap, LatLngTuple } from "leaflet";
+import { CircleMarker, GeoJSON, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import L, { type Map as LeafletMap, type LatLngTuple } from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import { assetUrl, confColour, confLabel, type PotholeDetection } from "@/lib/api";
 
@@ -11,21 +11,28 @@ interface Props {
   tracks: [number, number][][];
   onMapReady: (m: LeafletMap) => void;
   selectedId?: string | null;
+  outline?: GeoJSON.FeatureCollection | null;
 }
 
-function FitBounds({ detections, tracks }: { detections: PotholeDetection[]; tracks: [number, number][][] }) {
+function FitBounds({ detections, tracks, outline }: {
+  detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null;
+}) {
   const map = useMap();
   useEffect(() => {
+    if (outline?.features.length) {  // an area is chosen: frame its outline
+      const b = L.geoJSON(outline).getBounds();
+      if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
+    }
     const pts: LatLngTuple[] = [
       ...tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple),
       ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
     ];
     if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
-  }, [detections, tracks, map]);
+  }, [detections, tracks, outline, map]);
   return null;
 }
 
-export default function PotholeMap({ detections, tracks, onMapReady, selectedId }: Props) {
+export default function PotholeMap({ detections, tracks, onMapReady, selectedId, outline }: Props) {
   const small = typeof window !== "undefined" && window.innerWidth < 768;
   return (
     <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
@@ -86,7 +93,9 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId 
         );
       })}
       </MarkerClusterGroup>
-      <FitBounds detections={detections} tracks={tracks} />
+      <FitBounds detections={detections} tracks={tracks} outline={outline} />
+      {outline && <GeoJSON key={JSON.stringify(outline.features.map((f) => f.properties))} data={outline}
+        style={{ color: "#1e40af", weight: 2, fillColor: "#3b82f6", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
     </MapContainer>
   );
 }

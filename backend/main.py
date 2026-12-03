@@ -191,6 +191,13 @@ def results(job_id: str):
             "tracks": _track(job_id), "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson"}
 
 
+@app.get("/api/area")
+def area(level: str, name: str, district: str | None = None):
+    """Outline of a ward, constituency, district or province (2016-2021 electoral boundaries)."""
+    from services.admin_areas import outline
+    return outline(level, name, district)
+
+
 @app.get("/api/results-all")
 def results_all():
     """Every finished survey run on one map: detections tagged with their run, plus each run's route."""
