@@ -88,6 +88,8 @@ function ResultsView() {
   const [tab, setTab] = useState<"map" | "list">("map");
   const [area, setArea] = useState<Area>({});
   const [outline, setOutline] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [refit, setRefit] = useState(0);
+  const changeArea = (a: Area) => { setArea(a); setRefit((n) => n + 1); };
 
   useEffect(() => {
     api.get<Job[]>("/api/jobs").then(({ data }) => setJobs(data.filter((j) => j.status === "done")))
@@ -204,8 +206,8 @@ function ResultsView() {
 
           {data && (
             <Section title="Area" right={Object.keys(area).length > 0 &&
-              <button onClick={() => setArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
-              <AreaFilter detections={confOk} area={area} onChange={setArea} />
+              <button onClick={() => changeArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
+              <AreaFilter detections={confOk} area={area} onChange={changeArea} />
               <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.</p>
             </Section>
           )}
@@ -234,7 +236,7 @@ function ResultsView() {
       </aside>
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
-        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} onMapReady={onMapReady} selectedId={selected} />
+        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected} />
         {data && <><Legend /><Legend compact /></>}
       </section>
     </div>

@@ -12,13 +12,15 @@ interface Props {
   onMapReady: (m: LeafletMap) => void;
   selectedId?: string | null;
   outline?: GeoJSON.FeatureCollection | null;
+  refit?: unknown; // changes when the map becomes visible again (phone layout), so it reframes
 }
 
-function FitBounds({ detections, tracks, outline }: {
-  detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null;
+function FitBounds({ detections, tracks, outline, refit }: {
+  detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null; refit?: unknown;
 }) {
   const map = useMap();
   useEffect(() => {
+    map.invalidateSize();
     if (outline?.features.length) {  // an area is chosen: frame its outline
       const b = L.geoJSON(outline).getBounds();
       if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
@@ -28,11 +30,11 @@ function FitBounds({ detections, tracks, outline }: {
       ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
     ];
     if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
-  }, [detections, tracks, outline, map]);
+  }, [detections, tracks, outline, refit, map]);
   return null;
 }
 
-export default function PotholeMap({ detections, tracks, onMapReady, selectedId, outline }: Props) {
+export default function PotholeMap({ detections, tracks, onMapReady, selectedId, outline, refit }: Props) {
   const small = typeof window !== "undefined" && window.innerWidth < 768;
   return (
     <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
@@ -93,7 +95,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
         );
       })}
       </MarkerClusterGroup>
-      <FitBounds detections={detections} tracks={tracks} outline={outline} />
+      <FitBounds detections={detections} tracks={tracks} outline={outline} refit={refit} />
       {outline && <GeoJSON key={JSON.stringify(outline.features.map((f) => f.properties))} data={outline}
         style={{ color: "#1e40af", weight: 2, fillColor: "#3b82f6", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
     </MapContainer>
