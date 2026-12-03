@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 from services import db
+from services.admin_areas import lookup
 from services.exporter import clean_track
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,7 @@ for job in a.jobs:
     gj = json.loads((src / "detections.geojson").read_text())
     for f in gj["features"]:  # strip private paths
         f["properties"].pop("frame_image_path", None)
+        f["properties"].update(lookup(f["properties"]["latitude"], f["properties"]["longitude"]))
     (dst / "crops").mkdir(parents=True, exist_ok=True)
     for f in gj["features"]:
         c = f["properties"].get("crop_image_path")

@@ -47,7 +47,7 @@ function pinsFor(r,feats,min){
  const pins=L.markerClusterGroup({maxClusterRadius:45,disableClusteringAtZoom:17,showCoverageOnHover:false}); pins.runId=r.id; const base='runs/'+r.id+'/'; let n=0;
  for(const f of feats){const p=f.properties; if(p.confidence<min)continue; n++;
   pins.addLayer(L.circleMarker([p.latitude,p.longitude],{radius:8,color:'#fff',weight:2,fillColor:col(p.confidence),fillOpacity:.95})
-   .bindPopup(`<img src="${base+p.crop_image_path}" alt="Detected pothole"><b>${Math.round(p.confidence*100)}% confidence</b>${p.seen>1?` · seen in ${p.seen} frames`:''}${p.gps_interpolated?'<br><i>Position estimated from nearby GPS readings</i>':''}<br>${r.title}<br>${(p.timestamp||'').replace('T',' ')}<br>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`));}
+   .bindPopup(`<img src="${base+p.crop_image_path}" alt="Detected pothole"><b>${Math.round(p.confidence*100)}% confidence</b>${p.ward?`<br>${p.ward} ward, ${p.constituency}<br>${p.district} district, ${p.province} Province`:''}${p.seen>1?` · seen in ${p.seen} frames`:''}${p.gps_interpolated?'<br><i>Position estimated from nearby GPS readings</i>':''}<br>${r.title}<br>${(p.timestamp||'').replace('T',' ')}<br>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`));}
  pins.n=n; return pins;
 }
 function refilter(){const min=conf.value/100; document.getElementById('confv').textContent=conf.value+'%';

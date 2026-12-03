@@ -14,6 +14,8 @@ export interface PotholeDetection {
   speedKmh?: number | null;
   jobId?: string;
   jobTitle?: string; // survey run name (all-runs view)
+  province?: string | null; district?: string | null; // 2016–2021 electoral boundaries
+  constituency?: string | null; ward?: string | null;
   gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
