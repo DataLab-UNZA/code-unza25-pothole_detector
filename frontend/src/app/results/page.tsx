@@ -82,7 +82,7 @@ function ResultsView() {
   const [data, setData] = useState<View | null>(null);
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [minConf, setMinConf] = useState(0.5); // public default: hide the noisiest (<50%) detections; slider still goes lower
+  const [minConf, setMinConf] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"map" | "list">("map");
 
@@ -93,7 +93,9 @@ function ResultsView() {
 
   useEffect(() => {
     setData(null); setSelected(null);
-    const floor = (js: Job[]) => Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0)));
+    // Start at 50% (hides the noisiest detections); the slider can still go down to the run's threshold.
+    const DEFAULT_MIN = 0.5;
+    const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
     if (jobId === ALL) {
       api.get<AllResults>("/api/results-all").then(({ data: r }) => {
         const title = Object.fromEntries(r.jobs.map((j) => [j.id, j.filename]));
