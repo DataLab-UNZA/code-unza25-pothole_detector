@@ -1,6 +1,14 @@
+const steps = [
+  ["1", "Record", "An ordinary dashcam records the drive; its overlay shows speed, GPS position and time."],
+  ["2", "Keyframes", "One frame per second is taken from every clip of the drive."],
+  ["3", "GPS overlay", "The overlay on each frame is read with OCR to place it on the map."],
+  ["4", "Detection", "A YOLOv8 model trained on potholes scans each frame."],
+  ["5", "Map", "Detections of the same pothole within 15 m are merged into one marker, with a close-up photo."],
+];
+
 export default function About() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-10 w-full space-y-5 leading-relaxed">
+    <div className="max-w-4xl mx-auto px-6 py-10 w-full space-y-5 leading-relaxed">
       <h1 className="text-3xl font-semibold tracking-tight">About the Road Condition Monitor</h1>
       <p>
         This map shows potholes found automatically in ordinary dashcam footage of Zambian roads. Each frame&apos;s
@@ -8,6 +16,16 @@ export default function About() {
         marker is a detection by the model, not a manual inspection, so some will be wrong. Colours show the
         model&apos;s confidence.
       </p>
+      <h2 className="text-xl font-semibold">How it works</h2>
+      <ol className="grid gap-3 sm:grid-cols-5">
+        {steps.map(([n, t, d]) => (
+          <li key={n} className="rounded-xl border border-rule bg-white p-4 shadow-card">
+            <div className="text-2xl font-bold text-rust">{n}</div>
+            <div className="mt-1 font-bold">{t}</div>
+            <div className="mt-1 text-sm text-muted">{d}</div>
+          </li>
+        ))}
+      </ol>
       <h2 className="text-xl font-semibold">Privacy</h2>
       <p>
         Only close-up crops of the road surface around each detection are published. Full video frames, which may

@@ -52,7 +52,7 @@ export default function VideoUpload() {
           if (j.status === "done") {
             if (timer.current) clearInterval(timer.current);
             setPhase("done");
-            setTimeout(() => router.push(`/results?job=${jobId}`), 800);
+            setTimeout(() => router.push(`/?job=${jobId}`), 800);
           } else if (j.status === "error") {
             if (timer.current) clearInterval(timer.current);
             setPhase("error");
