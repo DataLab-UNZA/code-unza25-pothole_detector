@@ -26,12 +26,30 @@ def to_geojson(detections):
         for d in detections]}
 
 
+def despike(coords, km=1.0):
+    """Drop single route points that jump >km away and straight back (a misread GPS digit)."""
+    d = lambda a, b: ((a[0] - b[0]) * 108) ** 2 + ((a[1] - b[1]) * 111) ** 2  # km², fine at Zambian latitudes
+    out = list(coords[:1])
+    for i in range(1, len(coords) - 1):
+        if d(out[-1], coords[i]) > km * km and d(coords[i], coords[i + 1]) > km * km and d(out[-1], coords[i + 1]) <= km * km:
+            continue
+        out.append(coords[i])
+    return out + list(coords[-1:]) if len(coords) > 1 else out
+
+
+def clean_track(gj):
+    for f in gj.get("features", []):
+        if f["geometry"]["type"] == "LineString":
+            f["geometry"]["coordinates"] = despike(f["geometry"]["coordinates"])
+    return gj
+
+
 def write_outputs(job_dir: Path, detections, track, stats, title="Pothole detections"):
     job_dir = Path(job_dir)
     gj = to_geojson(detections)
     (job_dir / "detections.geojson").write_text(json.dumps(gj, indent=1))
     track_gj = {"type": "FeatureCollection", "features": [
-        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": track}, "properties": {}}]
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": despike(track)}, "properties": {}}]
         if len(track) > 1 else []}
     (job_dir / "track.geojson").write_text(json.dumps(track_gj))
     (job_dir / "stats.json").write_text(json.dumps(stats, indent=2))

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from services import db
-from services.exporter import write_outputs
+from services.exporter import clean_track, write_outputs
 from services.pothole_detector import PotholeDetector
 from services.video_processor import DEFAULTS, process_video
 
@@ -95,5 +95,5 @@ for c in (job_dir / "crops").glob("*.jpg"):
 stats["processing_seconds"] = round(stats["processing_seconds"], 1)
 stats["max_keyframes"] = 0
 write_outputs(job_dir, dets, [c for t in tracks for c in t["geometry"]["coordinates"]], stats, title=a.title)
-(job_dir / "track.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": tracks}))
+(job_dir / "track.geojson").write_text(json.dumps(clean_track({"type": "FeatureCollection", "features": tracks})))
 print(f"Job {a.job}: {len(clips)} clips, {len(dets)} detections -> {job_dir}")

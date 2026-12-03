@@ -174,7 +174,8 @@ def _track(job_id):
         return []
     feats = json.loads(track_file.read_text()).get("features", [])
     # One line per clip for batch jobs; a single-clip job has one line.
-    return [f["geometry"]["coordinates"] for f in feats if f.get("geometry")]
+    from services.exporter import despike
+    return [despike(f["geometry"]["coordinates"]) for f in feats if f.get("geometry")]
 
 
 @app.get("/api/results/{job_id}")
