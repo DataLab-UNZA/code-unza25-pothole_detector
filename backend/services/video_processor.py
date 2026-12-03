@@ -14,9 +14,10 @@ from typing import Callable, Optional
 import cv2
 
 from .exporter import write_outputs
-from .gps_parser import read_overlay
+from .gps_parser import GPSReading, read_overlay
 from .pothole_detector import PotholeDetector
 
+MAX_GAP_S = 10.0  # longest gap between two good GPS fixes that may be interpolated across
 DEFAULTS = dict(frame_interval=30, max_keyframes=300, conf=0.4, thumb_width=960)
 
 
@@ -92,29 +93,28 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
         vt = idx / fps
         reading, raw = read_overlay(frame)
         if reading is None:
-            skipped.append({"frame_index": idx, "video_time": _hms(vt), "reason": "gps_unparsed", "ocr": raw})
-            log.warning("frame %d (%s): GPS not parsed; skipped. OCR=%r", idx, _hms(vt), raw[:120])
-        else:
-            dets, annotated = detector.detect(frame)
-            fname = None
-            if dets:
-                n_hits += len(dets)
-                fname = f"frame_{idx:06d}.jpg"
-                h, w = annotated.shape[:2]
-                thumb = cv2.resize(annotated, (thumb_width, int(h * thumb_width / w))) if w > thumb_width else annotated
-                cv2.imwrite(str(frames_dir / fname), thumb, [cv2.IMWRITE_JPEG_QUALITY, 82])
-            crops = [_crop(annotated, d["bbox"]) for d in dets]
-            records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname,
-                            "crops": crops})
+            log.warning("frame %d (%s): GPS not parsed; position will be interpolated if possible. OCR=%r",
+                        idx, _hms(vt), raw[:120])
+        dets, annotated = detector.detect(frame)
+        fname = None
+        if dets:
+            n_hits += len(dets)
+            fname = f"frame_{idx:06d}.jpg"
+            h, w = annotated.shape[:2]
+            thumb = cv2.resize(annotated, (thumb_width, int(h * thumb_width / w))) if w > thumb_width else annotated
+            cv2.imwrite(str(frames_dir / fname), thumb, [cv2.IMWRITE_JPEG_QUALITY, 82])
+        crops = [_crop(annotated, d["bbox"]) for d in dets]
+        records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname,
+                        "crops": crops, "why": None if reading else "gps_unparsed"})
         if progress_cb:
             progress_cb(min(0.99, n_key / planned), f"Keyframe {n_key}/{planned}: {n_hits} detections so far")
         idx += 1
     cap.release()
 
     # Pass 2a: reject positions far from the median of neighbouring keyframes (OCR digit errors)
-    good = []
-    for i, rec in enumerate(records):
-        nb = [records[j] for j in range(max(0, i - 5), min(len(records), i + 6)) if j != i]
+    fixed = [rec for rec in records if rec["r"]]
+    for i, rec in enumerate(fixed):
+        nb = [fixed[j] for j in range(max(0, i - 5), min(len(fixed), i + 6)) if j != i]
         if len(nb) >= 3:
             mlat = statistics.median(n["r"].latitude for n in nb)
             mlon = statistics.median(n["r"].longitude for n in nb)
@@ -122,10 +122,35 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
             dist = _haversine_m((mlat, mlon), (rec["r"].latitude, rec["r"].longitude))
             limit = 300.0 + 35.0 * dt
             if dist > limit:
-                skipped.append({"frame_index": rec["idx"], "video_time": _hms(rec["vt"]), "reason": "gps_outlier",
-                                "ocr": rec["raw"], "distance_from_neighbours_m": round(dist)})
-                log.warning("frame %d (%s): GPS %.0f m from neighbours (> %.0f m); treated as OCR error, skipped",
+                rec["why"], rec["dist"] = "gps_outlier", round(dist)
+                log.warning("frame %d (%s): GPS %.0f m from neighbours (> %.0f m); treated as OCR error",
                             rec["idx"], _hms(rec["vt"]), dist, limit)
+    for rec in fixed:
+        if rec["why"]:
+            rec["r"] = None
+
+    # Pass 2a': frames without a usable fix get a position interpolated in video time between the
+    # nearest good fixes before and after (at most MAX_GAP_S apart); otherwise they are skipped.
+    fixes = [rec for rec in records if rec["r"]]
+    good, j = [], 0
+    for rec in records:
+        rec["interp"] = False
+        if rec["r"] is None:
+            while j < len(fixes) and fixes[j]["vt"] < rec["vt"]:
+                j += 1
+            a, b = (fixes[j - 1] if j > 0 else None), (fixes[j] if j < len(fixes) else None)
+            if a and b and b["vt"] - a["vt"] <= MAX_GAP_S:
+                f = (rec["vt"] - a["vt"]) / (b["vt"] - a["vt"])
+                ra, rb = a["r"], b["r"]
+                rec["r"] = GPSReading(ra.latitude + f * (rb.latitude - ra.latitude),
+                                      ra.longitude + f * (rb.longitude - ra.longitude), None, None, "")
+                rec["interp"] = True
+            else:
+                item = {"frame_index": rec["idx"], "video_time": _hms(rec["vt"]), "reason": rec["why"],
+                        "ocr": rec["raw"]}
+                if rec.get("dist") is not None:
+                    item["distance_from_neighbours_m"] = rec["dist"]
+                skipped.append(item)
                 if rec["fname"]:
                     (frames_dir / rec["fname"]).unlink(missing_ok=True)
                 continue
@@ -144,7 +169,8 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
     detections, track = [], []
     for rec in good:
         r, vt = rec["r"], rec["vt"]
-        track.append([r.longitude, r.latitude])
+        if not rec["interp"]:
+            track.append([r.longitude, r.latitude])
         ts = (datetime.fromtimestamp(base + vt).strftime("%Y-%m-%dT%H:%M:%S") if base is not None
               else f"video+{_hms(vt)}")
         for d, crop in zip(rec["dets"], rec["crops"]):
@@ -156,7 +182,7 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
                 "confidence": d["confidence"], "timestamp": ts,
                 "frame_image_path": f"frames/{rec['fname']}",
                 "frame_index": rec["idx"], "video_time": _hms(vt), "speed_kmh": r.speed_kmh,
-                "label": d["label"], "bbox": d["bbox"],
+                "label": d["label"], "bbox": d["bbox"], "gps_interpolated": rec["interp"],
             })
         if rec["dets"]:
             log.info("frame %d (%s) %s: %d detection(s), max conf %.2f", rec["idx"], _hms(vt), ts,
@@ -166,6 +192,7 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
     stats = {
         "video": title or video_path.name, "fps": round(fps, 2), "total_frames": total,
         "keyframes_processed": n_key, "keyframes_with_gps": len(track),
+        "keyframes_interpolated": sum(rec["interp"] for rec in good),
         "keyframes_skipped": len(skipped), "detections": len(detections),
         "frames_with_potholes": len({d["frame_index"] for d in detections}),
         "frame_interval": frame_interval, "max_keyframes": max_keyframes, "conf_threshold": detector.conf,

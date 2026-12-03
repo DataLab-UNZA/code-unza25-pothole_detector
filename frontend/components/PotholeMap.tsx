@@ -74,6 +74,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId 
                     {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E</td></tr>
                   {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.seen} frames</td></tr>}
                   {d.jobTitle && <tr><td>Survey run</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.jobTitle}</td></tr>}
+                  {d.gpsInterpolated && <tr><td colSpan={2} style={{ color: "#64748b" }}>Position estimated from nearby GPS readings</td></tr>}
                   {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.speedKmh} km/h</td></tr>}
                 </tbody>
               </table>
