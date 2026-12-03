@@ -31,7 +31,7 @@ pip install -r backend/requirements.txt
 ```
 
 The prompt then starts with `(env-datalab_pothole_mapper_app)`. Each time you come back, run the `cd` and `source` lines again; type `deactivate` to leave.
-The CPU-only PyTorch line comes first because otherwise pip pulls about 3 GB of CUDA libraries the T14 cannot use.
+The CPU-only PyTorch line comes first because otherwise pip pulls about 3 GB of CUDA libraries that a CPU-only machine cannot use.
 
 Check the GPS parser works on your machine (uses the real dashcam frame in `tests/`):
 
