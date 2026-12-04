@@ -74,9 +74,11 @@ def annotate(dets: list[dict]) -> list[dict]:
 
 def outline(level: str, name: str, district: str | None = None):
     """GeoJSON FeatureCollection of a ward or constituency (or all wards of a district/province)."""
-    if level == "constituency":
-        feats = [(p, polys) for _, polys, p in _layer("constituencies_2016_2021.geojson") if p["constituency"] == name]
-    elif level in ("ward", "district", "province"):
+    if level in ("constituency", "district"):
+        # districts from constituencies: some ward records carry the wrong district (e.g. wards near
+        # Chama labelled "Chipata" in the 2016-2021 ward layer), so their union would be misleading
+        feats = [(p, polys) for _, polys, p in _layer("constituencies_2016_2021.geojson") if p[level] == name]
+    elif level in ("ward", "province"):
         feats = [(p, polys) for _, polys, p in _layer("wards_2016_2021.geojson")
                  if p[level] == name and (level != "ward" or not district or p["district"] == district)]
     else:

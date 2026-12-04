@@ -135,8 +135,10 @@ function ResultsView() {
   useEffect(() => {  // outline of the deepest area chosen (a province is too large to draw)
     const level = (["ward", "constituency", "district"] as const).find((k) => area[k]);
     if (!level) { setOutline(null); return; }
+    let stale = false;  // quick successive choices: ignore a slower, older reply (e.g. the district's)
     api.get<GeoJSON.FeatureCollection>("/api/area", { params: { level, name: area[level], district: area.district } })
-      .then(({ data }) => setOutline(data)).catch(() => setOutline(null));
+      .then(({ data }) => { if (!stale) setOutline(data); }).catch(() => { if (!stale) setOutline(null); });
+    return () => { stale = true; };
   }, [area]);
   const sum = (k: string) => (data?.jobs ?? []).reduce((a, j) => a + Number(j.stats?.[k] ?? 0), 0);
   const gpsPct = Math.round((sum("keyframes_with_gps") / Math.max(1, sum("keyframes_processed"))) * 100);
