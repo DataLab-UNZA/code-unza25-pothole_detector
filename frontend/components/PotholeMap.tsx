@@ -20,16 +20,24 @@ function FitBounds({ detections, tracks, outline, refit }: {
 }) {
   const map = useMap();
   useEffect(() => {
-    map.invalidateSize();
-    if (outline?.features.length) {  // an area is chosen: frame its outline
-      const b = L.geoJSON(outline).getBounds();
-      if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
-    }
-    const pts: LatLngTuple[] = [
-      ...tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple),
-      ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
-    ];
-    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
+    // Phone layout: the map is hidden (0 px) while the List tab is shown. Fitting then gives a wrong
+    // view, and fitting at the moment it reappears is cut short by the resize that follows, so wait
+    // until the container has its size, resize first, then fit.
+    const fit = () => {
+      if (!map.getContainer().clientWidth) return;
+      map.invalidateSize({ pan: false });
+      if (outline?.features.length) {  // an area is chosen: frame its outline
+        const b = L.geoJSON(outline).getBounds();
+        if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
+      }
+      const pts: LatLngTuple[] = [
+        ...tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple),
+        ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
+      ];
+      if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
+    };
+    const t = setTimeout(fit, 120);
+    return () => clearTimeout(t);
   }, [detections, tracks, outline, refit, map]);
   return null;
 }

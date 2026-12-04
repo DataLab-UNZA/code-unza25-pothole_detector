@@ -4,6 +4,7 @@ Run:  uvicorn main:app --port 8000      (from the backend/ folder)
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import threading
@@ -196,6 +197,13 @@ def area(level: str, name: str, district: str | None = None):
     """Outline of a ward, constituency, district or province (2016-2021 electoral boundaries)."""
     from services.admin_areas import outline
     return outline(level, name, district)
+
+
+@app.get("/api/representatives")
+def representatives():
+    """2026 MPs matched to 2016-2021 constituencies (unambiguous matches only), with the source.
+    No 2026 ward councillor results had been published by ECZ when this was built."""
+    return json.loads((Path(__file__).parent / "boundaries" / "leaders_2026_matched.json").read_text())
 
 
 @app.get("/api/results-all")

@@ -18,6 +18,8 @@ from .gps_parser import GPSReading, read_overlay
 from .pothole_detector import PotholeDetector
 
 MAX_GAP_S = 10.0  # longest gap between two good GPS fixes that may be interpolated across
+FLIP_WINDOW = 20     # keyframes either side used as reference for the digit-flip check
+FLIP_MIN_DEG = 0.01  # smallest single-digit difference treated as an OCR digit flip (~1 km)
 DEFAULTS = dict(frame_interval=30, max_keyframes=300, conf=0.4, thumb_width=960)
 
 
@@ -40,6 +42,23 @@ def _haversine_m(a, b):
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
     return 2 * R * math.asin(math.sqrt(h))
+
+
+def _digit_flip(value: float, ref: float, places: int = 4) -> float:
+    """Size (deg) of the gap if value and ref, written with `places` decimals, differ in exactly one
+    digit worth >= FLIP_MIN_DEG (smaller trailing digits may differ: normal movement); else 0.0."""
+    a, b = f"{value:.{places}f}", f"{ref:.{places}f}"
+    if len(a) != len(b) or a[0] != b[0]:
+        return 0.0
+    dot = a.index(".")
+    big = [k for k, (x, y) in enumerate(zip(a, b))
+           if x != y and (k < dot or 10.0 ** -(k - dot) >= FLIP_MIN_DEG)]
+    if len(big) != 1:
+        return 0.0
+    k = big[0]
+    unit = 10.0 ** (dot - k - 1) if k < dot else 10.0 ** -(k - dot)
+    gap = abs(value - ref)
+    return gap if abs(gap - abs(int(a[k]) - int(b[k])) * unit) < unit * 0.5 else 0.0
 
 
 def _hms(seconds: float) -> str:
@@ -125,6 +144,27 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
                 rec["why"], rec["dist"] = "gps_outlier", round(dist)
                 log.warning("frame %d (%s): GPS %.0f m from neighbours (> %.0f m); treated as OCR error",
                             rec["idx"], _hms(rec["vt"]), dist, limit)
+    # Pass 2a (digit flips): OCR sometimes misreads one digit of a coordinate for several frames
+    # in a row (e.g. longitude off by exactly 0.04 deg), which can outvote the +/-5 median above.
+    # Compare with the median of a wider window and reject a fix whose latitude or longitude
+    # differs from it in exactly one digit worth >= FLIP_MIN_DEG, when the jump is also too far
+    # to have been driven.
+    for i, rec in enumerate(fixed):
+        if rec["why"]:
+            continue
+        nb = [fixed[j] for j in range(max(0, i - FLIP_WINDOW), min(len(fixed), i + FLIP_WINDOW + 1))
+              if j != i and not fixed[j]["why"]]
+        if len(nb) < 6:
+            continue
+        mlat = statistics.median(n["r"].latitude for n in nb)
+        mlon = statistics.median(n["r"].longitude for n in nb)
+        dt = statistics.median(abs(n["vt"] - rec["vt"]) for n in nb)
+        dist = _haversine_m((mlat, mlon), (rec["r"].latitude, rec["r"].longitude))
+        flip = _digit_flip(rec["r"].latitude, mlat) or _digit_flip(rec["r"].longitude, mlon)
+        if flip and dist > 300.0 + 35.0 * dt:
+            rec["why"], rec["dist"] = "gps_digit_flip", round(dist)
+            log.warning("frame %d (%s): one GPS digit differs from neighbours by %.4f deg (%.0f m); treated as OCR error",
+                        rec["idx"], _hms(rec["vt"]), flip, dist)
     for rec in fixed:
         if rec["why"]:
             rec["r"] = None
