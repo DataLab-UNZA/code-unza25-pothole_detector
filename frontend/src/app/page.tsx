@@ -8,6 +8,7 @@ import { PUBLIC_MODE, api, assetUrl, confColour, dateOf, type AllResults, type J
 import MapSidebar from "@/components/MapSidebar";
 import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
 import ResultsTable from "@/components/ResultsTable";
+import Representatives from "@/components/Representatives";
 
 const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
   ssr: false, loading: () => <div className="grid h-full place-items-center text-muted">Loading map…</div>,
@@ -118,7 +119,7 @@ function ResultsView() {
 
   const changeRun = (id: string) => { setJobId(id); router.replace(id === ALL ? "/" : `/?job=${id}`); };
   const onMapReady = useCallback((m: LeafletMap) => setMap(m), []);
-  useEffect(() => { if (tab === "map") setTimeout(() => map?.invalidateSize(), 50); }, [tab, map]);
+  useEffect(() => { if (tab === "map") setTimeout(() => map?.invalidateSize({ pan: false }), 50); }, [tab, map]);
   const select = (d: PotholeDetection) => {
     setSelected(d.id);
     setTab("map");
@@ -209,6 +210,7 @@ function ResultsView() {
               <button onClick={() => changeArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
               <AreaFilter detections={confOk} area={area} onChange={changeArea} />
               <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.</p>
+              <Representatives area={area} />
             </Section>
           )}
 

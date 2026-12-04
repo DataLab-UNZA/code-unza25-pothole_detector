@@ -27,3 +27,15 @@ d3 = next(d for d in dets if d["frame_index"] == 90)
 assert abs(d3["latitude"] - (-13.6003)) < 1e-9 and d3["gps_interpolated"]
 assert len(it) == 2 and len(dets) == 20 and len(out["skipped"]) == 10
 print("Interpolation test passed.")
+
+
+def test_digit_flip():
+    from services.video_processor import _digit_flip
+    assert abs(_digit_flip(32.6851, 32.6451) - 0.04) < 1e-9   # one digit misread (June 16 case)
+    assert _digit_flip(32.6461, 32.6451) == 0.0               # 0.001 deg: normal movement
+    assert _digit_flip(32.7851, 32.6451) == 0.0               # two digits differ: not a flip
+    print("digit flip check OK")
+
+
+if __name__ == "__main__":
+    test_digit_flip()
