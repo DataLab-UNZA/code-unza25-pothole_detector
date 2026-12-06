@@ -2,7 +2,9 @@
  "source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
  "councils": [
   "Chadiza Town Council",
-  "Chipata City Council"
+  "Chipangali Town Council",
+  "Chipata City Council",
+  "Lundazi Town Council"
  ],
  "wards": {
   "Chipata|Makangila": {
@@ -188,6 +190,110 @@
    "head": "Phiri Nathan",
    "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
    "collected": "2026-12-07"
+  },
+  "Chipata|Sisinje": {
+   "council": "Chipangali Town Council",
+   "councillor": "Mike Daka",
+   "head_title": "Council Chairperson",
+   "head": "Bernard Nkhambule",
+   "source_url": "https://www.chipangalicouncil.gov.zm/?page_id=3809",
+   "collected": "2026-12-07"
+  },
+  "Chipata|Nthope": {
+   "council": "Chipangali Town Council",
+   "councillor": "Stornad Nkhoma",
+   "head_title": "Council Chairperson",
+   "head": "Bernard Nkhambule",
+   "source_url": "https://www.chipangalicouncil.gov.zm/?page_id=3809",
+   "collected": "2026-12-07"
+  },
+  "Chipata|Rukuzye": {
+   "council": "Chipangali Town Council",
+   "councillor": "Gondwe Maliro",
+   "head_title": "Council Chairperson",
+   "head": "Bernard Nkhambule",
+   "source_url": "https://www.chipangalicouncil.gov.zm/?page_id=3809",
+   "collected": "2026-12-07"
+  },
+  "Chipata|Kasenga": {
+   "council": "Chipangali Town Council",
+   "councillor": "Kennedy Sakala",
+   "head_title": "Council Chairperson",
+   "head": "Bernard Nkhambule",
+   "source_url": "https://www.chipangalicouncil.gov.zm/?page_id=3809",
+   "collected": "2026-12-07"
+  },
+  "Chipata|Chipangali": {
+   "council": "Chipangali Town Council",
+   "councillor": "Innocent Daka",
+   "head_title": "Council Chairperson",
+   "head": "Bernard Nkhambule",
+   "source_url": "https://www.chipangalicouncil.gov.zm/?page_id=3809",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Mnyamazi": {
+   "council": "Lundazi Town Council",
+   "councillor": "Emmanuel Ngulube",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Lunevwa": {
+   "council": "Lundazi Town Council",
+   "councillor": "Patrick Mwale",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Chimaliro": {
+   "council": "Lundazi Town Council",
+   "councillor": "Clint Mwale",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Msuzi": {
+   "council": "Lundazi Town Council",
+   "councillor": "Andrew Kanyinji",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Ndonda": {
+   "council": "Lundazi Town Council",
+   "councillor": "Ephron Nyirenda",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Chilola": {
+   "council": "Lundazi Town Council",
+   "councillor": "John Nyirenda",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Vuu": {
+   "council": "Lundazi Town Council",
+   "councillor": "Esther Mtonga",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
+  },
+  "Lundazi|Mkomba": {
+   "council": "Lundazi Town Council",
+   "councillor": "Captain Banda",
+   "head_title": "Council Chairperson",
+   "head": "Kennedy Mfune",
+   "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
+   "collected": "2026-12-07"
   }
  },
  "unmatched": {
@@ -198,6 +304,11 @@
   "Chadiza|Ngala": "no 2016-2021 ward with this name in the district",
   "Chadiza|Khumba": "no 2016-2021 ward with this name in the district",
   "Chadiza|Taferanson": "no 2016-2021 ward with this name in the district",
-  "Chadiza|Tikondane": "no 2016-2021 ward with this name in the district"
+  "Chadiza|Tikondane": "no 2016-2021 ward with this name in the district",
+  "Chipata|Lunkhuswe": "no 2016-2021 ward with this name in the district",
+  "Chipata|Madziatuba": "no 2016-2021 ward with this name in the district",
+  "Chipata|Msandile": "no 2016-2021 ward with this name in the district",
+  "Lundazi|Mphamba": "no 2016-2021 ward with this name in the district",
+  "Lundazi|Nithitimila": "no 2016-2021 ward with this name in the district"
  }
 }
