@@ -201,9 +201,13 @@ def area(level: str, name: str, district: str | None = None):
 
 @app.get("/api/representatives")
 def representatives():
-    """2026 MPs matched to 2016-2021 constituencies (unambiguous matches only), with the source.
-    No 2026 ward councillor results had been published by ECZ when this was built."""
-    return json.loads((Path(__file__).parent / "boundaries" / "leaders_2026_matched.json").read_text())
+    """2026 MPs matched to 2016-2021 constituencies, and 2026 ward councillors and mayors from council
+    websites matched to 2016-2021 wards ("district|ward" keys); unambiguous matches only, with sources."""
+    b = Path(__file__).parent / "boundaries"
+    data = json.loads((b / "leaders_2026_matched.json").read_text())
+    c = json.loads((b / "councillors_2026_matched.json").read_text())
+    data.update(wards=c["wards"], ward_source=c["source"], ward_councils=c["councils"])
+    return data
 
 
 @app.get("/api/results-all")
