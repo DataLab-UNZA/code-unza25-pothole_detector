@@ -32,9 +32,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <body>
 <header><b>Pothole labelling</b><span class="muted">DataLab Research Group</span><span class="sp"></span>
 <span id="who" class="muted"></span><span id="count" class="muted"></span>
-<a href="guide.html" target="_blank">Labelling guide</a><button id="out" style="display:none">Sign out</button></header>
+<a href="guide.html" target="_blank">Labelling guide</a><button id="pwb" style="display:none">Change password</button><button id="out" style="display:none">Sign out</button></header>
+<div id="loading" style="padding:40px;text-align:center" class="muted">Loading…</div>
+<div id="pwd" style="display:none;max-width:360px;margin:8vh auto;background:#fff;padding:24px;border:1px solid var(--line);border-radius:10px"><h2 style="margin-top:0">Change password</h2><form id="pf"><label>Current password<input id="p0" type="password" autocomplete="current-password" style="width:100%;padding:9px;margin:6px 0 12px;border:1px solid var(--line);border-radius:6px;font:inherit"></label><label>New password (at least 8 characters)<input id="p1" type="password" autocomplete="new-password" style="width:100%;padding:9px;margin:6px 0 12px;border:1px solid var(--line);border-radius:6px;font:inherit"></label><label>New password again<input id="p2" type="password" autocomplete="new-password" style="width:100%;padding:9px;margin:6px 0 12px;border:1px solid var(--line);border-radius:6px;font:inherit"></label><button class="pri">Save new password</button> <button type="button" id="pcancel">Cancel</button><p id="perr"></p></form></div>
+<div id="admin" style="display:none;max-width:900px;margin:24px auto;background:#fff;padding:20px;border:1px solid var(--line);border-radius:10px"><h2 style="margin-top:0">Labelling progress</h2><p class="muted">Saved frames per annotator (ovl = double-labelled frames included). <button id="aref">Refresh</button> <a href="api/export" target="_blank">Download all labels (NDJSON)</a></p><div id="atab"></div><p class="muted">Frame review and adjudication of the double-labelled frames come next (session 04).</p></div>
 
-<div id="login"><h2 style="margin-top:0">Sign in</h2>
+<div id="login" style="display:none"><h2 style="margin-top:0">Sign in</h2>
 <form id="lf"><label>Username<input id="u" autocomplete="username" autocapitalize="none"></label>
 <label>Password<input id="p" type="password" autocomplete="current-password"></label>
 <button class="pri" style="width:100%">Sign in</button><p id="lerr" style="color:var(--acc)"></p></form>
@@ -75,11 +78,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 const $=s=>document.querySelector(s), api=(p,o={})=>fetch(p,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...o}).then(async r=>{if(r.status==401){showLogin();throw 'auth'}if(!r.ok)throw (await r.json()).detail;return r.json()});
 let Q=[],pos=0,it=null,boxes=[],sel=-1,img=new Image(),scale=1,zoom=1,t0=0,drag=null;
 const cv=$('#cv'),cx=cv.getContext('2d');
-function showLogin(){$('#login').style.display='block';$('#app').style.display='none';$('#out').style.display='none'}
+function showLogin(){$('#loading').style.display='none';$('#login').style.display='block';$('#app').style.display='none';$('#admin').style.display='none';$('#out').style.display='none';$('#pwb').style.display='none'}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await api('api/login',{method:'POST',body:JSON.stringify({username:$('#u').value,password:$('#p').value})});start()}catch(x){$('#lerr').textContent=x==='auth'?'Wrong username or password':x}};
 $('#out').onclick=async()=>{await api('api/logout',{method:'POST'});location.reload()};
-async function start(){const me=await api('api/me');$('#login').style.display='none';$('#app').style.display='block';$('#out').style.display='';$('#who').textContent=me.name||me.username;
- if(me.role==='admin')$('#adm').style.display='';Q=await api('api/queue');const f=Q.findIndex(q=>!q.done);pos=f<0?0:f;if(!Q.length){$('#msg').textContent='No items assigned to you yet.';return}load()}
+async function start(){const me=await api('api/me');$('#loading').style.display='none';$('#login').style.display='none';$('#out').style.display='';$('#pwb').style.display='';$('#who').textContent=me.name||me.username;
+ Q=await api('api/queue');if(me.role==='admin'&&!Q.length){$('#admin').style.display='block';loadProgress();return}$('#app').style.display='block';if(me.role==='admin')$('#adm').style.display='';const f=Q.findIndex(q=>!q.done);pos=f<0?0:f;if(!Q.length){$('#msg').textContent='No items assigned to you yet.';return}load()}
 function counts(){const d=Q.filter(q=>q.done).length;$('#count').textContent=`${d} / ${Q.length} saved`;$('#prog').textContent=`Item ${pos+1} of ${Q.length}; ${Q.length-d} still to save.`}
 async function load(){counts();const q=Q[pos];it=await api('api/item/'+encodeURIComponent(q.item_id));$('#iid').textContent=it.id;$('#kind').textContent={frame:'frame',g2:'stretch keyframe',g3:'overlay crop'}[it.kind]+(q.done?' · saved':'');
  const a=it.annotation;boxes=a&&a.boxes?a.boxes:(it.prelabels||[]).map(b=>({cls:'pothole',xyxy:b.xyxy,pre:true,conf:b.conf}));
@@ -113,6 +116,11 @@ document.addEventListener('keydown',e=>{if(!it||['INPUT','SELECT'].includes(e.ta
  if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='1'||e.key==='2'){const c=e.key==='1'?'pothole':'ignore';document.querySelector(`input[name=cls][value=${c}]`).checked=true;if(sel>=0){boxes[sel].cls=c;boxes[sel].pre=false;draw()}}
  else if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();boxes.splice(sel,1);sel=-1;draw()}else if(e.key==='ArrowLeft')$('#prev').click();else if(e.key==='ArrowRight')$('#next1').click()});
 window.onresize=()=>it&&fit();
+async function loadProgress(){const r=await api('api/progress');const by={};r.forEach(x=>{by[x.username]=by[x.username]||[];by[x.username].push(x)});$('#atab').innerHTML='<table><tr><th>Annotator</th><th>Wave</th><th>Saved</th><th>Assigned</th><th>%</th><th>ovl</th><th>Avg s/frame</th><th>Last save</th></tr>'+r.map(x=>`<tr><td>${x.name||x.username}</td><td>${x.wave} (${x.kind})</td><td>${x.done||0}</td><td>${x.assigned}</td><td>${Math.round(100*(x.done||0)/x.assigned)}%</td><td>${x.overlap}</td><td>${x.avg_s??''}</td><td>${x.last?new Date(x.last*1000).toLocaleString('en-GB'):''}</td></tr>`).join('')+'</table>'}
+$('#aref').onclick=loadProgress;
+$('#pwb').onclick=()=>{$('#pwd').style.display='block';$('#app').style.display='none';$('#admin').style.display='none';$('#perr').textContent=''};
+$('#pcancel').onclick=()=>{$('#pwd').style.display='none';start()};
+$('#pf').onsubmit=async e=>{e.preventDefault();const n=$('#p1').value;if(n!==$('#p2').value){$('#perr').textContent='The two new passwords do not match.';return}try{await api('api/password',{method:'POST',body:JSON.stringify({current:$('#p0').value,new:n})});$('#pf').reset();$('#perr').style.color='var(--ok)';$('#perr').textContent='Password changed.';setTimeout(()=>{$('#pwd').style.display='none';start()},1200)}catch(x){$('#perr').style.color='var(--acc)';$('#perr').textContent=x==='auth'?'Please sign in again.':x}};
 $('#pbtn').onclick=async()=>{const r=await api('api/progress');$('#ptab').innerHTML='<table><tr><th>who</th><th>wave</th><th>done</th><th>avg s</th></tr>'+r.map(x=>`<tr><td>${x.username}</td><td>${x.wave} ${x.kind}</td><td>${x.done||0}/${x.assigned} (${x.overlap} ovl)</td><td>${x.avg_s??''}</td></tr>`).join('')+'</table>'};
 api('api/me').then(start).catch(()=>showLogin());
 </script>
