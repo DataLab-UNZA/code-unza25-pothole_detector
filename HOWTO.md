@@ -315,10 +315,20 @@ Added December 6, 2026. A small browser-only labelling tool for the Zambian dash
 - **June 16 re-run:** runs on the laptop after `git pull` (the laptop clone was 14 commits behind), as a new job so the published run stays live meanwhile:
 
 ```bash
-cd ~/Projects/work/2026/code-unza25-pothole_detector && git pull && conda activate pothole-detector && cd backend
+cd ~/Projects/work/2026/code-unza25-pothole_detector && git pull && cd backend
+source ~/Projects/academic/2026/misc-unza26-bucea_talk/pothole_detector-v2-20261026/env-datalab_pothole_mapper_app/bin/activate
 python ../tests/test_gps_interpolation.py
-python batch_process.py ~/Projects/work/2026/vlogs/vlogs-chipata26-scheduled-dashcam-exploring_chipata-20260617/DCIM \
-       --date 20260616 --job chipata-20260616-v2 --title "Chipata, June 16, 2026"
+nohup python batch_process.py ~/Projects/work/2026/vlogs/vlogs-chipata26-scheduled-dashcam-exploring_chipata-20260617/DCIM \
+       --date 20260616 --job chipata-20260616-v2 --title "Chipata, June 16, 2026" >> run-20260616-v2.log 2>&1 &
 ```
 
+  The laptop has no conda: use the venv above (the one the published runs were made with). Follow progress with `tail -f run-20260616-v2.log`.
+
   Then compare `stats.json` of `chipata-20260616-v2` with `chipata-20260616` (keyframes geolocated, interpolated, `gps_digit_flip`, detections at ≥50%), publish v2 as in §11, remove `chipata-20260616` as in §15, and re-export the mirror: `python export_static.py chipata-20260616-v2 chipata-20260617`.
+
+## 19. June 16 v2 run started (session 09)
+
+- **December 6, 2026:** session 08's v2 run had not started (the laptop clone was not pulled and §18 named a conda environment the laptop does not have). Lighton pulled, the GPS interpolation and digit-flip tests passed, and job `chipata-20260616-v2` started at about 19:40 Lusaka (§18 command, now corrected). The paper track's EgoBlur job runs at the same time, so the run may take longer than 5 hours.
+- **ECZ re-check (December 6, 2026):** still only 2026 presidential results; no National Assembly or councillor results. Representatives card unchanged.
+- **Live check:** `/api/results-all` serves `chipata-20260617` and `chipata-20260616`; the map loads at 375 px and at the pane's desktop width with two runs and 442 detections in the list.
+- **Next:** when `backend/data/jobs/chipata-20260616-v2/stats.json` exists (86 clips), compare with `chipata-20260616`, publish v2 (§11), remove the old job (§15), re-export the mirror (§18).
