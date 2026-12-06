@@ -308,3 +308,17 @@ Added December 4, 2026.
 ## 17. Labelling service (evaluation set)
 
 Added December 6, 2026. A small browser-only labelling tool for the Zambian dashcam evaluation set, beside the Road Condition Monitor at https://datalab.unza.zm/apps/pothole-labelling/. Code in `labelling/`: `app.py` (FastAPI + SQLite: sign-in, per-annotator queues, pre-labels, save, admin progress and NDJSON export), `www/index.html` (draw/resize/delete boxes, `pothole`/`ignore`, cluster tag, frame tags, G2 pothole IDs, G3 overlay transcription; keys 1/2, Delete, Enter, arrows; works on phones; every user can change their own password; admins without a batch land on a progress dashboard), `www/guide.html` (one-page guide), `manage.py` (accounts, item import, reassignment). Deployed by `sudo bash labelling/deploy/deploy.sh` to `/opt/pothole-labelling` as service `pothole-labelling` (port 8002, Nice 19, 256 MB cap, reuses `/opt/potholes/venv`). Nightly database backup at 04:47 Lusaka to the server and to the Google Drive folder "DataLab pothole labelling backups". Only EgoBlur-anonymised frames are uploaded; images are served only to signed-in users.
+
+## 18. ECZ re-check and June 16 re-run (session 08)
+
+- **ECZ re-check (December 6, 2026):** ECZ's General Election Results page (https://www.elections.org.zm/?page_id=4293) still lists only the 2026 presidential results for 2026; no 2026 National Assembly or councillor results. https://results.elections.org.zm/ still returns 503. The representatives card is unchanged: MPs from the National Assembly of Zambia site (§16), councillor "not yet published by ECZ". When ECZ publishes, add councillors (ward name + district match, unambiguous only) and switch the MP source to ECZ.
+- **June 16 re-run:** runs on the laptop after `git pull` (the laptop clone was 14 commits behind), as a new job so the published run stays live meanwhile:
+
+```bash
+cd ~/Projects/work/2026/code-unza25-pothole_detector && git pull && conda activate pothole-detector && cd backend
+python ../tests/test_gps_interpolation.py
+python batch_process.py ~/Projects/work/2026/vlogs/vlogs-chipata26-scheduled-dashcam-exploring_chipata-20260617/DCIM \
+       --date 20260616 --job chipata-20260616-v2 --title "Chipata, June 16, 2026"
+```
+
+  Then compare `stats.json` of `chipata-20260616-v2` with `chipata-20260616` (keyframes geolocated, interpolated, `gps_digit_flip`, detections at ≥50%), publish v2 as in §11, remove `chipata-20260616` as in §15, and re-export the mirror: `python export_static.py chipata-20260616-v2 chipata-20260617`.
