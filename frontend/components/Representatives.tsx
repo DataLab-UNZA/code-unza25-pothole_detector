@@ -24,7 +24,7 @@ export default function Representatives({ area }: { area: Area }) {
     <div className="mt-3 rounded-lg border border-rule bg-white px-3 py-2.5 text-sm shadow-card">
       <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Representatives</div>
       <div className="text-[11px] text-muted">Member of Parliament, {mp ? mp.constituency_2026 : area.constituency}</div>
-      {mp ? <div className="font-medium">{mp.mp} <span className="font-normal text-muted">({mp.party})</span></div>
+      {mp ? <div className="font-medium">{mp.mp} <span className="font-normal text-muted">({mp.party || "party not listed"})</span></div>
           : <div className="text-xs text-muted">Not shown: {why ?? "no 2026 match"}.</div>}
       {area.ward && (
         <>
@@ -33,7 +33,7 @@ export default function Representatives({ area }: { area: Area }) {
         </>
       )}
       <p className="mt-2 text-[11px] leading-snug text-muted">
-        Source: <a className="underline" href={mp?.source_url ?? "https://www.parliament.gov.zm/members/constituencies"} target="_blank" rel="noreferrer">National Assembly of Zambia</a> (2026 elections; ECZ had not published National Assembly results), collected December 4, 2026.
+        Source: <a className="underline" href={mp?.source_url ?? "https://www.parliament.gov.zm/members/constituencies"} target="_blank" rel="noreferrer">National Assembly of Zambia</a> (2026 elections; ECZ had not published National Assembly results), collected December 4, 2026 and re-checked December 6, 2026.
         Shown only where a 2026 constituency clearly matches the 2016–2021 boundary used on this map.
       </p>
     </div>

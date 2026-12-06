@@ -45,7 +45,7 @@ const map=L.map('map',{layers:[osm]}).setView([-13.13,27.85],6);
 L.control.layers({'OpenStreetMap':osm,'Satellite (Esri)':sat}).addTo(map);
 let reps={mps:{}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function mpLine(c){const m=reps.mps[c]; return m?`<br>MP (2026): <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.mp)}</a>, ${esc(m.party)}`:'<br>MP (2026): not shown for this constituency (see About)';}
+function mpLine(c){const m=reps.mps[c]; return m?`<br>MP (2026): <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.mp)}</a>, ${m.party?esc(m.party):'party not listed'}`:'<br>MP (2026): not shown for this constituency (see About)';}
 const layers={},sel=document.getElementById('run'),conf=document.getElementById('conf');
 function pinsFor(r,feats,min){
  const pins=L.markerClusterGroup({maxClusterRadius:45,disableClusteringAtZoom:17,showCoverageOnHover:false}); pins.runId=r.id; const base='runs/'+r.id+'/'; let n=0;

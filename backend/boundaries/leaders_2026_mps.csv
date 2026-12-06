@@ -1,7 +1,7 @@
 constituency_2026,province,mp,party,verified_2026,source_url,mp_url
 Bwacha North,Central,Percy Chato,UPND,yes,https://www.parliament.gov.zm/node/816,https://www.parliament.gov.zm/node/13416
 Bwacha South,Central,Sydney Mushanga,UPND,yes,https://www.parliament.gov.zm/node/13181,https://www.parliament.gov.zm/node/345
-Chisamba,Central,Chushi Kasanda,,no,https://www.parliament.gov.zm/node/669,https://www.parliament.gov.zm/node/5317
+Chisamba,Central,Martin Chowa,UPND,yes,https://www.parliament.gov.zm/node/669,https://www.parliament.gov.zm/node/13410
 Chitambo,Central,Nelson Kabanda,UPND,yes,https://www.parliament.gov.zm/node/762,https://www.parliament.gov.zm/node/13414
 Kabwe Central,Central,Chrizoster Halwindi,UPND,yes,https://www.parliament.gov.zm/node/825,https://www.parliament.gov.zm/node/9055
 Kapiri Mposhi East,Central,Davison Matutu,UPND,yes,https://www.parliament.gov.zm/node/766,https://www.parliament.gov.zm/node/13420
@@ -11,7 +11,7 @@ Keembe,Central,Emmanuel Chiminsa,UPND,yes,https://www.parliament.gov.zm/node/805
 Keembe West,Central,Princess Kasune,UPND,yes,https://www.parliament.gov.zm/node/13179,https://www.parliament.gov.zm/node/5314
 Luano,Central,Christopher Chibuye,UPND,yes,https://www.parliament.gov.zm/node/13384,https://www.parliament.gov.zm/node/9072
 Lufubu,Central,Lewis Chitaila,UPND,yes,https://www.parliament.gov.zm/node/5261,https://www.parliament.gov.zm/node/13432
-Mkushi North,Central,Mabvuto Nyirenda,,no,https://www.parliament.gov.zm/node/807,https://www.parliament.gov.zm/node/13424
+Mkushi North,Central,Mabvuto Nyirenda,,yes,https://www.parliament.gov.zm/node/807,https://www.parliament.gov.zm/node/13424
 Mkushi South,Central,Sydney Chisanga,UPND,yes,https://www.parliament.gov.zm/node/13183,https://www.parliament.gov.zm/node/202
 Muchinga,Central,Emmanuel Banda,,no,https://www.parliament.gov.zm/node/810,https://www.parliament.gov.zm/node/9079
 Mumbwa,Central,Clarence Chisuku,UPND,yes,https://www.parliament.gov.zm/node/811,https://www.parliament.gov.zm/node/13427
@@ -26,11 +26,11 @@ Bwana Mkubwa,Copperbelt,Warren Mwambazi,UPND,yes,https://www.parliament.gov.zm/n
 Chambishi,Copperbelt,Rashidah Mulenga,UPND,yes,https://www.parliament.gov.zm/node/13189,https://www.parliament.gov.zm/node/13493
 Chifubu,Copperbelt,Kondwani Winga,Independent,yes,https://www.parliament.gov.zm/node/916,https://www.parliament.gov.zm/node/13548
 Chililabombwe,Copperbelt,Nsofwa Lupele,RP,yes,https://www.parliament.gov.zm/node/917,https://www.parliament.gov.zm/node/13442
-Chimwemwe,Copperbelt,Musenge Mwenya,,no,https://www.parliament.gov.zm/node/918,https://www.parliament.gov.zm/node/364
-Chingola Central,Copperbelt,Michelle Phiri,,no,https://www.parliament.gov.zm/node/919,https://www.parliament.gov.zm/node/13478
+Chimwemwe,Copperbelt,Musenge Mwenya,,yes,https://www.parliament.gov.zm/node/918,https://www.parliament.gov.zm/node/364
+Chingola Central,Copperbelt,Michelle Phiri,,yes,https://www.parliament.gov.zm/node/919,https://www.parliament.gov.zm/node/13478
 Chingola West,Copperbelt,Chipoka Mulenga,UPND,yes,https://www.parliament.gov.zm/node/13188,https://www.parliament.gov.zm/node/9112
-Dag Hammerskjoeld,Copperbelt,Ezra Tembo,,no,https://www.parliament.gov.zm/node/13193,https://www.parliament.gov.zm/node/13564
-Kabushi,Copperbelt,Tillas Sichinga,,no,https://www.parliament.gov.zm/node/920,https://www.parliament.gov.zm/node/13551
+Dag Hammerskjoeld,Copperbelt,Ezra Tembo,,yes,https://www.parliament.gov.zm/node/13193,https://www.parliament.gov.zm/node/13564
+Kabushi,Copperbelt,Tillas Sichinga,,yes,https://www.parliament.gov.zm/node/920,https://www.parliament.gov.zm/node/13551
 Kafulafuta,Copperbelt,Eleni Grigorakis,UPND,yes,https://www.parliament.gov.zm/node/921,https://www.parliament.gov.zm/node/13523
 Kalalangabo,Copperbelt,Micheal Katambo,UPND,yes,https://www.parliament.gov.zm/node/13191,https://www.parliament.gov.zm/node/264
 Kalulushi,Copperbelt,Kampamba Mulenga,UPND,yes,https://www.parliament.gov.zm/node/926,https://www.parliament.gov.zm/node/5360
@@ -38,79 +38,79 @@ Kamfinsa,Copperbelt,Christopher Kang'ombe,,no,https://www.parliament.gov.zm/node
 Kankoyo,Copperbelt,Edward Chomba,Independent,yes,https://www.parliament.gov.zm/node/941,https://www.parliament.gov.zm/node/13537
 Kantanshi,Copperbelt,Chanda Kabwe,RP,yes,https://www.parliament.gov.zm/node/923,https://www.parliament.gov.zm/node/13540
 Konkola,Copperbelt,Lucky Sichone,UPND,yes,https://www.parliament.gov.zm/node/13187,https://www.parliament.gov.zm/node/13467
-Kwacha,Copperbelt,Brian Chirambo,,no,https://www.parliament.gov.zm/node/924,https://www.parliament.gov.zm/node/13500
-Luanshya,Copperbelt,Golden Mulenga,,no,https://www.parliament.gov.zm/node/925,https://www.parliament.gov.zm/node/13511
+Kwacha,Copperbelt,Brian Chirambo,,yes,https://www.parliament.gov.zm/node/924,https://www.parliament.gov.zm/node/13500
+Luanshya,Copperbelt,Golden Mulenga,,yes,https://www.parliament.gov.zm/node/925,https://www.parliament.gov.zm/node/13511
 Lufwanyama East,Copperbelt,Elisha Matambo,UPND,yes,https://www.parliament.gov.zm/node/13190,https://www.parliament.gov.zm/node/9484
 Lufwanyama West,Copperbelt,Kenny Siachisumo,UPND,yes,https://www.parliament.gov.zm/node/940,https://www.parliament.gov.zm/node/9145
 Masaiti,Copperbelt,Shevy Mukabila,UPND,yes,https://www.parliament.gov.zm/node/927,https://www.parliament.gov.zm/node/13526
 Mpongwe East,Copperbelt,Emmanuel Masanga,UPND,yes,https://www.parliament.gov.zm/node/13192,https://www.parliament.gov.zm/node/13534
 Mpongwe West,Copperbelt,Emmanuel Kasambo,UPND,yes,https://www.parliament.gov.zm/node/928,https://www.parliament.gov.zm/node/13531
 Mufulira,Copperbelt,Elijah Biyete,UPND,yes,https://www.parliament.gov.zm/node/929,https://www.parliament.gov.zm/node/13543
-Nchanga,Copperbelt,Rosemary Chipoya,,no,https://www.parliament.gov.zm/node/930,https://www.parliament.gov.zm/node/13481
+Nchanga,Copperbelt,Rosemary Chipoya,,yes,https://www.parliament.gov.zm/node/930,https://www.parliament.gov.zm/node/13481
 Ndola Central,Copperbelt,Emmanuel Mulenga,RP,yes,https://www.parliament.gov.zm/node/933,https://www.parliament.gov.zm/node/5397
 Nkana,Copperbelt,Alexander Chiteme,,no,https://www.parliament.gov.zm/node/935,https://www.parliament.gov.zm/node/5372
 Roan,Copperbelt,Joel Chibuye,UPND,yes,https://www.parliament.gov.zm/node/938,https://www.parliament.gov.zm/node/13514
 Wusakile,Copperbelt,Alexander Chiteme,,no,https://www.parliament.gov.zm/node/936,https://www.parliament.gov.zm/node/5372
-Chadiza East,Eastern,Yamikani Phiri,,no,https://www.parliament.gov.zm/node/13194,https://www.parliament.gov.zm/node/13581
-Chadiza West,Eastern,Obet Phiri,,no,https://www.parliament.gov.zm/node/957,https://www.parliament.gov.zm/node/13578
+Chadiza East,Eastern,Yamikani Phiri,,yes,https://www.parliament.gov.zm/node/13194,https://www.parliament.gov.zm/node/13581
+Chadiza West,Eastern,Obet Phiri,,yes,https://www.parliament.gov.zm/node/957,https://www.parliament.gov.zm/node/13578
 Chama Central,Eastern,,,no,https://www.parliament.gov.zm/node/13195,
-Chama North,Eastern,Yotam Mtayachalo,,no,https://www.parliament.gov.zm/node/3398,https://www.parliament.gov.zm/node/9060
+Chama North,Eastern,Benson Njobvu,,yes,https://www.parliament.gov.zm/node/3398,https://www.parliament.gov.zm/node/13666
 Chama South,Eastern,Jerrix Nkhata,Independent,yes,https://www.parliament.gov.zm/node/985,https://www.parliament.gov.zm/node/13663
 Chasefu North,Eastern,Towani Chipeta,Independent,yes,https://www.parliament.gov.zm/node/13196,https://www.parliament.gov.zm/node/13685
 Chasefu South,Eastern,Misheck Nyambose,UPND,yes,https://www.parliament.gov.zm/node/960,https://www.parliament.gov.zm/node/9198
 Chipangali East,Eastern,Andrew Lubusha,UPND,yes,https://www.parliament.gov.zm/node/958,https://www.parliament.gov.zm/node/9092
 Chipangali West,Eastern,Vincent Mwale,Independent,yes,https://www.parliament.gov.zm/node/13197,https://www.parliament.gov.zm/node/358
 Chipata Central,Eastern,George Mwanza,UPND,yes,https://www.parliament.gov.zm/node/961,https://www.parliament.gov.zm/node/13586
-Chipata North,Eastern,Jackson Ngoma,,no,https://www.parliament.gov.zm/node/13198,https://www.parliament.gov.zm/node/13593
+Chipata North,Eastern,Jackson Ngoma,,yes,https://www.parliament.gov.zm/node/13198,https://www.parliament.gov.zm/node/13593
 Kapoche,Eastern,Enock Kaimba,RP,yes,https://www.parliament.gov.zm/node/5262,https://www.parliament.gov.zm/node/13690
-Kasenengwa,Eastern,Philimon Twasa,,no,https://www.parliament.gov.zm/node/966,https://www.parliament.gov.zm/node/9214
+Kasenengwa,Eastern,Philimon Twasa,,yes,https://www.parliament.gov.zm/node/966,https://www.parliament.gov.zm/node/9214
 Kaumbwe,Eastern,Charles Tembo,Independent,yes,https://www.parliament.gov.zm/node/964,https://www.parliament.gov.zm/node/13696
 Luangeni,Eastern,Moses Moyo,UPND,yes,https://www.parliament.gov.zm/node/967,https://www.parliament.gov.zm/node/9085
 Lumezi North,Eastern,Lufeyo Ngoma,,no,https://www.parliament.gov.zm/node/969,https://www.parliament.gov.zm/node/12552
-Lumezi South,Eastern,Oliver Mwale,,no,https://www.parliament.gov.zm/node/13199,https://www.parliament.gov.zm/node/13676
-Lundazi,Eastern,Brenda Nyirenda,,no,https://www.parliament.gov.zm/node/970,https://www.parliament.gov.zm/node/9137
+Lumezi South,Eastern,Oliver Mwale,,yes,https://www.parliament.gov.zm/node/13199,https://www.parliament.gov.zm/node/13676
+Lundazi,Eastern,Brenda Nyirenda,,yes,https://www.parliament.gov.zm/node/970,https://www.parliament.gov.zm/node/9137
 Lusangazi Central,Eastern,Douglas Lungu,UPND,yes,https://www.parliament.gov.zm/node/13200,https://www.parliament.gov.zm/node/13669
 Malambo East,Eastern,Faith Lungu,Independent,yes,https://www.parliament.gov.zm/node/971,https://www.parliament.gov.zm/node/13603
-Malambo West,Eastern,Patrick Mwale,,no,https://www.parliament.gov.zm/node/13201,https://www.parliament.gov.zm/node/13608
+Malambo West,Eastern,Patrick Mwale,,yes,https://www.parliament.gov.zm/node/13201,https://www.parliament.gov.zm/node/13608
 Milanzi,Eastern,Lumankio Zulu,Independent,yes,https://www.parliament.gov.zm/node/986,https://www.parliament.gov.zm/node/13596
-Mkaika,Eastern,Mustapher Banda,,no,https://www.parliament.gov.zm/node/973,https://www.parliament.gov.zm/node/13599
+Mkaika,Eastern,Mustapher Banda,,yes,https://www.parliament.gov.zm/node/973,https://www.parliament.gov.zm/node/13599
 Msanzala,Eastern,Amon Mumba,Independent,yes,https://www.parliament.gov.zm/node/974,https://www.parliament.gov.zm/node/13673
-Nyimba North,Eastern,Paul Lungu,,no,https://www.parliament.gov.zm/node/13202,https://www.parliament.gov.zm/node/13699
-Nyimba South,Eastern,Mackson Kapantha,,no,https://www.parliament.gov.zm/node/976,https://www.parliament.gov.zm/node/13612
-Petauke Central,Eastern,Pauline Banda,,no,https://www.parliament.gov.zm/node/979,https://www.parliament.gov.zm/node/13693
+Nyimba North,Eastern,Paul Lungu,,yes,https://www.parliament.gov.zm/node/13202,https://www.parliament.gov.zm/node/13699
+Nyimba South,Eastern,Mackson Kapantha,,yes,https://www.parliament.gov.zm/node/976,https://www.parliament.gov.zm/node/13612
+Petauke Central,Eastern,Pauline Banda,,yes,https://www.parliament.gov.zm/node/979,https://www.parliament.gov.zm/node/13693
 Sinda,Eastern,Masautso Tembo,UPND,yes,https://www.parliament.gov.zm/node/981,https://www.parliament.gov.zm/node/5480
-Vubwi,Eastern,Margaret Miti,,no,https://www.parliament.gov.zm/node/983,https://www.parliament.gov.zm/node/3372
-Bahati,Luapula,Sydney Kaweme,,no,https://www.parliament.gov.zm/node/989,https://www.parliament.gov.zm/node/13634
+Vubwi,Eastern,Margaret Miti,,yes,https://www.parliament.gov.zm/node/983,https://www.parliament.gov.zm/node/3372
+Bahati,Luapula,Sydney Kaweme,,yes,https://www.parliament.gov.zm/node/989,https://www.parliament.gov.zm/node/13634
 Bangweulu,Luapula,Happy Mampa,UPND,yes,https://www.parliament.gov.zm/node/991,https://www.parliament.gov.zm/node/13617
-Chembe,Luapula,Chomba Kasongo,,no,https://www.parliament.gov.zm/node/5263,https://www.parliament.gov.zm/node/13658
+Chembe,Luapula,Chomba Kasongo,,yes,https://www.parliament.gov.zm/node/5263,https://www.parliament.gov.zm/node/13658
 Chienge,Luapula,Favourite Musangu,UPND,yes,https://www.parliament.gov.zm/node/993,https://www.parliament.gov.zm/node/13655
-Chifunabuli North,Luapula,Julien Nyemba,,no,https://www.parliament.gov.zm/node/13204,https://www.parliament.gov.zm/node/9172
+Chifunabuli North,Luapula,Julien Nyemba,,yes,https://www.parliament.gov.zm/node/13204,https://www.parliament.gov.zm/node/9172
 Chifunabuli South,Luapula,Peter Kapala,UPND,yes,https://www.parliament.gov.zm/node/994,https://www.parliament.gov.zm/node/9473
 Chipili,Luapula,Robert Musonda,CF,yes,https://www.parliament.gov.zm/node/996,https://www.parliament.gov.zm/node/13649
-Kalungwishi,Luapula,Christine Chipota,,no,https://www.parliament.gov.zm/node/13203,https://www.parliament.gov.zm/node/13652
-Kawambwa,Luapula,Danstan Mwansa,,no,https://www.parliament.gov.zm/node/997,https://www.parliament.gov.zm/node/13646
+Kalungwishi,Luapula,Christine Chipota,,yes,https://www.parliament.gov.zm/node/13203,https://www.parliament.gov.zm/node/13652
+Kawambwa,Luapula,Danstan Mwansa,,yes,https://www.parliament.gov.zm/node/997,https://www.parliament.gov.zm/node/13646
 Luapula,Luapula,Beauty Kaya,UPND,yes,https://www.parliament.gov.zm/node/998,https://www.parliament.gov.zm/node/13637
-Luongo,Luapula,Geoffrey Mulenga,,no,https://www.parliament.gov.zm/node/13205,https://www.parliament.gov.zm/node/13640
+Luongo,Luapula,Geoffrey Mulenga,,yes,https://www.parliament.gov.zm/node/13205,https://www.parliament.gov.zm/node/13640
 Mambilima,Luapula,Jean Chisenga,,no,https://www.parliament.gov.zm/node/999,https://www.parliament.gov.zm/node/9287
 Mansa Central,Luapula,Chitalu Chilufya,Independent,yes,https://www.parliament.gov.zm/node/1000,https://www.parliament.gov.zm/node/3340
-Mansa East,Luapula,Webby Simwayi,,no,https://www.parliament.gov.zm/node/13206,https://www.parliament.gov.zm/node/13631
-Milenge,Luapula,Gystave Chonde,,no,https://www.parliament.gov.zm/node/992,https://www.parliament.gov.zm/node/9167
+Mansa East,Luapula,Webby Simwayi,,yes,https://www.parliament.gov.zm/node/13206,https://www.parliament.gov.zm/node/13631
+Milenge,Luapula,Gystave Chonde,,yes,https://www.parliament.gov.zm/node/992,https://www.parliament.gov.zm/node/9167
 Mwansabombwe,Luapula,Kabaso Kampampi,,no,https://www.parliament.gov.zm/node/1003,https://www.parliament.gov.zm/node/8463
-Mwense,Luapula,David Mabumba,,no,https://www.parliament.gov.zm/node/1001,https://www.parliament.gov.zm/node/301
+Mwense,Luapula,David Mabumba,,yes,https://www.parliament.gov.zm/node/1001,https://www.parliament.gov.zm/node/301
 Mweru,Luapula,Lesley Mulwanda,UPND,yes,https://www.parliament.gov.zm/node/13207,https://www.parliament.gov.zm/node/13621
 Nchelenge,Luapula,Bwalya Kabwe,RP,yes,https://www.parliament.gov.zm/node/995,https://www.parliament.gov.zm/node/13624
-Pambashe,Luapula,Williams Mwenya,,no,https://www.parliament.gov.zm/node/1002,https://www.parliament.gov.zm/node/13643
+Pambashe,Luapula,Williams Mwenya,,yes,https://www.parliament.gov.zm/node/1002,https://www.parliament.gov.zm/node/13643
 Chawama,Lusaka,Abel Ngandu,UPND,yes,https://www.parliament.gov.zm/node/1036,https://www.parliament.gov.zm/node/14147
 Chilanga North,Lusaka,Sipho Hlazo,UPND,yes,https://www.parliament.gov.zm/node/13208,https://www.parliament.gov.zm/node/9174
 Chilanga South,Lusaka,Ngenda Situmbeko,UPND,yes,https://www.parliament.gov.zm/node/1031,https://www.parliament.gov.zm/node/13765
 Chongwe East,Lusaka,Anita Kamanga,Independent,yes,https://www.parliament.gov.zm/node/1033,https://www.parliament.gov.zm/node/13971
 Chongwe West,Lusaka,Martin Chasha,UPND,yes,https://www.parliament.gov.zm/node/13209,https://www.parliament.gov.zm/node/13974
-Feira,Lusaka,Emmanuel Tembo,,no,https://www.parliament.gov.zm/node/1030,https://www.parliament.gov.zm/node/9243
-Kabwata,Lusaka,Danny Yenga,,no,https://www.parliament.gov.zm/node/1037,https://www.parliament.gov.zm/node/13808
+Feira,Lusaka,Emmanuel Tembo,,yes,https://www.parliament.gov.zm/node/1030,https://www.parliament.gov.zm/node/9243
+Kabwata,Lusaka,Danny Yenga,,yes,https://www.parliament.gov.zm/node/1037,https://www.parliament.gov.zm/node/13808
 Kafue East,Lusaka,Buumba Malambo,UPND,yes,https://www.parliament.gov.zm/node/13210,https://www.parliament.gov.zm/node/13977
 Kafue West,Lusaka,Obvious Mwaliteta,UPND,yes,https://www.parliament.gov.zm/node/1026,https://www.parliament.gov.zm/node/356
 Kanyama,Lusaka,Cleopatra Hamaambo,UPND,yes,https://www.parliament.gov.zm/node/1038,https://www.parliament.gov.zm/node/13805
-Lima,Lusaka,Kelvin Kaunda,,no,https://www.parliament.gov.zm/node/13213,https://www.parliament.gov.zm/node/13780
+Lima,Lusaka,Kelvin Kaunda,,yes,https://www.parliament.gov.zm/node/13213,https://www.parliament.gov.zm/node/13780
 Lusaka Central,Lusaka,Msaiwale Mlewa,UPND,yes,https://www.parliament.gov.zm/node/1041,https://www.parliament.gov.zm/node/13802
 Makeni,Lusaka,Beene Hachoombwa,UPND,yes,https://www.parliament.gov.zm/node/13211,https://www.parliament.gov.zm/node/13791
 Mandevu,Lusaka,Christopher Shakafuswa,,no,https://www.parliament.gov.zm/node/1042,https://www.parliament.gov.zm/node/9162
@@ -118,39 +118,39 @@ Matero,Lusaka,Alexander Sakala,UPND,yes,https://www.parliament.gov.zm/node/1043,
 Munali,Lusaka,Thomas Sipalo,UPND,yes,https://www.parliament.gov.zm/node/1045,https://www.parliament.gov.zm/node/13796
 Roma,Lusaka,Ross Kasikili,UPND,yes,https://www.parliament.gov.zm/node/13212,https://www.parliament.gov.zm/node/13786
 Rufunsa,Lusaka,Sheal Mulyata,UPND,yes,https://www.parliament.gov.zm/node/1034,https://www.parliament.gov.zm/node/5657
-Chilinda,Muchinga,Kalalwe Mukosa,,no,https://www.parliament.gov.zm/node/13214,https://www.parliament.gov.zm/node/5696
-Chinsali,Muchinga,Mwansa Chanda,,no,https://www.parliament.gov.zm/node/1048,https://www.parliament.gov.zm/node/13777
-Isoka,Muchinga,Sichone Malozo,,no,https://www.parliament.gov.zm/node/1049,https://www.parliament.gov.zm/node/402
-Kanchibiya,Muchinga,Sampa Muswema,,no,https://www.parliament.gov.zm/node/1052,https://www.parliament.gov.zm/node/13756
-Lwitika,Muchinga,Kanungwe Kanyanyamina,,no,https://www.parliament.gov.zm/node/13216,https://www.parliament.gov.zm/node/13753
+Chilinda,Muchinga,Kalalwe Mukosa,,yes,https://www.parliament.gov.zm/node/13214,https://www.parliament.gov.zm/node/5696
+Chinsali,Muchinga,Mwansa Chanda,,yes,https://www.parliament.gov.zm/node/1048,https://www.parliament.gov.zm/node/13777
+Isoka,Muchinga,Sichone Malozo,,yes,https://www.parliament.gov.zm/node/1049,https://www.parliament.gov.zm/node/402
+Kanchibiya,Muchinga,Sampa Muswema,,yes,https://www.parliament.gov.zm/node/1052,https://www.parliament.gov.zm/node/13756
+Lwitika,Muchinga,Kanungwe Kanyanyamina,,yes,https://www.parliament.gov.zm/node/13216,https://www.parliament.gov.zm/node/13753
 Mafinga North,Muchinga,Robert Chabinga,,no,https://www.parliament.gov.zm/node/2880,https://www.parliament.gov.zm/node/9054
 Mafinga South,Muchinga,Faith Munthali,CF,yes,https://www.parliament.gov.zm/node/13217,https://www.parliament.gov.zm/node/13769
-Mfuwe,Muchinga,Nicholas Mumbi,,no,https://www.parliament.gov.zm/node/1067,https://www.parliament.gov.zm/node/13750
-Mpika North,Muchinga,Francis Kapyanga,,no,https://www.parliament.gov.zm/node/1075,https://www.parliament.gov.zm/node/9049
-Mpika South,Muchinga,Primose Chanda,,no,https://www.parliament.gov.zm/node/13218,https://www.parliament.gov.zm/node/13759
-Mwenzo,Muchinga,Luka Simumba,,no,https://www.parliament.gov.zm/node/13219,https://www.parliament.gov.zm/node/9046
+Mfuwe,Muchinga,Nicholas Mumbi,,yes,https://www.parliament.gov.zm/node/1067,https://www.parliament.gov.zm/node/13750
+Mpika North,Muchinga,Francis Kapyanga,,yes,https://www.parliament.gov.zm/node/1075,https://www.parliament.gov.zm/node/9049
+Mpika South,Muchinga,Primose Chanda,,yes,https://www.parliament.gov.zm/node/13218,https://www.parliament.gov.zm/node/13759
+Mwenzo,Muchinga,Luka Simumba,,yes,https://www.parliament.gov.zm/node/13219,https://www.parliament.gov.zm/node/9046
 Nakonde,Muchinga,Simon Simwanza,UPND,yes,https://www.parliament.gov.zm/node/1070,https://www.parliament.gov.zm/node/13762
 Nkombwa,Muchinga,Jairo Simbeye,UPND,yes,https://www.parliament.gov.zm/node/13215,https://www.parliament.gov.zm/node/13774
-Shiwa Ng'andu,Muchinga,Stephen Kampyongo,,no,https://www.parliament.gov.zm/node/1073,https://www.parliament.gov.zm/node/260
+Shiwa Ng'andu,Muchinga,Stephen Kampyongo,,yes,https://www.parliament.gov.zm/node/1073,https://www.parliament.gov.zm/node/260
 Chilubi,Northern,Mathias Chitembo,UPND,yes,https://www.parliament.gov.zm/node/1047,https://www.parliament.gov.zm/node/13747
-Chimbamilonga,Northern,Titus Chipili,,no,https://www.parliament.gov.zm/node/1074,https://www.parliament.gov.zm/node/13714
+Chimbamilonga,Northern,Titus Chipili,,yes,https://www.parliament.gov.zm/node/1074,https://www.parliament.gov.zm/node/13714
 Kaputa,Northern,Elvis Nkandu,UPND,yes,https://www.parliament.gov.zm/node/1054,https://www.parliament.gov.zm/node/9122
-Kasama Central,Northern,Elasmous Chomba,,no,https://www.parliament.gov.zm/node/1055,https://www.parliament.gov.zm/node/13741
-Kasama North,Northern,Justin Mutale,,no,https://www.parliament.gov.zm/node/13221,https://www.parliament.gov.zm/node/13735
+Kasama Central,Northern,Elasmous Chomba,,yes,https://www.parliament.gov.zm/node/1055,https://www.parliament.gov.zm/node/13741
+Kasama North,Northern,Justin Mutale,,yes,https://www.parliament.gov.zm/node/13221,https://www.parliament.gov.zm/node/13735
 Kundabwika,Northern,Maxas Ng'onga,UPND,yes,https://www.parliament.gov.zm/node/13220,https://www.parliament.gov.zm/node/13744
-Lubansenshi,Northern,George Mwamba,,no,https://www.parliament.gov.zm/node/1057,https://www.parliament.gov.zm/node/5683
-Lukashya,Northern,Daniel Bwalya,,no,https://www.parliament.gov.zm/node/1060,https://www.parliament.gov.zm/node/13738
+Lubansenshi,Northern,George Mwamba,,yes,https://www.parliament.gov.zm/node/1057,https://www.parliament.gov.zm/node/5683
+Lukashya,Northern,Daniel Bwalya,,yes,https://www.parliament.gov.zm/node/1060,https://www.parliament.gov.zm/node/13738
 Lunte,Northern,Katongo Chasaya,UPND,yes,https://www.parliament.gov.zm/node/1061,https://www.parliament.gov.zm/node/13708
 Lupososhi,Northern,Shadreck Mwansa,UPND,yes,https://www.parliament.gov.zm/node/1063,https://www.parliament.gov.zm/node/13705
 Luwingu Central,Northern,Patrick Mucheleka,UPND,yes,https://www.parliament.gov.zm/node/13222,https://www.parliament.gov.zm/node/102
 Malole,Northern,Vernon Bwato,Independent,yes,https://www.parliament.gov.zm/node/1064,https://www.parliament.gov.zm/node/13720
-Mbala,Northern,Raphael Chilufya,,no,https://www.parliament.gov.zm/node/1066,https://www.parliament.gov.zm/node/13732
-Mpanda,Northern,Patrick Ndolesha,,no,https://www.parliament.gov.zm/node/13225,https://www.parliament.gov.zm/node/13717
+Mbala,Northern,Raphael Chilufya,,yes,https://www.parliament.gov.zm/node/1066,https://www.parliament.gov.zm/node/13732
+Mpanda,Northern,Patrick Ndolesha,,yes,https://www.parliament.gov.zm/node/13225,https://www.parliament.gov.zm/node/13717
 Mporokoso,Northern,Wedden Chileshe,UPND,yes,https://www.parliament.gov.zm/node/1068,https://www.parliament.gov.zm/node/13726
-Mpulungu North,Northern,Chomba Sikazwe,,no,https://www.parliament.gov.zm/node/1069,https://www.parliament.gov.zm/node/404
-Mpulungu South,Northern,Teddy Mutale,,no,https://www.parliament.gov.zm/node/13224,https://www.parliament.gov.zm/node/13723
+Mpulungu North,Northern,Chomba Sikazwe,,yes,https://www.parliament.gov.zm/node/1069,https://www.parliament.gov.zm/node/404
+Mpulungu South,Northern,Teddy Mutale,,yes,https://www.parliament.gov.zm/node/13224,https://www.parliament.gov.zm/node/13723
 Saise,Northern,Remmy Sikazwe,UPND,yes,https://www.parliament.gov.zm/node/13223,https://www.parliament.gov.zm/node/13729
-Senga Hill,Northern,Henry Sikazwe,,no,https://www.parliament.gov.zm/node/1072,https://www.parliament.gov.zm/node/9083
+Senga Hill,Northern,Sichula Mukwavi,Independent,yes,https://www.parliament.gov.zm/node/1072,https://www.parliament.gov.zm/node/13711
 Chavuma,North-Western,Victor Lumayi,UPND,yes,https://www.parliament.gov.zm/node/1076,https://www.parliament.gov.zm/node/5604
 Dongwe,North-Western,Davies Mbalau,UPND,yes,https://www.parliament.gov.zm/node/13229,https://www.parliament.gov.zm/node/13826
 Ikeleng'i,North-Western,Paul Masuwa,UPND,yes,https://www.parliament.gov.zm/node/2827,https://www.parliament.gov.zm/node/13702

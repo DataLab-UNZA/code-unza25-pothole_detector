@@ -1,7 +1,13 @@
 {
  "source": "National Assembly of Zambia, https://www.parliament.gov.zm/members/constituencies",
- "collected": "2026-12-04",
+ "collected": "2026-12-06",
  "constituencies": {
+  "Chisamba": {
+   "constituency_2026": "Chisamba",
+   "mp": "Martin Chowa",
+   "party": "UPND",
+   "source_url": "https://www.parliament.gov.zm/node/669"
+  },
   "Chitambo": {
    "constituency_2026": "Chitambo",
    "mp": "Nelson Kabanda",
@@ -25,6 +31,12 @@
    "mp": "Lewis Chitaila",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/5261"
+  },
+  "Mkushi North": {
+   "constituency_2026": "Mkushi North",
+   "mp": "Mabvuto Nyirenda",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/807"
   },
   "Mkushi South": {
    "constituency_2026": "Mkushi South",
@@ -62,6 +74,18 @@
    "party": "RP",
    "source_url": "https://www.parliament.gov.zm/node/917"
   },
+  "Chimwemwe": {
+   "constituency_2026": "Chimwemwe",
+   "mp": "Musenge Mwenya",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/918"
+  },
+  "Kabushi": {
+   "constituency_2026": "Kabushi",
+   "mp": "Tillas Sichinga",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/920"
+  },
   "Kafulafuta": {
    "constituency_2026": "Kafulafuta",
    "mp": "Eleni Grigorakis",
@@ -86,6 +110,18 @@
    "party": "RP",
    "source_url": "https://www.parliament.gov.zm/node/923"
   },
+  "Kwacha": {
+   "constituency_2026": "Kwacha",
+   "mp": "Brian Chirambo",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/924"
+  },
+  "Luanshya": {
+   "constituency_2026": "Luanshya",
+   "mp": "Golden Mulenga",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/925"
+  },
   "Masaiti": {
    "constituency_2026": "Masaiti",
    "mp": "Shevy Mukabila",
@@ -97,6 +133,12 @@
    "mp": "Elijah Biyete",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/929"
+  },
+  "Nchanga": {
+   "constituency_2026": "Nchanga",
+   "mp": "Rosemary Chipoya",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/930"
   },
   "Ndola Central": {
    "constituency_2026": "Ndola Central",
@@ -116,6 +158,12 @@
    "party": "RP",
    "source_url": "https://www.parliament.gov.zm/node/5262"
   },
+  "Kasenengwa": {
+   "constituency_2026": "Kasenengwa",
+   "mp": "Philimon Twasa",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/966"
+  },
   "Kaumbwe": {
    "constituency_2026": "Kaumbwe",
    "mp": "Charles Tembo",
@@ -128,11 +176,23 @@
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/967"
   },
+  "Lundazi": {
+   "constituency_2026": "Lundazi",
+   "mp": "Brenda Nyirenda",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/970"
+  },
   "Milanzi": {
    "constituency_2026": "Milanzi",
    "mp": "Lumankio Zulu",
    "party": "Independent",
    "source_url": "https://www.parliament.gov.zm/node/986"
+  },
+  "Mkaika": {
+   "constituency_2026": "Mkaika",
+   "mp": "Mustapher Banda",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/973"
   },
   "Msanzala": {
    "constituency_2026": "Msanzala",
@@ -146,11 +206,29 @@
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/981"
   },
+  "Vubwi": {
+   "constituency_2026": "Vubwi",
+   "mp": "Margaret Miti",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/983"
+  },
+  "Bahati": {
+   "constituency_2026": "Bahati",
+   "mp": "Sydney Kaweme",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/989"
+  },
   "Bangweulu": {
    "constituency_2026": "Bangweulu",
    "mp": "Happy Mampa",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/991"
+  },
+  "Chembe": {
+   "constituency_2026": "Chembe",
+   "mp": "Chomba Kasongo",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/5263"
   },
   "Chienge": {
    "constituency_2026": "Chienge",
@@ -164,11 +242,29 @@
    "party": "CF",
    "source_url": "https://www.parliament.gov.zm/node/996"
   },
+  "Kawambwa": {
+   "constituency_2026": "Kawambwa",
+   "mp": "Danstan Mwansa",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/997"
+  },
   "Luapula": {
    "constituency_2026": "Luapula",
    "mp": "Beauty Kaya",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/998"
+  },
+  "Milenge": {
+   "constituency_2026": "Milenge",
+   "mp": "Gystave Chonde",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/992"
+  },
+  "Mwense": {
+   "constituency_2026": "Mwense",
+   "mp": "David Mabumba",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1001"
   },
   "Nchelenge": {
    "constituency_2026": "Nchelenge",
@@ -176,11 +272,29 @@
    "party": "RP",
    "source_url": "https://www.parliament.gov.zm/node/995"
   },
+  "Pambashe": {
+   "constituency_2026": "Pambashe",
+   "mp": "Williams Mwenya",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1002"
+  },
   "Chawama": {
    "constituency_2026": "Chawama",
    "mp": "Abel Ngandu",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1036"
+  },
+  "Feira": {
+   "constituency_2026": "Feira",
+   "mp": "Emmanuel Tembo",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1030"
+  },
+  "Kabwata": {
+   "constituency_2026": "Kabwata",
+   "mp": "Danny Yenga",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1037"
   },
   "Kanyama": {
    "constituency_2026": "Kanyama",
@@ -212,11 +326,41 @@
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1034"
   },
+  "Chinsali": {
+   "constituency_2026": "Chinsali",
+   "mp": "Mwansa Chanda",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1048"
+  },
+  "Isoka": {
+   "constituency_2026": "Isoka",
+   "mp": "Sichone Malozo",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1049"
+  },
+  "Kanchibiya": {
+   "constituency_2026": "Kanchibiya",
+   "mp": "Sampa Muswema",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1052"
+  },
+  "Mfuwe": {
+   "constituency_2026": "Mfuwe",
+   "mp": "Nicholas Mumbi",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1067"
+  },
   "Nakonde": {
    "constituency_2026": "Nakonde",
    "mp": "Simon Simwanza",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1070"
+  },
+  "Shiwanga'ndu": {
+   "constituency_2026": "Shiwa Ng'andu",
+   "mp": "Stephen Kampyongo",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1073"
   },
   "Chilubi": {
    "constituency_2026": "Chilubi",
@@ -224,11 +368,29 @@
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1047"
   },
+  "Chimbamilonga": {
+   "constituency_2026": "Chimbamilonga",
+   "mp": "Titus Chipili",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1074"
+  },
   "Kaputa": {
    "constituency_2026": "Kaputa",
    "mp": "Elvis Nkandu",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1054"
+  },
+  "Lubansenshi": {
+   "constituency_2026": "Lubansenshi",
+   "mp": "George Mwamba",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1057"
+  },
+  "Lukashya": {
+   "constituency_2026": "Lukashya",
+   "mp": "Daniel Bwalya",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1060"
   },
   "Lunte": {
    "constituency_2026": "Lunte",
@@ -248,11 +410,23 @@
    "party": "Independent",
    "source_url": "https://www.parliament.gov.zm/node/1064"
   },
+  "Mbala": {
+   "constituency_2026": "Mbala",
+   "mp": "Raphael Chilufya",
+   "party": "",
+   "source_url": "https://www.parliament.gov.zm/node/1066"
+  },
   "Mporokoso": {
    "constituency_2026": "Mporokoso",
    "mp": "Wedden Chileshe",
    "party": "UPND",
    "source_url": "https://www.parliament.gov.zm/node/1068"
+  },
+  "Senga Hill": {
+   "constituency_2026": "Senga Hill",
+   "mp": "Sichula Mukwavi",
+   "party": "Independent",
+   "source_url": "https://www.parliament.gov.zm/node/1072"
   },
   "Bweengwa": {
    "constituency_2026": "Bweengwa",
@@ -383,63 +557,39 @@
  },
  "unmatched": {
   "Bwacha": "no 2026 constituency with this name",
-  "Chisamba": "2026 member not confirmed on the National Assembly site",
   "Itezhitezhi": "no 2026 constituency with this name",
   "Kapiri Mposhi": "no 2026 constituency with this name",
   "Keembe": "possibly split (2026 also has Keembe West)",
-  "Mkushi North": "2026 member not confirmed on the National Assembly site",
   "Muchinga": "2026 member not confirmed on the National Assembly site",
   "Mumbwa": "possibly split (2026 also has Mumbwa West)",
-  "Chimwemwe": "2026 member not confirmed on the National Assembly site",
   "Chingola": "no 2026 constituency with this name",
-  "Kabushi": "2026 member not confirmed on the National Assembly site",
   "Kamfinsa": "2026 member not confirmed on the National Assembly site",
-  "Kwacha": "2026 member not confirmed on the National Assembly site",
-  "Luanshya": "2026 member not confirmed on the National Assembly site",
   "Lufwanyama": "no 2026 constituency with this name",
   "Mpomgwe": "no 2026 constituency with this name",
-  "Nchanga": "2026 member not confirmed on the National Assembly site",
   "Nkana": "2026 member not confirmed on the National Assembly site",
   "Wusakile": "2026 member not confirmed on the National Assembly site",
   "Chadiza": "no 2026 constituency with this name",
   "Chasefu": "no 2026 constituency with this name",
   "Chipangali": "no 2026 constituency with this name",
   "Chipata Central": "possibly split (2026 also has Chipata North)",
-  "Kasenengwa": "2026 member not confirmed on the National Assembly site",
   "Lumezi": "no 2026 constituency with this name",
-  "Lundazi": "2026 member not confirmed on the National Assembly site",
   "Malambo": "no 2026 constituency with this name",
-  "Mkaika": "2026 member not confirmed on the National Assembly site",
   "Nyimba": "no 2026 constituency with this name",
   "Petauke": "no 2026 constituency with this name",
-  "Vubwi": "2026 member not confirmed on the National Assembly site",
-  "Bahati": "2026 member not confirmed on the National Assembly site",
-  "Chembe": "2026 member not confirmed on the National Assembly site",
   "Chifunabuli": "no 2026 constituency with this name",
-  "Kawambwa": "2026 member not confirmed on the National Assembly site",
   "Mambilima": "2026 member not confirmed on the National Assembly site",
   "Mansa Central": "possibly split (2026 also has Mansa East)",
-  "Milenge": "2026 member not confirmed on the National Assembly site",
   "Mwansabombwe": "2026 member not confirmed on the National Assembly site",
-  "Mwense": "2026 member not confirmed on the National Assembly site",
-  "Pambashe": "2026 member not confirmed on the National Assembly site",
   "Chilanga": "no 2026 constituency with this name",
   "Chirundu": "no 2026 constituency with this name",
   "Chongwe": "no 2026 constituency with this name",
-  "Feira": "2026 member not confirmed on the National Assembly site",
-  "Kabwata": "2026 member not confirmed on the National Assembly site",
   "Kafue": "no 2026 constituency with this name",
   "Mandevu": "2026 member not confirmed on the National Assembly site",
   "Mwembezhi": "no 2026 constituency with this name",
   "Chama North": "no 2026 constituency with this name",
   "Chama South": "no 2026 constituency with this name",
-  "Chinsali": "2026 member not confirmed on the National Assembly site",
-  "Isoka": "2026 member not confirmed on the National Assembly site",
-  "Kanchibiya": "2026 member not confirmed on the National Assembly site",
   "Mafinga": "no 2026 constituency with this name",
-  "Mfuwe": "2026 member not confirmed on the National Assembly site",
   "Mpika": "no 2026 constituency with this name",
-  "Shiwanga'ndu": "2026 member not confirmed on the National Assembly site",
   "Chavuma": "no 2026 constituency with this name",
   "Ikelenge": "no 2026 constituency with this name",
   "Kabompo": "no 2026 constituency with this name",
@@ -452,13 +602,8 @@
   "Solwezi West": "no 2026 constituency with this name",
   "Zambezi East": "no 2026 constituency with this name",
   "Zambezi Westt": "no 2026 constituency with this name",
-  "Chimbamilonga": "2026 member not confirmed on the National Assembly site",
   "Kasama Central": "possibly split (2026 also has Kasama North)",
-  "Lubansenshi": "2026 member not confirmed on the National Assembly site",
-  "Lukashya": "2026 member not confirmed on the National Assembly site",
-  "Mbala": "2026 member not confirmed on the National Assembly site",
   "Mpulungu": "no 2026 constituency with this name",
-  "Senga Hill": "2026 member not confirmed on the National Assembly site",
   "Choma Central": "possibly split (2026 also has Choma South)",
   "Dundumwezi": "no 2026 constituency with this name",
   "Kalomo Central": "possibly split (2026 also has Kalomo South)",
