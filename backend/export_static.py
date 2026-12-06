@@ -45,7 +45,8 @@ for job in a.jobs:
 lead = json.loads((Path(__file__).parent / "boundaries" / "leaders_2026_matched.json").read_text())
 (out / "representatives.json").write_text(json.dumps({
     "source": lead["source"], "collected": lead["collected"],
-    "mps": {k: {"mp": v["mp"], "party": v["party"], "url": v["source_url"]} for k, v in lead["constituencies"].items()}}))
+    "mps": {k: {"mp": v["mp"], "party": v["party"], "url": v["source_url"]} for k, v in lead["constituencies"].items()},
+    "wards": json.loads((Path(__file__).parent / "boundaries" / "councillors_2026_matched.json").read_text())["wards"]}))
 shutil.copy2(Path(__file__).parent / "static" / "public_map.html", out / "index.html")
 (out / ".nojekyll").write_text("")
 print(f"Exported {len(index)} run(s) to {out}")

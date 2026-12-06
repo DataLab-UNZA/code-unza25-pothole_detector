@@ -1,0 +1,75 @@
+{
+ "source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
+ "councils": [
+  "Chipata City Council"
+ ],
+ "wards": {
+  "Chipata|Makangila": {
+   "council": "Chipata City Council",
+   "councillor": "Daniel Mwanza",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Dilika": {
+   "council": "Chipata City Council",
+   "councillor": "Anthony Chibesa",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Nsingo": {
+   "council": "Chipata City Council",
+   "councillor": "Frank Phiri",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Kapata": {
+   "council": "Chipata City Council",
+   "councillor": "Mathews Kachali",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Kazimule": {
+   "council": "Chipata City Council",
+   "councillor": "Davison Mwanza",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Msanga": {
+   "council": "Chipata City Council",
+   "councillor": "Mwakuta Jere",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Kanjala": {
+   "council": "Chipata City Council",
+   "councillor": "Moses Mbuzi",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Khova": {
+   "council": "Chipata City Council",
+   "councillor": "Stainley Ziwa",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  },
+  "Chipata|Chikando": {
+   "council": "Chipata City Council",
+   "councillor": "William Daka",
+   "mayor": "Johnstone Silungwe",
+   "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
+   "collected": "2026-12-06"
+  }
+ },
+ "unmatched": {
+  "Chipata|Masupe": "no 2016-2021 ward with this name in the district",
+  "Chipata|Mwami": "no 2016-2021 ward with this name in the district"
+ }
+}

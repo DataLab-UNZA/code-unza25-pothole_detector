@@ -1,0 +1,33 @@
+"""Build councillors_2026_matched.json from leaders_2026_councillors.csv (2026 ward councillors and
+mayors/council chairpersons, collected from each council's own gov.zm site, e.g. its "Civic Leaders"
+page, because ECZ had not published 2026 ward results). A ward is matched to the 2016-2021 ward layer
+only if exactly one ward of that name lies in the given 2016-2021 district. Run: python boundaries/build_councillors.py"""
+import csv, json, re
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).parent
+norm = lambda s: re.sub(r"[^a-z]", "", s.lower().replace("’", "'"))
+
+
+def main():
+    rows = list(csv.DictReader(open(HERE / "leaders_2026_councillors.csv")))
+    layer = Counter((norm(f["properties"]["district"] or ""), norm(f["properties"]["ward"] or ""))
+                    for f in json.loads((HERE / "wards_2016_2021.geojson").read_text())["features"])
+    wards, unmatched = {}, {}
+    for r in rows:
+        key = f'{r["district_2016"]}|{r["ward"]}'
+        n = layer[(norm(r["district_2016"]), norm(r["ward"]))]
+        if n == 1:
+            wards[key] = {k: r[k] for k in ("council", "councillor", "mayor", "source_url", "collected")}
+        else:
+            unmatched[key] = "no 2016-2021 ward with this name in the district" if n == 0 else "ward name not unique"
+    (HERE / "councillors_2026_matched.json").write_text(json.dumps(
+        {"source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
+         "councils": sorted({r["council"] for r in rows}), "wards": wards, "unmatched": unmatched},
+        indent=1, ensure_ascii=False))
+    print(f"{len(rows)} councillors, {len(wards)} matched; unmatched: {', '.join(unmatched) or 'none'}")
+
+
+if __name__ == "__main__":
+    main()
