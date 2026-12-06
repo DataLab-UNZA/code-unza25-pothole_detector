@@ -1,75 +1,203 @@
 {
  "source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
  "councils": [
+  "Chadiza Town Council",
   "Chipata City Council"
  ],
  "wards": {
   "Chipata|Makangila": {
    "council": "Chipata City Council",
    "councillor": "Daniel Mwanza",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Dilika": {
    "council": "Chipata City Council",
    "councillor": "Anthony Chibesa",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Nsingo": {
    "council": "Chipata City Council",
    "councillor": "Frank Phiri",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Kapata": {
    "council": "Chipata City Council",
    "councillor": "Mathews Kachali",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Kazimule": {
    "council": "Chipata City Council",
    "councillor": "Davison Mwanza",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Msanga": {
    "council": "Chipata City Council",
    "councillor": "Mwakuta Jere",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Kanjala": {
    "council": "Chipata City Council",
    "councillor": "Moses Mbuzi",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Khova": {
    "council": "Chipata City Council",
    "councillor": "Stainley Ziwa",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
   },
   "Chipata|Chikando": {
    "council": "Chipata City Council",
    "councillor": "William Daka",
-   "mayor": "Johnstone Silungwe",
+   "head_title": "Mayor",
+   "head": "Johnstone Silungwe",
    "source_url": "https://www.chipatacouncil.gov.zm/?page_id=1818",
    "collected": "2026-12-06"
+  },
+  "Chadiza|Chilenga": {
+   "council": "Chadiza Town Council",
+   "councillor": "Stephen Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Mwangazi": {
+   "council": "Chadiza Town Council",
+   "councillor": "Samuel Sakala",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Kabvumo": {
+   "council": "Chadiza Town Council",
+   "councillor": "David Banda",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Ambidzi": {
+   "council": "Chadiza Town Council",
+   "councillor": "Maxwell Miti",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Chamandala": {
+   "council": "Chadiza Town Council",
+   "councillor": "Martin Banda",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Nsadzu": {
+   "council": "Chadiza Town Council",
+   "councillor": "M. Mathias Zulu",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Manje": {
+   "council": "Chadiza Town Council",
+   "councillor": "Kephas Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Mangwe": {
+   "council": "Chadiza Town Council",
+   "councillor": "M. Dominic Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Kapachi": {
+   "council": "Chadiza Town Council",
+   "councillor": "Teddy Zulu",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Kandabwako": {
+   "council": "Chadiza Town Council",
+   "councillor": "Bernard Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Kampini": {
+   "council": "Chadiza Town Council",
+   "councillor": "Reuben Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Chanjowe": {
+   "council": "Chadiza Town Council",
+   "councillor": "Million Mbewe",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Chadiza": {
+   "council": "Chadiza Town Council",
+   "councillor": "A. Richard Phiri",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
+  },
+  "Chadiza|Naviluri": {
+   "council": "Chadiza Town Council",
+   "councillor": "Maurice Banda",
+   "head_title": "Council Chairperson",
+   "head": "Phiri Nathan",
+   "source_url": "https://www.chadizacouncil.gov.zm/?page_id=4303",
+   "collected": "2026-12-07"
   }
  },
  "unmatched": {
   "Chipata|Masupe": "no 2016-2021 ward with this name in the district",
-  "Chipata|Mwami": "no 2016-2021 ward with this name in the district"
+  "Chipata|Mwami": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Bwanunkha": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Kaluma": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Ngala": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Khumba": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Taferanson": "no 2016-2021 ward with this name in the district",
+  "Chadiza|Tikondane": "no 2016-2021 ward with this name in the district"
  }
 }
