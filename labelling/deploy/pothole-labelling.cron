@@ -1,0 +1,2 @@
+# /etc/cron.d/pothole-labelling: 02:47 server time (04:47 Lusaka), after the website backup
+47 2 * * * root /usr/local/sbin/pothole-labelling-backup.sh >> /var/log/pothole-labelling-backup.log 2>&1 || echo "$(date -Is) FAILED" >> /var/log/pothole-labelling-backup.log
