@@ -1,5 +1,5 @@
 """Build councillors_2026_matched.json from leaders_2026_councillors.csv (2026 ward councillors and
-mayors/council chairpersons, collected from each council's own gov.zm site, e.g. its "Civic Leaders"
+mayors or council chairpersons, collected from each council's own gov.zm site, e.g. its "Civic Leaders"
 page, because ECZ had not published 2026 ward results). A ward is matched to the 2016-2021 ward layer
 only if exactly one ward of that name lies in the given 2016-2021 district. Run: python boundaries/build_councillors.py"""
 import csv, json, re
@@ -19,7 +19,7 @@ def main():
         key = f'{r["district_2016"]}|{r["ward"]}'
         n = layer[(norm(r["district_2016"]), norm(r["ward"]))]
         if n == 1:
-            wards[key] = {k: r[k] for k in ("council", "councillor", "mayor", "source_url", "collected")}
+            wards[key] = {k: r[k] for k in ("council", "councillor", "head_title", "head", "source_url", "collected")}
         else:
             unmatched[key] = "no 2016-2021 ward with this name in the district" if n == 0 else "ward name not unique"
     (HERE / "councillors_2026_matched.json").write_text(json.dumps(
