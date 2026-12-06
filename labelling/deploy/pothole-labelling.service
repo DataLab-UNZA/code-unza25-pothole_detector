@@ -1,0 +1,27 @@
+# /etc/systemd/system/pothole-labelling.service
+[Unit]
+Description=Pothole labelling service (FastAPI + SQLite), DataLab apps platform
+After=network.target
+
+[Service]
+User=potholes
+Group=potholes
+WorkingDirectory=/opt/pothole-labelling/app/labelling
+EnvironmentFile=/opt/pothole-labelling/labelling.env
+ExecStart=/opt/potholes/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8002 --workers 1
+Restart=on-failure
+# Lowest priority and a small memory cap, so it can never crowd out Drupal or the Road Condition Monitor
+Nice=19
+CPUWeight=20
+IOSchedulingClass=idle
+MemoryHigh=200M
+MemoryMax=256M
+OOMScoreAdjust=900
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/pothole-labelling/data
+
+[Install]
+WantedBy=multi-user.target

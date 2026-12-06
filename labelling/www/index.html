@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pothole labelling | DataLab Research Group</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1d1d1b;--muted:#6b6a66;--line:#d9d6cf;--acc:#b4441c;--ign:#2b6cb0;--ok:#2f7d4f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+header b{font-size:16px}header .sp{flex:1}a{color:var(--acc)}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5}
+#login{max-width:360px;margin:12vh auto;background:#fff;padding:24px;border:1px solid var(--line);border-radius:10px}
+#login input{width:100%;padding:9px;margin:6px 0 12px;border:1px solid var(--line);border-radius:6px;font:inherit}
+#app{display:none;height:calc(100vh - 52px)}#main{display:flex;height:100%}
+#stage{flex:1;overflow:auto;position:relative;background:#222;touch-action:none}
+canvas{display:block;margin:0 auto;cursor:crosshair}
+#side{width:300px;overflow:auto;padding:12px;background:#fff;border-left:1px solid var(--line)}
+#side h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row label{border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+.row input{margin-right:4px}.box{display:flex;gap:6px;align-items:center;padding:4px;border-radius:6px}.box.sel{background:#fbe9e1}
+.box select,.box input[type=number]{font:inherit;padding:2px}.box input[type=number]{width:56px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+#nav{display:flex;gap:6px;margin-top:14px}#nav button{flex:1}
+.muted{color:var(--muted);font-size:13px}#msg{min-height:18px;font-size:13px}
+#g3 input{width:100%;padding:7px;margin:3px 0 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+@media (max-width:800px){#main{flex-direction:column}#side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46vh}#stage{min-height:50vh}}
+</style>
+</head>
+<body>
+<header><b>Pothole labelling</b><span class="muted">DataLab Research Group</span><span class="sp"></span>
+<span id="who" class="muted"></span><span id="count" class="muted"></span>
+<a href="guide.html" target="_blank">Labelling guide</a><button id="out" style="display:none">Sign out</button></header>
+
+<div id="login"><h2 style="margin-top:0">Sign in</h2>
+<form id="lf"><label>Username<input id="u" autocomplete="username" autocapitalize="none"></label>
+<label>Password<input id="p" type="password" autocomplete="current-password"></label>
+<button class="pri" style="width:100%">Sign in</button><p id="lerr" style="color:var(--acc)"></p></form>
+<p class="muted">Accounts are created by the DataLab Research Group. Nothing needs to be installed.</p></div>
+
+<div id="app"><div id="main">
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="side">
+ <div><b id="iid"></b> <span id="kind" class="muted"></span></div>
+ <div id="msg"></div>
+ <div id="boxpane">
+  <h3>Draw class</h3>
+  <div class="row"><label><input type="radio" name="cls" value="pothole" checked><span class="sw" style="background:var(--acc)"></span> pothole (1)</label>
+   <label><input type="radio" name="cls" value="ignore"><span class="sw" style="background:var(--ign)"></span> ignore (2)</label></div>
+  <h3>Boxes <span id="nb" class="muted"></span></h3>
+  <div id="boxes"></div>
+  <p class="muted">Drag on the image to draw. Click a box to select it; drag its corners to resize; Delete removes it. Dashed boxes are the detector's suggestions: keep, fix or delete them.</p>
+ </div>
+ <div id="g3" style="display:none"><h3>Type exactly what the overlay shows</h3>
+  <label>Speed (km/h)<input data-f="speed" inputmode="numeric"></label>
+  <label>Latitude (e.g. S13.643856)<input data-f="lat"></label>
+  <label>Longitude (e.g. E32.650240)<input data-f="lon"></label>
+  <label>Date (as shown)<input data-f="date"></label>
+  <label>Time (as shown)<input data-f="time"></label>
+  <p class="muted">Leave a field empty if it cannot be read.</p></div>
+ <div id="tagpane"><h3>Frame</h3>
+  <div class="muted">Road class</div><div class="row" data-tag="road_class"><label><input type="radio" name="road_class" value="trunk">trunk/main</label><label><input type="radio" name="road_class" value="urban">urban</label><label><input type="radio" name="road_class" value="gravel">gravel/earth</label></div>
+  <div class="muted">Light</div><div class="row" data-tag="light"><label><input type="radio" name="light" value="day">day</label><label><input type="radio" name="light" value="dusk">dusk</label><label><input type="radio" name="light" value="night">night</label></div>
+  <div class="muted">Usable road-facing driving frame?</div><div class="row" data-tag="usable"><label><input type="radio" name="usable" value="yes">yes</label><label><input type="radio" name="usable" value="no">no</label></div>
+ </div>
+ <div id="nav"><button id="prev">&larr; Prev</button><button id="save" class="pri">Save &amp; next (Enter)</button></div>
+ <div class="row" style="margin-top:8px"><button id="zin">Zoom +</button><button id="zout">Zoom &minus;</button><button id="next1">Skip &rarr;</button></div>
+ <h3>My batch</h3><div id="prog" class="muted"></div>
+ <div id="adm" style="display:none"><h3>Admin</h3><button id="pbtn">Progress</button> <a href="api/export" target="_blank">Export (NDJSON)</a><div id="ptab"></div></div>
+</div></div></div>
+
+<script>
+const $=s=>document.querySelector(s), api=(p,o={})=>fetch(p,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...o}).then(async r=>{if(r.status==401){showLogin();throw 'auth'}if(!r.ok)throw (await r.json()).detail;return r.json()});
+let Q=[],pos=0,it=null,boxes=[],sel=-1,img=new Image(),scale=1,zoom=1,t0=0,drag=null;
+const cv=$('#cv'),cx=cv.getContext('2d');
+function showLogin(){$('#login').style.display='block';$('#app').style.display='none';$('#out').style.display='none'}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await api('api/login',{method:'POST',body:JSON.stringify({username:$('#u').value,password:$('#p').value})});start()}catch(x){$('#lerr').textContent=x==='auth'?'Wrong username or password':x}};
+$('#out').onclick=async()=>{await api('api/logout',{method:'POST'});location.reload()};
+async function start(){const me=await api('api/me');$('#login').style.display='none';$('#app').style.display='block';$('#out').style.display='';$('#who').textContent=me.name||me.username;
+ if(me.role==='admin')$('#adm').style.display='';Q=await api('api/queue');const f=Q.findIndex(q=>!q.done);pos=f<0?0:f;if(!Q.length){$('#msg').textContent='No items assigned to you yet.';return}load()}
+function counts(){const d=Q.filter(q=>q.done).length;$('#count').textContent=`${d} / ${Q.length} saved`;$('#prog').textContent=`Item ${pos+1} of ${Q.length}; ${Q.length-d} still to save.`}
+async function load(){counts();const q=Q[pos];it=await api('api/item/'+encodeURIComponent(q.item_id));$('#iid').textContent=it.id;$('#kind').textContent={frame:'frame',g2:'stretch keyframe',g3:'overlay crop'}[it.kind]+(q.done?' · saved':'');
+ const a=it.annotation;boxes=a&&a.boxes?a.boxes:(it.prelabels||[]).map(b=>({cls:'pothole',xyxy:b.xyxy,pre:true,conf:b.conf}));
+ const g3=it.kind==='g3';$('#g3').style.display=g3?'':'none';$('#boxpane').style.display=g3?'none':'';$('#tagpane').style.display=g3?'none':'';
+ document.querySelectorAll('#g3 input').forEach(i=>i.value=(a&&a.fields&&a.fields[i.dataset.f])||'');
+ const tags=(a&&a.tags)||{};['road_class','light','usable'].forEach(t=>document.querySelectorAll(`input[name=${t}]`).forEach(r=>r.checked=tags[t]?r.value===tags[t]:(t==='usable'&&r.value==='yes')||(t==='light'&&!tags[t]&&it.meta.light===r.value)));
+ sel=-1;$('#msg').textContent='';img=new Image();img.onload=()=>{fit();t0=Date.now()};img.src='api/image/'+encodeURIComponent(it.id)}
+function fit(){const st=$('#stage'),w=st.clientWidth-4;scale=Math.min(w/it.width,(st.clientHeight-4)/it.height)*zoom;if(!isFinite(scale)||scale<=0)scale=w/it.width;cv.width=Math.round(it.width*scale);cv.height=Math.round(it.height*scale);draw()}
+function draw(){cx.drawImage(img,0,0,cv.width,cv.height);boxes.forEach((b,i)=>{const[x1,y1,x2,y2]=b.xyxy.map(v=>v*scale);cx.lineWidth=i===sel?3:2;cx.strokeStyle=b.cls==='ignore'?'#4a90e2':'#ff6a2b';cx.setLineDash(b.pre?[6,4]:[]);cx.strokeRect(x1,y1,x2-x1,y2-y1);cx.setLineDash([]);
+ cx.fillStyle=cx.strokeStyle;cx.font='13px system-ui';cx.fillText((i+1)+(b.cls==='ignore'?' ign':'')+(b.pid?' #'+b.pid:'')+(b.cluster?' cl':''),x1+2,Math.max(12,y1-3));if(i===sel){[[x1,y1],[x2,y1],[x1,y2],[x2,y2]].forEach(([x,y])=>cx.fillRect(x-5,y-5,10,10))}});
+ if(drag&&drag.mode==='new'){cx.strokeStyle='#fff';cx.setLineDash([3,3]);cx.strokeRect(drag.x0,drag.y0,drag.x-drag.x0,drag.y-drag.y0);cx.setLineDash([])}list()}
+function list(){$('#nb').textContent=`(${boxes.length})`;const g2=it&&it.kind==='g2';$('#boxes').innerHTML=boxes.map((b,i)=>`<div class="box ${i===sel?'sel':''}" data-i="${i}"><b>${i+1}</b><select data-k="cls"><option ${b.cls==='pothole'?'selected':''}>pothole</option><option ${b.cls==='ignore'?'selected':''}>ignore</option></select><label title="several touching potholes"><input type="checkbox" data-k="cluster" ${b.cluster?'checked':''}>cluster</label>${g2?`<input type="number" min="1" placeholder="ID" data-k="pid" value="${b.pid||''}">`:''}${b.pre?'<span class="muted">sugg.</span>':''}<button data-k="del">✕</button></div>`).join('')}
+$('#boxes').onclick=e=>{const d=e.target.closest('.box');if(!d)return;const i=+d.dataset.i;if(e.target.dataset.k==='del'){boxes.splice(i,1);sel=-1}else sel=i;draw()};
+$('#boxes').onchange=e=>{const d=e.target.closest('.box'),i=+d.dataset.i,k=e.target.dataset.k;if(k==='cls')boxes[i].cls=e.target.value;if(k==='cluster')boxes[i].cluster=e.target.checked;if(k==='pid')boxes[i].pid=+e.target.value||null;boxes[i].pre=false;draw()};
+function pt(e){const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(cv.width,e.clientX-r.left)),y:Math.max(0,Math.min(cv.height,e.clientY-r.top))}}
+function hitCorner(p){if(sel<0)return -1;const[x1,y1,x2,y2]=boxes[sel].xyxy.map(v=>v*scale);const c=[[x1,y1],[x2,y1],[x1,y2],[x2,y2]];return c.findIndex(([x,y])=>Math.abs(p.x-x)<12&&Math.abs(p.y-y)<12)}
+function hitBox(p){for(let i=boxes.length-1;i>=0;i--){const[x1,y1,x2,y2]=boxes[i].xyxy.map(v=>v*scale);if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)return i}return -1}
+cv.onpointerdown=e=>{if(!it||it.kind==='g3')return;cv.setPointerCapture(e.pointerId);const p=pt(e),c=hitCorner(p);if(c>=0){drag={mode:'corner',c};return}const h=hitBox(p);if(h>=0&&h===sel){drag={mode:'move',p,orig:boxes[h].xyxy.slice()};return}drag={mode:'new',x0:p.x,y0:p.y,x:p.x,y:p.y,click:h}};
+cv.onpointermove=e=>{if(!drag)return;const p=pt(e);if(drag.mode==='new'){drag.x=p.x;drag.y=p.y}else if(drag.mode==='corner'){const b=boxes[sel].xyxy,X=p.x/scale,Y=p.y/scale;if(drag.c===0||drag.c===2)b[0]=X;else b[2]=X;if(drag.c<2)b[1]=Y;else b[3]=Y;boxes[sel].pre=false}else{const dx=(p.x-drag.p.x)/scale,dy=(p.y-drag.p.y)/scale;boxes[sel].xyxy=[drag.orig[0]+dx,drag.orig[1]+dy,drag.orig[2]+dx,drag.orig[3]+dy];boxes[sel].pre=false}draw()};
+cv.onpointerup=e=>{if(!drag)return;if(drag.mode==='new'){const w=Math.abs(drag.x-drag.x0),h=Math.abs(drag.y-drag.y0);if(w<6&&h<6){sel=drag.click}else{const c=document.querySelector('input[name=cls]:checked').value;boxes.push({cls:c,xyxy:[Math.min(drag.x,drag.x0)/scale,Math.min(drag.y,drag.y0)/scale,Math.max(drag.x,drag.x0)/scale,Math.max(drag.y,drag.y0)/scale]});sel=boxes.length-1}}
+ else{const b=boxes[sel].xyxy;boxes[sel].xyxy=[Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])]}drag=null;draw()};
+async function save(go=1){const tags={};for(const t of['road_class','light','usable']){const r=document.querySelector(`input[name=${t}]:checked`);if(r)tags[t]=r.value}
+ if(it.kind!=='g3'&&tags.usable!=='no'&&!tags.road_class){$('#msg').textContent='Choose the road class first.';$('#msg').style.color='var(--acc)';return}
+ if(it.kind==='g2'&&boxes.some(b=>b.cls==='pothole'&&!b.pid)){$('#msg').textContent='Give every pothole box an ID (same pothole = same ID in every frame of the stretch).';return}
+ const fields={};document.querySelectorAll('#g3 input').forEach(i=>fields[i.dataset.f]=i.value.trim());
+ const bx=boxes.map(b=>({cls:b.cls,xyxy:b.xyxy.map(v=>Math.round(v*10)/10),cluster:!!b.cluster,pid:b.pid||null,from_pre:!!b.pre}));
+ try{await api('api/item/'+encodeURIComponent(it.id),{method:'POST',body:JSON.stringify({boxes:bx,tags,fields,seconds:(Date.now()-t0)/1000})});Q[pos].done=1;$('#msg').style.color='var(--ok)';$('#msg').textContent='Saved.';if(go&&pos<Q.length-1){pos++;load()}else counts()}catch(x){$('#msg').style.color='var(--acc)';$('#msg').textContent='Not saved: '+x}}
+$('#save').onclick=()=>save();$('#prev').onclick=()=>{if(pos>0){pos--;load()}};$('#next1').onclick=()=>{if(pos<Q.length-1){pos++;load()}};
+$('#zin').onclick=()=>{zoom=Math.min(4,zoom*1.5);fit()};$('#zout').onclick=()=>{zoom=Math.max(1,zoom/1.5);fit()};
+document.addEventListener('keydown',e=>{if(!it||['INPUT','SELECT'].includes(e.target.tagName)&&e.key!=='Enter')return;
+ if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='1'||e.key==='2'){const c=e.key==='1'?'pothole':'ignore';document.querySelector(`input[name=cls][value=${c}]`).checked=true;if(sel>=0){boxes[sel].cls=c;boxes[sel].pre=false;draw()}}
+ else if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();boxes.splice(sel,1);sel=-1;draw()}else if(e.key==='ArrowLeft')$('#prev').click();else if(e.key==='ArrowRight')$('#next1').click()});
+window.onresize=()=>it&&fit();
+$('#pbtn').onclick=async()=>{const r=await api('api/progress');$('#ptab').innerHTML='<table><tr><th>who</th><th>wave</th><th>done</th><th>avg s</th></tr>'+r.map(x=>`<tr><td>${x.username}</td><td>${x.wave} ${x.kind}</td><td>${x.done||0}/${x.assigned} (${x.overlap} ovl)</td><td>${x.avg_s??''}</td></tr>`).join('')+'</table>'};
+api('api/me').then(start).catch(()=>showLogin());
+</script>
+</body>
+</html>
