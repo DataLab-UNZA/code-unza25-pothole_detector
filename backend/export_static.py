@@ -41,6 +41,11 @@ for job in a.jobs:
     index.append({"id": job, "title": stats.get("video", job), "detections": len(gj["features"]),
                   "date": (min(ts)[:10] if ts and "T" in min(ts) else "")})
 (out / "runs.json").write_text(json.dumps(index, indent=1))
+# 2026 MPs for the representatives line in popups (same source and matching as the live card, HOWTO §16)
+lead = json.loads((Path(__file__).parent / "boundaries" / "leaders_2026_matched.json").read_text())
+(out / "representatives.json").write_text(json.dumps({
+    "source": lead["source"], "collected": lead["collected"],
+    "mps": {k: {"mp": v["mp"], "party": v["party"], "url": v["source_url"]} for k, v in lead["constituencies"].items()}}))
 shutil.copy2(Path(__file__).parent / "static" / "public_map.html", out / "index.html")
 (out / ".nojekyll").write_text("")
 print(f"Exported {len(index)} run(s) to {out}")
