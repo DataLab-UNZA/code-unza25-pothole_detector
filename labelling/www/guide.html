@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labelling guide | Pothole labelling | DataLab Research Group</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1b}
+main{max-width:820px;margin:0 auto;padding:20px 18px 40px;background:#fff;min-height:100vh}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 6px;color:#b4441c}
+.muted{color:#6b6a66}kbd{border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:14px;background:#fafafa}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.ex figure{margin:0}.ex img{width:100%;border-radius:6px}
+figcaption{font-size:14px}ul{padding-left:20px}li{margin:3px 0}
+</style>
+</head>
+<body><main>
+<h1>Labelling guide</h1>
+<p class="muted">Zambian dashcam pothole evaluation set · DataLab Research Group, University of Zambia · December 2026</p>
+
+<h2>What you are doing</h2>
+<p>Each image is a still from a car dashcam. Mark every <b>pothole</b> on the road with a tight box. Then set the three frame tags and press <b>Save &amp; next</b>. About 10 seconds per image is normal. Dashed orange boxes are suggestions from a computer model, and they are often wrong. Keep a suggestion only if it is a real pothole, and correct it if needed. Delete the wrong ones and add any potholes the model missed. Every image must be saved, including images with no potholes.</p>
+
+<h2>What counts as a pothole</h2>
+<ul>
+<li><b>Yes:</b> a bowl-shaped hole where road material has been lost, with a broken edge, on the road or the paved shoulder.</li>
+<li><b>No:</b>
+ <ul>
+ <li>cracks without missing material;</li>
+ <li>patched repairs;</li>
+ <li>shadows and wet patches;</li>
+ <li>manholes, drains, speed humps, kerbs and divider blocks;</li>
+ <li>on gravel or earth roads, ruts and corrugations.</li>
+ </ul></li>
+<li><b>Gravel or earth roads:</b> box a pothole only where the edge of the hole is clear.</li>
+</ul>
+
+<h2>Boxes</h2>
+<ul>
+<li><b>One box per pothole</b>, tight around the visible hole.</li>
+<li>For several potholes that touch, draw <b>one box</b> and tick <b>cluster</b>.</li>
+<li><b>Ignore</b> (blue, key <kbd>2</kbd>): box a pothole that is tiny (narrower than 16 pixels in the full image, which is about one letter of this text wide when the whole image fits a laptop screen) or too far or too blurred to judge. It counts neither for nor against the model.</li>
+<li><b>Draw:</b> drag on the image. <b>Select:</b> click a box. <b>Resize:</b> drag a corner of the selected box. <b>Move:</b> drag the selected box. <b>Delete:</b> <kbd>Delete</kbd> or ✕ in the list.</li>
+<li>Use <b>Zoom +</b> for small or distant potholes.</li>
+</ul>
+
+<h2>Frame tags</h2>
+<ul>
+<li><b>Road class:</b>
+ <ul>
+ <li>trunk/main: highways and main roads between towns;</li>
+ <li>urban: paved town streets;</li>
+ <li>gravel/earth: unpaved roads.</li>
+ </ul></li>
+<li><b>Light:</b> day, dusk or night. The tool suggests one, so correct it if it is wrong.</li>
+<li><b>Usable:</b> choose <b>no</b> if the image is not a road seen from a moving car, for example a black frame, a parked car, the dashboard only or a title card. Then just save.</li>
+</ul>
+
+<h2>Examples</h2>
+<div class="ex">
+<figure><img src="guide/ex-pothole.jpg" alt="Pothole at the edge of a paved road"><figcaption><b>Pothole: keep.</b> Surface is lost and the edge is broken. Tighten the box to the hole itself.</figcaption></figure>
+<figure><img src="guide/ex-crack.jpg" alt="Crack on a road"><figcaption><b>Crack: delete.</b> No material is missing, so this is not a pothole, even though the model suggested it.</figcaption></figure>
+<figure><img src="guide/ex-earth.jpg" alt="Earth road surface"><figcaption><b>Earth road: decide by the edge.</b> Box it only if you can see a clear hole edge. Otherwise delete the suggestion.</figcaption></figure>
+</div>
+
+<h2>Keys</h2>
+<p><kbd>1</kbd> pothole · <kbd>2</kbd> ignore · <kbd>Delete</kbd> remove box · <kbd>Enter</kbd> save &amp; next · <kbd>←</kbd>/<kbd>→</kbd> previous/next. On a phone, use your finger to draw and the buttons below the image.</p>
+
+<h2>Good to know</h2>
+<ul>
+<li>Your work is saved on the DataLab server each time you press Save. You can stop and continue later from any device.</li>
+<li>Some images are also given to a second person so that we can measure agreement. Label on your own and don't compare notes.</li>
+<li>Faces and number plates have been blurred. Please do not download or share the images.</li>
+<li>Questions: ask Harris Shikapande, who leads the labelling.</li>
+</ul>
+<p><a href="./">← Back to labelling</a></p>
+</main></body>
+</html>
