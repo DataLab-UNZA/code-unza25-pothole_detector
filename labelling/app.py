@@ -117,6 +117,24 @@ def logout(response: Response):
     return {'ok': True}
 
 
+class NewPw(BaseModel):
+    current: str
+    new: str
+
+
+@app.post('/api/password')
+def change_password(body: NewPw, u=Depends(user)):
+    if len(body.new) < 8:
+        raise HTTPException(400, 'The new password must have at least 8 characters')
+    with db() as c:
+        row = c.execute('SELECT pw FROM users WHERE id=?', (u['id'],)).fetchone()
+        if not check_pw(body.current, row['pw']):
+            time.sleep(1)
+            raise HTTPException(400, 'Your current password is wrong')
+        c.execute('UPDATE users SET pw=? WHERE id=?', (hash_pw(body.new), u['id']))
+    return {'ok': True}
+
+
 @app.get('/api/me')
 def me(u=Depends(user)):
     return u
