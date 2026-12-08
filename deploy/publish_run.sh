@@ -24,7 +24,7 @@ tar -C "$ROOT/backend/data/jobs" --exclude="$JOB/clips" --exclude="$JOB/frames" 
 echo "Packed $JOB ($(du -h "$TAR" | cut -f1)); copying to the server"
 scp -i "$K" -o UserKnownHostsFile="$ACCESS/known_hosts" -o BatchMode=yes "$TAR" claude-ops@41.63.1.14:/tmp/rcm-$JOB.tgz
 
-"${SSH[@]}" bash -s -- "$JOB" "$TITLE" "$OLD" <<'REMOTE'
+"${SSH[@]}" "bash -s -- $(printf '%q ' "$JOB" "$TITLE" "$OLD")" <<'REMOTE'
 set -euo pipefail
 JOB=$1; TITLE=$2; OLD=$3; APP=/opt/potholes/app/backend; DB=$APP/data/potholes.db
 sudo cp "$DB" "/opt/potholes/potholes.db.bak-$(date +%Y%m%d-%H%M)"
