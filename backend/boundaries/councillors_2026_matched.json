@@ -2,6 +2,7 @@
  "source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
  "councils": [
   "Chadiza Town Council",
+  "Chibombo Town Council",
   "Chinsali Municipal Council",
   "Chipangali Town Council",
   "Chipata City Council",
@@ -392,6 +393,54 @@
    "head": "Chiluba Titus",
    "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
    "collected": "2026-12-08"
+  },
+  "Chibombo|Muchenje": {
+   "council": "Chibombo Town Council",
+   "councillor": "Christopher Sibanda",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2243",
+   "collected": "2026-12-08"
+  },
+  "Chibombo|Mungule": {
+   "council": "Chibombo Town Council",
+   "councillor": "Kelvin Mutende",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2243",
+   "collected": "2026-12-08"
+  },
+  "Chibombo|Chibombo": {
+   "council": "Chibombo Town Council",
+   "councillor": "Godfrey Mwambazi",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2361",
+   "collected": "2026-12-08"
+  },
+  "Chibombo|Keembe": {
+   "council": "Chibombo Town Council",
+   "councillor": "Gift Mweenda",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2361",
+   "collected": "2026-12-08"
+  },
+  "Chibombo|Chaloshi": {
+   "council": "Chibombo Town Council",
+   "councillor": "Kennedy Chileshe",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2361",
+   "collected": "2026-12-08"
+  },
+  "Chibombo|Kakoma": {
+   "council": "Chibombo Town Council",
+   "councillor": "Michelo Hankaya",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2361",
+   "collected": "2026-12-08"
   }
  },
  "unmatched": {
@@ -418,6 +467,12 @@
   "Mpika|Chibwa": "no 2016-2021 ward with this name in the district",
   "Mpika|Cheweshimfwamba": "no 2016-2021 ward with this name in the district",
   "Mpika|Chambeshi": "no 2016-2021 ward with this name in the district",
-  "Mpika|Mbati": "no 2016-2021 ward with this name in the district"
+  "Mpika|Mbati": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Chilochabalenje": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Cholokelo": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Kamaila": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Kalola": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Muundu": "no 2016-2021 ward with this name in the district",
+  "Chibombo|Malambanyama": "no 2016-2021 ward with this name in the district"
  }
 }

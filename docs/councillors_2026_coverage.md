@@ -31,4 +31,13 @@ Found through each site's WordPress page search (`/?rest_route=/wp/v2/pages&sear
 | Lavushimanda Town Council | page last updated May 2024; not used |
 | Serenje Town Council | constituency pages last updated December 2025; not used |
 
+## Central (Great North Road, Chitambo to Lusaka; checked December 8, 2026)
+
+| Council | Status |
+|---|---|
+| Chibombo Town Council | used: 12 ward councillors from the Katuba and Keembe constituency pages (updated September 16, 2026); no chairperson listed; 6 matched |
+| Kabwe Municipal Council | mayor only (Garry Domingo, "following the 2026 elections"); no ward names |
+| Mkushi Town Council | placeholders only |
+| Kapiri Mposhi Town Council | pages last updated December 2025 (pre-2026); not used |
+
 Other provinces: not yet checked.

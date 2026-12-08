@@ -1,0 +1,44 @@
+#!/bin/bash
+# Publish one finished batch job to the live Road Condition Monitor (HOWTO §21).
+# Run on the laptop from the repository root:
+#   bash deploy/publish_run.sh <job> "<title>" [--remove <old-job>]
+# Steps: checks stats.json, packs the job without clips/ and frames/, copies it to the server,
+# imports it with import_job.py, optionally removes an old job (database copied first) and
+# prints the runs now live. ACCESS defaults to the DataLab website-upgrade access folder.
+set -euo pipefail
+JOB=${1:?job id}; TITLE=${2:?title}; OLD=""
+[ "${3:-}" = "--remove" ] && OLD=${4:?old job id}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SRC="$ROOT/backend/data/jobs/$JOB"
+ACCESS=${ACCESS:-$HOME/Projects/work/2026/misc-datalab26-datalab_website_upgrade/access}
+[ -d "$ACCESS" ] || ACCESS=$HOME/mnt/Projects/work/2026/misc-datalab26-datalab_website_upgrade/access
+APP=/opt/potholes/app/backend
+[ -f "$SRC/stats.json" ] || { echo "No $SRC/stats.json: the run has not finished." >&2; exit 1; }
+
+K=$(mktemp); cp "$ACCESS/id_ed25519_claude_ops" "$K"; chmod 600 "$K"
+TAR=$(mktemp --suffix=.tgz)
+trap 'rm -f "$K" "$TAR"' EXIT
+SSH=(ssh -i "$K" -o UserKnownHostsFile="$ACCESS/known_hosts" -o BatchMode=yes -o ConnectTimeout=15 claude-ops@41.63.1.14)
+
+tar -C "$ROOT/backend/data/jobs" --exclude="$JOB/clips" --exclude="$JOB/frames" -czf "$TAR" "$JOB"
+echo "Packed $JOB ($(du -h "$TAR" | cut -f1)); copying to the server"
+scp -i "$K" -o UserKnownHostsFile="$ACCESS/known_hosts" -o BatchMode=yes "$TAR" claude-ops@41.63.1.14:/tmp/rcm-$JOB.tgz
+
+"${SSH[@]}" bash -s -- "$JOB" "$TITLE" "$OLD" <<'REMOTE'
+set -euo pipefail
+JOB=$1; TITLE=$2; OLD=$3; APP=/opt/potholes/app/backend; DB=$APP/data/potholes.db
+sudo cp "$DB" "/opt/potholes/potholes.db.bak-$(date +%Y%m%d-%H%M)"
+sudo tar -C "$APP/data/jobs" -xzf "/tmp/rcm-$JOB.tgz" && rm -f "/tmp/rcm-$JOB.tgz"
+sudo chown -R potholes: "$APP/data/jobs/$JOB"
+sudo -u potholes /opt/potholes/venv/bin/python "$APP/import_job.py" "$APP/data/jobs/$JOB" --title "$TITLE"
+if [ -n "$OLD" ]; then
+  sudo -u potholes /opt/potholes/venv/bin/python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('DELETE FROM detections WHERE job_id=?',(sys.argv[2],)); c.execute('DELETE FROM jobs WHERE id=?',(sys.argv[2],)); c.commit()" "$DB" "$OLD"
+  sudo rm -rf "$APP/data/jobs/$OLD"; echo "Removed $OLD"
+fi
+sudo systemctl restart potholes-api
+sleep 3
+echo "Live runs:"; curl -s http://127.0.0.1:8001/api/results-all | python3 -c '
+import json,sys; d=json.load(sys.stdin); dets=d.get("detections",[])
+print(len(dets),"detections;",sum(x.get("confidence",0)>=0.5 for x in dets),">=50%")
+for j in d.get("jobs",[]): print(" ",j.get("id"),"|",j.get("title") or j.get("filename"))' || true
+REMOTE
