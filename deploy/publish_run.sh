@@ -8,7 +8,7 @@
 set -euo pipefail
 JOB=${1:?job id}; TITLE=${2:?title}; OLD=""
 [ "${3:-}" = "--remove" ] && OLD=${4:?old job id}
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ROOT=${ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
 SRC="$ROOT/backend/data/jobs/$JOB"
 ACCESS=${ACCESS:-$HOME/Projects/work/2026/misc-datalab26-datalab_website_upgrade/access}
 [ -d "$ACCESS" ] || ACCESS=$HOME/mnt/Projects/work/2026/misc-datalab26-datalab_website_upgrade/access
