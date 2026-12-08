@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import statistics
 from datetime import datetime
 import time
@@ -66,6 +67,61 @@ def _hms(seconds: float) -> str:
     return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
+def _keyframes(video_path: Path, frame_interval: int):
+    """Return (fps, total_frames, generator of (frame_index, BGR frame)) for every frame_interval-th frame.
+
+    Fast path (PyAV installed, POTHOLE_FAST_DECODE not 0): when every wanted frame is an I-frame (dashcam
+    clips: an I-frame every 15 frames, wanted every 30th), decode the I-frames only; identical frames,
+    about 3x less decoding. Otherwise OpenCV decodes every frame and keeps every frame_interval-th one."""
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open video {video_path}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+
+    def opencv():
+        idx = 0
+        try:
+            while cap.grab():
+                if idx % frame_interval == 0:
+                    ok, frame = cap.retrieve()
+                    if not ok:
+                        break
+                    yield idx, frame
+                idx += 1
+        finally:
+            cap.release()
+
+    if os.environ.get("POTHOLE_FAST_DECODE", "1") == "0":
+        return fps, total, opencv
+    try:
+        import av
+    except ImportError:
+        return fps, total, opencv
+
+    def iframes(c):  # indices of the I-frames, from packet flags (no decoding)
+        s = c.streams.video[0]
+        return {round(float(p.pts * s.time_base) * fps) for p in c.demux(s) if p.pts is not None and p.is_keyframe}
+
+    with av.open(str(video_path)) as c:
+        keys = iframes(c)
+    wanted = range(0, total, frame_interval)
+    if not total or not all(i in keys for i in wanted):
+        return fps, total, opencv
+    cap.release()
+
+    def pyav_iframes():
+        with av.open(str(video_path)) as c:
+            s = c.streams.video[0]
+            s.codec_context.skip_frame = "NONKEY"
+            s.thread_type = "AUTO"
+            for f in c.decode(s):
+                idx = round(float(f.time) * fps)
+                if idx % frame_interval == 0:
+                    yield idx, f.to_ndarray(format="bgr24")
+    return fps, total, pyav_iframes
+
+
 def process_video(video_path: str | Path, job_dir: str | Path, detector: PotholeDetector,
                   frame_interval: int = DEFAULTS["frame_interval"],
                   max_keyframes: int = DEFAULTS["max_keyframes"],
@@ -86,27 +142,17 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
     log.addHandler(fh)
     log.addHandler(logging.StreamHandler())
 
-    cap = cv2.VideoCapture(str(video_path))
-    if not cap.isOpened():
-        raise RuntimeError(f"Could not open video {video_path}")
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    fps, total, frames = _keyframes(video_path, frame_interval)
     planned = min(max_keyframes, max(1, total // frame_interval + 1)) if total else max_keyframes
-    log.info("Video %s: %d frames @ %.2f fps; every %dth frame, cap %d keyframes, conf %.2f, model %s",
-             video_path.name, total, fps, frame_interval, max_keyframes, detector.conf, detector.model_path.name)
+    log.info("Video %s: %d frames @ %.2f fps; every %dth frame, cap %d keyframes, conf %.2f, model %s, decoder %s",
+             video_path.name, total, fps, frame_interval, max_keyframes, detector.conf, detector.model_path.name,
+             frames.__name__)
 
     records, skipped = [], []
-    idx, n_key, n_hits, t0 = 0, 0, 0, time.time()
+    n_key, n_hits, t0 = 0, 0, time.time()
     # Pass 1: OCR + detection on every keyframe
-    while n_key < max_keyframes:
-        ok = cap.grab()
-        if not ok:
-            break
-        if idx % frame_interval:
-            idx += 1
-            continue
-        ok, frame = cap.retrieve()
-        if not ok:
+    for idx, frame in frames():
+        if n_key >= max_keyframes:
             break
         n_key += 1
         vt = idx / fps
@@ -127,8 +173,6 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
                         "crops": crops, "why": None if reading else "gps_unparsed"})
         if progress_cb:
             progress_cb(min(0.99, n_key / planned), f"Keyframe {n_key}/{planned}: {n_hits} detections so far")
-        idx += 1
-    cap.release()
 
     # Pass 2a: reject positions far from the median of neighbouring keyframes (OCR digit errors)
     fixed = [rec for rec in records if rec["r"]]
