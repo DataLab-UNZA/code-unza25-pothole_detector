@@ -2,8 +2,10 @@
  "source": "Council websites (gov.zm), e.g. https://www.chipatacouncil.gov.zm/?page_id=1818",
  "councils": [
   "Chadiza Town Council",
+  "Chinsali Municipal Council",
   "Chipangali Town Council",
   "Chipata City Council",
+  "Kanchibiya Town Council",
   "Lundazi Town Council"
  ],
  "wards": {
@@ -294,6 +296,102 @@
    "head": "Kennedy Mfune",
    "source_url": "https://www.lundazicouncil.gov.zm/?page_id=4373",
    "collected": "2026-12-07"
+  },
+  "Chinsali|Nkakula": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Robert Bwalya",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Malalo": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Michael Bwalya",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Lubwa": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Reagan Kangwa",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Chilunda": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Maybin Siame",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Chipanga": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Saviour Bwalya",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Ichinga": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Joseph Lukwesa",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Chinsali|Chambeshi": {
+   "council": "Chinsali Municipal Council",
+   "councillor": "Tom Sikana",
+   "head_title": "Mayor",
+   "head": "Martin Chitondo",
+   "source_url": "https://www.chinsalicouncil.gov.zm/?page_id=5578",
+   "collected": "2026-12-08"
+  },
+  "Mpika|Munikashi": {
+   "council": "Kanchibiya Town Council",
+   "councillor": "Mulenga Elisha",
+   "head_title": "Council Chairperson",
+   "head": "Chiluba Titus",
+   "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
+   "collected": "2026-12-08"
+  },
+  "Mpika|Mumbubu": {
+   "council": "Kanchibiya Town Council",
+   "councillor": "Eliko Kelvin",
+   "head_title": "Council Chairperson",
+   "head": "Chiluba Titus",
+   "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
+   "collected": "2026-12-08"
+  },
+  "Mpika|Lulingila": {
+   "council": "Kanchibiya Town Council",
+   "councillor": "Chibesa Lucas",
+   "head_title": "Council Chairperson",
+   "head": "Chiluba Titus",
+   "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
+   "collected": "2026-12-08"
+  },
+  "Mpika|Chinama": {
+   "council": "Kanchibiya Town Council",
+   "councillor": "Mulenga Usia",
+   "head_title": "Council Chairperson",
+   "head": "Chiluba Titus",
+   "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
+   "collected": "2026-12-08"
+  },
+  "Mpika|Mansha": {
+   "council": "Kanchibiya Town Council",
+   "councillor": "Mundolo Simon",
+   "head_title": "Council Chairperson",
+   "head": "Chiluba Titus",
+   "source_url": "https://www.kanchibiyacouncil.gov.zm/?page_id=4461",
+   "collected": "2026-12-08"
   }
  },
  "unmatched": {
@@ -309,6 +407,17 @@
   "Chipata|Madziatuba": "no 2016-2021 ward with this name in the district",
   "Chipata|Msandile": "no 2016-2021 ward with this name in the district",
   "Lundazi|Mphamba": "no 2016-2021 ward with this name in the district",
-  "Lundazi|Nithitimila": "no 2016-2021 ward with this name in the district"
+  "Lundazi|Nithitimila": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Munwakubili": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Kanuga": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Chinsali": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Ituntwe": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Chunga": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Lubu": "no 2016-2021 ward with this name in the district",
+  "Chinsali|Milemba": "no 2016-2021 ward with this name in the district",
+  "Mpika|Chibwa": "no 2016-2021 ward with this name in the district",
+  "Mpika|Cheweshimfwamba": "no 2016-2021 ward with this name in the district",
+  "Mpika|Chambeshi": "no 2016-2021 ward with this name in the district",
+  "Mpika|Mbati": "no 2016-2021 ward with this name in the district"
  }
 }
