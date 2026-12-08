@@ -34,8 +34,12 @@ export default function Representatives({ area }: { area: Area }) {
           {cl ? (
             <>
               <div className="font-medium">{cl.councillor}</div>
-              <div className="mt-2 text-[11px] text-muted">{cl.head_title}, {cl.council}</div>
-              <div className="font-medium">{cl.head}</div>
+              {cl.head && (
+                <>
+                  <div className="mt-2 text-[11px] text-muted">{cl.head_title}, {cl.council}</div>
+                  <div className="font-medium">{cl.head}</div>
+                </>
+              )}
               <div className="mt-1 text-[11px] text-muted">Source: <a className="underline" href={cl.source_url} target="_blank" rel="noreferrer">{cl.council} website</a>, collected {new Date(cl.collected + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</div>
             </>
           ) : <div className="text-xs text-muted">Not shown: ECZ has not yet published 2026 councillor results, and this ward is not yet matched from a council website.</div>}
