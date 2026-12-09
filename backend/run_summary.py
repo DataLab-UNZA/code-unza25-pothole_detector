@@ -20,7 +20,7 @@ def summary(job: str) -> None:
     conf = [c / 100 if c > 1 else c for c in conf]
     kf, read, interp = s["keyframes_processed"], s["keyframes_with_gps"], s.get("keyframes_interpolated", 0)
     print(f"== {job}: {s['video']}")
-    print(f"  clips {s['clips']}, {s['processing_seconds'] / 3600:.1f} h")
+    print(f"  clips {s['clips']}, footage {s['total_frames'] / s['fps'] / 3600:.2f} h, processing {s['processing_seconds'] / 3600:.2f} h")
     print(f"  keyframes geolocated {read + interp:,} of {kf:,} ({(read + interp) / kf:.1%}; {read:,} read, {interp:,} interpolated)")
     print(f"  detections raw {s.get('raw_detections', '?')} -> merged {len(feats)}; "
           f">=50% {sum(c >= 0.5 for c in conf)}; >=70% {sum(c >= 0.7 for c in conf)}; "
