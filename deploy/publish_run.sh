@@ -36,7 +36,7 @@ if [ -n "$OLD" ]; then
   sudo rm -rf "$APP/data/jobs/$OLD"; echo "Removed $OLD"
 fi
 sudo systemctl restart potholes-api
-sleep 3
+for i in $(seq 30); do curl -sf http://127.0.0.1:8001/api/health >/dev/null && break; sleep 2; done
 echo "Live runs:"; curl -s http://127.0.0.1:8001/api/results-all | python3 -c '
 import json,sys; d=json.load(sys.stdin); dets=d.get("detections",[])
 print(len(dets),"detections;",sum(x.get("confidence",0)>=0.5 for x in dets),">=50%")
