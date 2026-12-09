@@ -7,6 +7,7 @@
   "Chipangali Town Council",
   "Chipata City Council",
   "Kanchibiya Town Council",
+  "Livingstone City Council",
   "Lundazi Town Council"
  ],
  "wards": {
@@ -441,6 +442,110 @@
    "head": "",
    "source_url": "https://www.chibombocouncil.gov.zm/?page_id=2361",
    "collected": "2026-12-08"
+  },
+  "Livingstone|Akapelwa": {
+   "council": "Livingstone City Council",
+   "councillor": "Mercy Banda",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Kariba": {
+   "council": "Livingstone City Council",
+   "councillor": "Prisca Mumba",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Mulungushi": {
+   "council": "Livingstone City Council",
+   "councillor": "Elvis Mubita",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Nansanzu": {
+   "council": "Livingstone City Council",
+   "councillor": "Alvin Simuvwema",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Kasiya": {
+   "council": "Livingstone City Council",
+   "councillor": "Moreen Masuka",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Musi-o-tunya": {
+   "council": "Livingstone City Council",
+   "councillor": "Isaac Mukwati",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Shungu": {
+   "council": "Livingstone City Council",
+   "councillor": "Frank Kalindina",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Dr.mubitana": {
+   "council": "Livingstone City Council",
+   "councillor": "Natasha Kaweche",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Mwalibonena": {
+   "council": "Livingstone City Council",
+   "councillor": "Victor Hamalengwa",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Freedom": {
+   "council": "Livingstone City Council",
+   "councillor": "Luckson Mumba",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Simonga": {
+   "council": "Livingstone City Council",
+   "councillor": "Peter Munyama",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Maramba": {
+   "council": "Livingstone City Council",
+   "councillor": "Evans Sakala",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
+  },
+  "Livingstone|Namatama": {
+   "council": "Livingstone City Council",
+   "councillor": "Kelvin C Mambo",
+   "head_title": "Mayor",
+   "head": "Bright Hanankamba",
+   "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
+   "collected": "2026-12-09"
   }
  },
  "unmatched": {
@@ -473,6 +578,11 @@
   "Chibombo|Kamaila": "no 2016-2021 ward with this name in the district",
   "Chibombo|Kalola": "no 2016-2021 ward with this name in the district",
   "Chibombo|Muundu": "no 2016-2021 ward with this name in the district",
-  "Chibombo|Malambanyama": "no 2016-2021 ward with this name in the district"
+  "Chibombo|Malambanyama": "no 2016-2021 ward with this name in the district",
+  "Livingstone|Dambwa Central": "no 2016-2021 ward with this name in the district",
+  "Livingstone|Simatobolo": "no 2016-2021 ward with this name in the district",
+  "Livingstone|Lizuma": "no 2016-2021 ward with this name in the district",
+  "Livingstone|Nakatindi": "no 2016-2021 ward with this name in the district",
+  "Livingstone|Kabila": "no 2016-2021 ward with this name in the district"
  }
 }

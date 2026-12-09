@@ -41,3 +41,15 @@ Found through each site's WordPress page search (`/?rest_route=/wp/v2/pages&sear
 | Kapiri Mposhi Town Council | pages last updated December 2025 (pre-2026); not used |
 
 Other provinces: not yet checked.
+
+## Southern (Lusaka to Livingstone road; checked December 9, 2026)
+
+| Council | Status |
+|---|---|
+| Livingstone City Council | used: mayor (Bright Hanankamba) and 18 ward councillors (page updated November 25, 2026; also lists the 2026 proportional-representation seats); 13 matched, two of them through spelling aliases (Mosi-o-Tunya = Musi-o-tunya, Simoonga = Simonga); Dambwa Central, Simatobolo, Lizuma, Nakatindi and Kabila are new wards |
+| Kafue Town Council | chairperson only (Dr. Venna Zulu); ward cards are placeholders |
+| Mazabuka Municipal Council | mayor only (Kelvin Muleya); the rest is template text |
+| Kalomo Town Council | constituency pages (August 2026) list the wards with photographs but no names; not used |
+| Choma Municipal Council | civic leaders page last updated November 2025 (pre-2026); not used |
+| Monze Town Council | civic leaders page empty (June 2025) |
+| Chilanga Town Council | no civic leaders page |
