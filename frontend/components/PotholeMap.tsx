@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { CircleMarker, GeoJSON, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L, { type Map as LeafletMap, type LatLngTuple } from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
-import { assetUrl, confColour, confLabel, type PotholeDetection } from "@/lib/api";
+import { assetUrl, confColour, confLabel, mapsLink, type PotholeDetection } from "@/lib/api";
+
+const clusterIcon = (c: { getChildCount: () => number }) => {
+  const n = c.getChildCount();
+  const [size, cls] = n < 10 ? [30, "s"] : n < 100 ? [38, "m"] : [46, "l"];
+  return L.divIcon({ html: `<div class="rcm-cluster ${cls}" style="width:${size}px;height:${size}px">${n}</div>`,
+    className: "", iconSize: L.point(size, size) });
+};
 
 interface Props {
   detections: PotholeDetection[];
@@ -47,31 +54,46 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
   return (
     <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
       <LayersControl position="topright" collapsed={small}>
-        <LayersControl.BaseLayer name="Streets (Esri)">
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-            attribution="Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors" maxZoom={19} />
+        <LayersControl.BaseLayer checked name="Topographic">
+          {/* Esri topography for the overview; its street detail in Zambia is thin, so OpenStreetMap from zoom 14 */}
+          <LayerGroup>
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+              attribution="Tiles &copy; Esri, HERE, Garmin, FAO, NOAA, USGS" maxZoom={13} />
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="&copy; OpenStreetMap contributors" minZoom={14} maxZoom={19} />
+          </LayerGroup>
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Satellite (Esri)">
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics" maxZoom={19} />
+        <LayersControl.BaseLayer name="Light grey">
+          <LayerGroup>
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+              attribution="Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors" maxZoom={19} maxNativeZoom={16} />
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}" maxZoom={19} maxNativeZoom={16} />
+          </LayerGroup>
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer checked name="OpenStreetMap">
+        <LayersControl.BaseLayer name="Satellite">
+          <LayerGroup>
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics" maxZoom={19} />
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" maxZoom={19} />
+          </LayerGroup>
+        </LayersControl.BaseLayer>
+        <LayersControl.BaseLayer name="OpenStreetMap">
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
         </LayersControl.BaseLayer>
       </LayersControl>
       {tracks.filter((t) => t.length > 1).map((t, i) => (
         <Polyline key={i} positions={t.map(([lon, lat]) => [lat, lon] as LatLngTuple)}
-          pathOptions={{ color: "#0f766e", weight: 5, opacity: 0.6, lineCap: "round" }}>
+          pathOptions={{ color: "#0f766e", weight: 4, opacity: 0.75, lineCap: "round" }}>
           <Tooltip>Dashcam route</Tooltip>
         </Polyline>
       ))}
-      <MarkerClusterGroup chunkedLoading maxClusterRadius={45} disableClusteringAtZoom={17} showCoverageOnHover={false}>
+      <MarkerClusterGroup chunkedLoading iconCreateFunction={clusterIcon} maxClusterRadius={45} disableClusteringAtZoom={17} showCoverageOnHover={false}>
       {detections.map((d) => {
         const sel = d.id === selectedId;
         return (
           <CircleMarker key={d.id} center={[d.latitude, d.longitude]} radius={sel ? 11 : 7 + 6 * d.confidence}
-            pathOptions={{ color: sel ? "#0f172a" : "#ffffff", weight: sel ? 3 : 2, fillColor: confColour(d.confidence), fillOpacity: 0.95 }}>
+            pathOptions={{ color: sel ? "#1A1D2E" : "#ffffff", weight: sel ? 3 : 2, fillColor: confColour(d.confidence), fillOpacity: 0.95 }}>
             <Popup maxWidth={360}>
               <a href={assetUrl(d.frameImage)} target="_blank" rel="noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,18 +106,20 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                   {confLabel(d.confidence)} · {(d.confidence * 100).toFixed(1)}%
                 </span>
               </div>
-              <table style={{ width: "100%", marginTop: 6, fontSize: 12, color: "#475569" }}>
+              <table style={{ width: "100%", marginTop: 6, fontSize: 12, color: "#5A5F78" }}>
                 <tbody>
                   {([["Ward", d.ward], ["Constituency", d.constituency], ["District", d.district], ["Province", d.province]] as const)
                     .filter(([, v]) => v).map(([k, v]) =>
-                      <tr key={k}><td>{k}</td><td style={{ textAlign: "right", color: "#0f172a" }}>{v}</td></tr>)}
-                  <tr><td>Time</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.timestamp.replace("T", " ")}</td></tr>
-                  <tr><td>Position</td><td style={{ textAlign: "right", color: "#0f172a" }}>
-                    {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E</td></tr>
-                  {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.seen} frames</td></tr>}
-                  {d.jobTitle && <tr><td>Survey run</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.jobTitle}</td></tr>}
+                      <tr key={k}><td>{k}</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{v}</td></tr>)}
+                  <tr><td>Time</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.timestamp.replace("T", " ")}</td></tr>
+                  <tr><td>Position</td><td style={{ textAlign: "right" }}>
+                    <a className="rcm-link" href={mapsLink(d.latitude, d.longitude)} target="_blank" rel="noreferrer" title="Open in Google Maps">
+                      {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E ↗</a></td></tr>
+                  {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.seen} frames</td></tr>}
+                  {d.jobTitle && <tr><td>Survey run</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.jobTitle}</td></tr>}
+                  {d.recordedBy && <tr><td>Footage</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.recordedBy}</td></tr>}
                   {d.gpsInterpolated && <tr><td colSpan={2} style={{ color: "#64748b" }}>Position estimated from nearby GPS readings</td></tr>}
-                  {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#0f172a" }}>{d.speedKmh} km/h</td></tr>}
+                  {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.speedKmh} km/h</td></tr>}
                 </tbody>
               </table>
             </Popup>
@@ -105,7 +129,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
       </MarkerClusterGroup>
       <FitBounds detections={detections} tracks={tracks} outline={outline} refit={refit} />
       {outline && <GeoJSON key={JSON.stringify(outline.features.map((f) => f.properties))} data={outline}
-        style={{ color: "#1e40af", weight: 2, fillColor: "#3b82f6", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
+        style={{ color: "#3B3FB0", weight: 2, fillColor: "#3B3FB0", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
     </MapContainer>
   );
 }

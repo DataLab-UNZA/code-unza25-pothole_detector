@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosInstance } from "axios";
 
 export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -19,6 +19,7 @@ export interface PotholeDetection {
   gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
+  recordedBy?: string; // who filmed the footage (credited in the popup)
 }
 
 export interface Job {
@@ -46,17 +47,40 @@ export interface AllResults {
 }
 
 export const PUBLIC_MODE = process.env.NEXT_PUBLIC_PUBLIC_MODE === "1";
+// Offline copy (GitHub Pages): the same app reads files written by backend/export_static.py instead of the API.
+export const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC === "1";
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const LIVE_URL = "https://datalab.unza.zm/apps/road-condition/";
 export const TOKEN_KEY = "pothole-upload-token";
+/** Credited when a run's stats carry no recorded_by (all runs so far were filmed by him). */
+export const DEFAULT_RECORDER = "Lighton Phiri";
+export const recorderOf = (j?: Job) => String(j?.stats?.recorded_by ?? DEFAULT_RECORDER);
 
-export const api = axios.create({ baseURL: API });
-api.interceptors.request.use((cfg) => {
+const live = axios.create({ baseURL: API });
+live.interceptors.request.use((cfg) => {
   try {
     const t = localStorage.getItem(TOKEN_KEY);
     if (t) cfg.headers.set("X-Upload-Token", t);
   } catch { /* storage unavailable */ }
   return cfg;
 });
-export const assetUrl = (p: string) => `${API}${p}`;
+const staticFile = (url: string) => {
+  if (url === "/api/jobs") return "/data/jobs.json";
+  if (url === "/api/results-all") return "/data/results-all.json";
+  if (url === "/api/representatives") return "/data/representatives.json";
+  const m = url.match(/^\/api\/results\/([\w.-]+)$/);
+  return m ? `/data/results/${m[1]}.json` : null;
+};
+const offline = {
+  get: (url: string) => {
+    const f = staticFile(url);
+    return f ? axios.get(`${BASE_PATH}${f}`) : Promise.reject(new Error("Not available in the offline copy"));
+  },
+  post: () => Promise.reject(new Error("Not available in the offline copy")),
+} as unknown as AxiosInstance;
+export const api: AxiosInstance = STATIC_MODE ? offline : live;
+export const assetUrl = (p: string) => `${STATIC_MODE ? BASE_PATH : API}${p}`;
+export const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 
 // Provincial capitals; zoom levels as in the original application
 export const PROVINCES: Record<string, { lat: number; lng: number; zoom: number; capital: string }> = {
@@ -74,6 +98,7 @@ export const PROVINCES: Record<string, { lat: number; lng: number; zoom: number;
 
 /** Marker / badge colour by detection confidence */
 export const confColour = (c: number) => (c >= 0.7 ? "#dc2626" : c >= 0.5 ? "#f97316" : "#eab308");
+export const ACCENT = "#3B3FB0"; // DataLab indigo
 export const confLabel = (c: number) => (c >= 0.7 ? "High" : c >= 0.5 ? "Medium" : "Low");
 export const timeOf = (ts: string) => (ts.includes("T") ? ts.split("T")[1] : ts);
 export const dateOf = (ts: string) => (ts.includes("T") ? ts.split("T")[0] : "");
