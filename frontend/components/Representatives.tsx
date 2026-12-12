@@ -1,22 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import type { Area } from "@/components/AreaFilter";
-
-type Mp = { constituency_2026: string; mp: string; party: string; source_url: string };
-type Cllr = { council: string; councillor: string; head_title: string; head: string; source_url: string; collected: string };
-type Data = { source: string; collected: string; constituencies: Record<string, Mp>; unmatched: Record<string, string>; wards?: Record<string, Cllr> };
-
-let cache: Promise<Data> | null = null;
+import { loadReps, type Reps as Data } from "@/lib/reps";
 
 /** MP for the chosen constituency (2026, matched to 2016–2021 boundaries only where unambiguous). Neutral by design. */
 export default function Representatives({ area }: { area: Area }) {
   const [data, setData] = useState<Data | null>(null);
   useEffect(() => {
     if (!area.constituency) return;
-    cache ??= api.get<Data>("/api/representatives").then((r) => r.data);
-    cache.then(setData).catch(() => { cache = null; });
+    loadReps().then(setData).catch(() => {});
   }, [area.constituency]);
   if (!area.constituency || !data) return null;
   const mp = data.constituencies[area.constituency];

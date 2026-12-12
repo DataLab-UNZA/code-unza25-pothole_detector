@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L, { type Map as LeafletMap, type LatLngTuple } from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import { assetUrl, confColour, confLabel, mapsLink, type PotholeDetection } from "@/lib/api";
+import { loadReps, type Reps } from "@/lib/reps";
+import type { Area } from "@/components/AreaFilter";
 
 const clusterIcon = (c: { getChildCount: () => number }) => {
   const n = c.getChildCount();
@@ -20,10 +22,20 @@ interface Props {
   selectedId?: string | null;
   outline?: GeoJSON.FeatureCollection | null;
   refit?: unknown; // changes when the map becomes visible again (phone layout), so it reframes
+  onPickArea?: (a: Area) => void; // a ward/constituency/district/province link in a popup applies that filter
+  focus?: boolean; // an area is chosen: frame its potholes, not every route
 }
 
-function FitBounds({ detections, tracks, outline, refit }: {
-  detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null; refit?: unknown;
+const V = { textAlign: "right", color: "#1A1D2E" } as const;
+/** Area name in a popup: a link that filters the map to that area. */
+function AreaLink({ name, area, onPick }: { name: string; area: Area; onPick?: (a: Area) => void }) {
+  if (!onPick) return <>{name}</>;
+  return <a href="#" className="rcm-link" title={`Show only potholes in ${name}`}
+    onClick={(e) => { e.preventDefault(); onPick(area); }}>{name}</a>;
+}
+
+function FitBounds({ detections, tracks, outline, refit, focus }: {
+  detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null; refit?: unknown; focus?: boolean;
 }) {
   const map = useMap();
   useEffect(() => {
@@ -38,19 +50,21 @@ function FitBounds({ detections, tracks, outline, refit }: {
         if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
       }
       const pts: LatLngTuple[] = [
-        ...tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple),
+        ...(focus && detections.length ? [] : tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple)),
         ...detections.map((d) => [d.latitude, d.longitude] as LatLngTuple),
       ];
       if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17, animate: true, duration: 2 });
     };
     const t = setTimeout(fit, 120);
     return () => clearTimeout(t);
-  }, [detections, tracks, outline, refit, map]);
+  }, [detections, tracks, outline, refit, focus, map]);
   return null;
 }
 
-export default function PotholeMap({ detections, tracks, onMapReady, selectedId, outline, refit }: Props) {
+export default function PotholeMap({ detections, tracks, onMapReady, selectedId, outline, refit, onPickArea, focus }: Props) {
   const small = typeof window !== "undefined" && window.innerWidth < 768;
+  const [reps, setReps] = useState<Reps | null>(null);
+  useEffect(() => { loadReps().then(setReps).catch(() => {}); }, []);
   return (
     <MapContainer center={[-13.5, 28]} zoom={6} className="h-full w-full" ref={(m) => { if (m) onMapReady(m); }}>
       <LayersControl position="topright" collapsed={small}>
@@ -108,16 +122,36 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
               </div>
               <table style={{ width: "100%", marginTop: 6, fontSize: 12, color: "#5A5F78" }}>
                 <tbody>
-                  {([["Ward", d.ward], ["Constituency", d.constituency], ["District", d.district], ["Province", d.province]] as const)
-                    .filter(([, v]) => v).map(([k, v]) =>
-                      <tr key={k}><td>{k}</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{v}</td></tr>)}
+                  {(() => {
+                    const { province, district, constituency, ward } = d;
+                    const rows: [string, string | null | undefined, Area][] = [
+                      ["Ward", ward, { province: province ?? undefined, district: district ?? undefined, constituency: constituency ?? undefined, ward: ward ?? undefined }],
+                      ["Constituency", constituency, { province: province ?? undefined, district: district ?? undefined, constituency: constituency ?? undefined }],
+                      ["District", district, { province: province ?? undefined, district: district ?? undefined }],
+                      ["Province", province, { province: province ?? undefined }],
+                    ];
+                    const mp = constituency ? reps?.constituencies[constituency] : undefined;
+                    const cl = ward && district ? reps?.wards?.[`${district}|${ward}`] : undefined;
+                    return <>
+                      {rows.filter(([, v]) => v).map(([k, v, a]) =>
+                        <tr key={k}><td>{k}</td><td style={V}><AreaLink name={v as string} area={a} onPick={onPickArea} /></td></tr>)}
+                      {mp && <tr><td>MP (2026)</td><td style={V}>
+                        <a className="rcm-link" href={mp.source_url} target="_blank" rel="noreferrer">{mp.mp}</a>
+                        {mp.party ? ` (${mp.party})` : ", party not listed"}</td></tr>}
+                      {cl && <tr><td>Councillor</td><td style={V}>
+                        <a className="rcm-link" href={cl.source_url} target="_blank" rel="noreferrer">{cl.councillor}</a></td></tr>}
+                      {cl?.head && <tr><td>{cl.head_title}</td><td style={V}>{cl.head}</td></tr>}
+                    </>;
+                  })()}
                   <tr><td>Time</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.timestamp.replace("T", " ")}</td></tr>
                   <tr><td>Position</td><td style={{ textAlign: "right" }}>
                     <a className="rcm-link" href={mapsLink(d.latitude, d.longitude)} target="_blank" rel="noreferrer" title="Open in Google Maps">
                       {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E ↗</a></td></tr>
                   {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.seen} frames</td></tr>}
-                  {d.jobTitle && <tr><td>Survey run</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.jobTitle}</td></tr>}
-                  {d.recordedBy && <tr><td>Footage</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.recordedBy}</td></tr>}
+                  {d.jobTitle && <tr><td>Trip</td><td style={V}>{d.jobTitle}</td></tr>}
+                  {d.recordedBy && <tr><td>Footage by</td><td style={V}>{d.recordedBy.url
+                    ? <a className="rcm-link" href={d.recordedBy.url} target="_blank" rel="noreferrer">{d.recordedBy.name}</a>
+                    : d.recordedBy.name}</td></tr>}
                   {d.gpsInterpolated && <tr><td colSpan={2} style={{ color: "#64748b" }}>Position estimated from nearby GPS readings</td></tr>}
                   {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.speedKmh} km/h</td></tr>}
                 </tbody>
@@ -127,7 +161,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
         );
       })}
       </MarkerClusterGroup>
-      <FitBounds detections={detections} tracks={tracks} outline={outline} refit={refit} />
+      <FitBounds detections={detections} tracks={tracks} outline={outline} refit={refit} focus={focus} />
       {outline && <GeoJSON key={JSON.stringify(outline.features.map((f) => f.properties))} data={outline}
         style={{ color: "#3B3FB0", weight: 2, fillColor: "#3B3FB0", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
     </MapContainer>

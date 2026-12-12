@@ -19,7 +19,7 @@ export interface PotholeDetection {
   gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
-  recordedBy?: string; // who filmed the footage (credited in the popup)
+  recordedBy?: Contributor; // who filmed the footage (credited in the popup)
 }
 
 export interface Job {
@@ -52,9 +52,18 @@ export const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC === "1";
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const LIVE_URL = "https://datalab.unza.zm/apps/road-condition/";
 export const TOKEN_KEY = "pothole-upload-token";
+/** People who share dashcam footage, keyed by the recorded_by value in a run's stats (batch_process.py --recorded-by).
+ *  Add a contributor here with their title and links (website, LinkedIn, Facebook ...). */
+export type Contributor = { name: string; url?: string; links?: { label: string; url: string }[] };
+export const CONTRIBUTORS: Record<string, Contributor> = {
+  "Lighton Phiri": { name: "Dr. Lighton Phiri", url: "https://lightonphiri.org" },
+};
 /** Credited when a run's stats carry no recorded_by (all runs so far were filmed by him). */
 export const DEFAULT_RECORDER = "Lighton Phiri";
-export const recorderOf = (j?: Job) => String(j?.stats?.recorded_by ?? DEFAULT_RECORDER);
+export const recorderOf = (j?: Job): Contributor => {
+  const k = String(j?.stats?.recorded_by ?? DEFAULT_RECORDER);
+  return CONTRIBUTORS[k] ?? { name: k };
+};
 
 const live = axios.create({ baseURL: API });
 live.interceptors.request.use((cfg) => {

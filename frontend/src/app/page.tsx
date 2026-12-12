@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
@@ -82,9 +82,9 @@ interface View {
 function RunSelect({ jobs, jobId, onChange, className = "" }: { jobs: Job[]; jobId: string; onChange: (id: string) => void; className?: string }) {
   return (
     <select className={`w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm font-medium outline-none focus:border-rust ${className}`}
-      value={jobId} onChange={(e) => onChange(e.target.value)} aria-label="Survey run">
+      value={jobId} onChange={(e) => onChange(e.target.value)} aria-label="Trip">
       {!jobs.length && <option value="">No processed videos yet</option>}
-      {jobs.length > 0 && <option value={ALL}>All survey runs ({jobs.length})</option>}
+      {jobs.length > 0 && <option value={ALL}>All trips ({jobs.length})</option>}
       {jobs.map((j) => <option key={j.id} value={j.id}>{j.filename}</option>)}
     </select>
   );
@@ -99,7 +99,7 @@ function Legend({ compact }: { compact?: boolean }) {
   );
   return (
     <div className="pointer-events-none absolute bottom-6 left-3 z-[400] hidden rounded-lg border border-rule bg-white/95 px-3 py-2 text-xs shadow-card md:block">
-      <div className="mb-1 font-display font-semibold">Pothole confidence</div>
+      <div className="mb-1 font-display font-semibold">How sure the model is</div>
       {items.map(([l, c]) => (
         <div key={l} className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 rounded-full ring-2 ring-white" style={{ background: confColour(c) }} />{l}
@@ -127,6 +127,8 @@ function ResultsView() {
   const [refit, setRefit] = useState(0);
   const [hot, setHot] = useState(false);
   const changeArea = (a: Area) => { setArea(a); setRefit((n) => n + 1); };
+  // Area from the address (links from the Statistics page), applied once when the first data arrives
+  const urlArea = useRef<Area | null>(null);
 
   useEffect(() => {
     api.get<Job[]>("/api/jobs").then(({ data }) => setJobs(data.filter((j) => j.status === "done")))
@@ -134,7 +136,12 @@ function ResultsView() {
   }, []);
 
   useEffect(() => {
-    setData(null); setSelected(null); setArea({});
+    if (urlArea.current === null) {
+      const q = new URLSearchParams(window.location.search); const a: Area = {};
+      for (const k of ["province", "district", "constituency", "ward"] as const) { const v = q.get(k); if (v) a[k] = v; }
+      urlArea.current = a;
+    } else urlArea.current = {};
+    setData(null); setSelected(null); setArea(urlArea.current); setRefit((n) => n + 1);
     // Start at 50% (hides the noisiest detections); the slider can still go down to the run's threshold.
     const DEFAULT_MIN = 0.5;
     const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
@@ -205,12 +212,12 @@ function ResultsView() {
 
       <aside className={`${tab === "list" ? "flex" : "hidden"} min-h-0 flex-1 flex-col border-r border-rule bg-paper lg:flex`}>
         <div className="hidden border-b border-rule bg-white px-4 py-3 lg:block">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted">Survey run</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted">Trip (dashcam journey)</label>
           <RunSelect jobs={jobs} jobId={jobId} onChange={changeRun} className="mt-1" />
           {s && (
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
               {recDate && <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Recorded {recDate}</span>}
-              <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Footage: {recorderOf(single)}</span>
+              <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Footage by {recorderOf(single).name}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Model {String(s.model)}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Every {String(s.frame_interval)}th frame</span>
             </div>
@@ -224,10 +231,10 @@ function ResultsView() {
               <div className="grid grid-cols-2 gap-2">
                 <Kpi value={shown.length} label={<>Potholes detected · <span className="font-medium text-accent">{hot ? "hide" : "where?"}</span></>}
                   accent onClick={() => setHot(!hot)} active={hot} />
-                {all ? <Kpi value={data.jobs.length} label="Survey runs" />
+                {all ? <Kpi value={data.jobs.length} label="Trips recorded" />
                      : <Kpi value={new Set(shown.map((d) => d.frameIndex)).size} label="Frames with potholes" />}
-                <Kpi value={`${gpsPct}%`} label={`GPS read (${sum("keyframes_with_gps")}/${sum("keyframes_processed")} keyframes)`} />
-                <Kpi value={`${(meanConf * 100).toFixed(0)}%`} label="Mean confidence" />
+                <Kpi value={`${gpsPct}%`} label={`Frames with a GPS position (${sum("keyframes_with_gps")} of ${sum("keyframes_processed")})`} />
+                <Kpi value={`${(meanConf * 100).toFixed(0)}%`} label="Average certainty" />
               </div>
               {hot && (
                 <div className="mt-3 rounded-lg border border-rule bg-white p-2.5 shadow-card">
@@ -238,14 +245,16 @@ function ResultsView() {
                   <Hotspots detections={confOk} area={area} onPick={(a) => { changeArea(a); setTab("map"); }} />
                 </div>
               )}
-              {all && <p className="mt-2 text-[11px] text-muted">Footage: {[...new Set(data.jobs.map((j) => recorderOf(j)))].join(", ")}.</p>}
+              {all && <p className="mt-2 text-[11px] text-muted">Footage by {[...new Map(data.jobs.map((j) => recorderOf(j)).map((c) => [c.name, c])).values()]
+                .map((c, i) => <span key={c.name}>{i > 0 && ", "}{c.url ? <a className="text-accent underline" href={c.url} target="_blank" rel="noreferrer">{c.name}</a> : c.name}</span>)}.</p>}
             </Section>
           )}
 
           {data && (
-            <Section title="Confidence filter" right={<span className="text-xs font-semibold tabular-nums">≥ {(minConf * 100).toFixed(0)}%</span>}>
+            <Section title="How sure the model is" right={<span className="text-xs font-semibold tabular-nums">showing {(minConf * 100).toFixed(0)}% and above</span>}>
               <input type="range" min={threshold} max={0.9} step={0.05} value={minConf}
-                onChange={(e) => setMinConf(+e.target.value)} className="w-full" aria-label="Minimum confidence" />
+                onChange={(e) => setMinConf(+e.target.value)} className="w-full" aria-label="Minimum certainty" />
+              <p className="mt-1 text-[11px] leading-snug text-muted">Every pothole has a score for how sure the detection model is that it is a pothole. Move the slider right to hide the less certain ones.</p>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                 {[["High ≥70%", counts.high, 0.8], ["Medium 50–69%", counts.med, 0.6], ["Low <50%", counts.low, 0.4]].map(([l, n, c]) => (
                   <span key={l as string} className="flex items-center gap-1.5">
@@ -271,9 +280,9 @@ function ResultsView() {
           </Section>
 
           <div className="sticky top-0 z-[1] flex items-center border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Detections</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Potholes found</h2>
             <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">{shown.length}</span>
-            <span className="ml-auto text-[11px] text-muted">tap to locate</span>
+            <span className="ml-auto text-[11px] text-muted">tap one to see it on the map</span>
           </div>
           {data ? <ResultsTable detections={shown} onSelect={select} selectedId={selected} />
                 : !error && <Skeleton />}
@@ -290,7 +299,16 @@ function ResultsView() {
       </aside>
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
-        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected} />
+        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected}
+          onPickArea={(a) => { map?.closePopup(); changeArea(a); }} focus={Object.keys(area).length > 0} />
+        {data && (
+          <button onClick={() => { map?.closePopup(); setRefit((r) => r + 1); }} title="Reset the map to show all the potholes in view"
+            className="absolute left-[10px] top-[84px] z-[450] grid h-[34px] w-[34px] place-items-center rounded-[4px] border-2 border-black/20 bg-white bg-clip-padding text-ink hover:bg-parchment"
+            aria-label="Reset map view">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /></svg>
+          </button>
+        )}
         {data ? <><Legend /><Legend compact /></>
               : !error && <div className="absolute inset-0 z-[450]"><MapLoading label="Loading potholes…" /></div>}
       </section>
