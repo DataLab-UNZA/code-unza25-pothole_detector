@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PUBLIC_MODE, STATIC_MODE } from "@/lib/api";
 
-const ALL_LINKS = [["/", "Map"], ["/about", "About"], ["/upload", "Staff upload"]] as const;
+const ALL_LINKS = [["/", "Map"], ["/stats", "Statistics"], ["/about", "About"], ["/upload", "Staff upload"]] as const;
 // The public build and the offline copy have no upload page in the menu (staff reach /upload/ directly)
 const LINKS = ALL_LINKS.filter(([h]) => h !== "/upload" || !(PUBLIC_MODE || STATIC_MODE));
 

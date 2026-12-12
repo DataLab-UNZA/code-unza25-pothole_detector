@@ -6,7 +6,7 @@ import { assetUrl, confColour, confLabel, timeOf, type PotholeDetection } from "
 export default function ResultsTable({ detections, onSelect, selectedId }: {
   detections: PotholeDetection[]; onSelect: (d: PotholeDetection) => void; selectedId?: string | null;
 }) {
-  const PAGE = 25;
+  const PAGE = 10;
   const [shown, setShown] = useState(PAGE);
   useEffect(() => setShown(PAGE), [detections]);
   useEffect(() => {  // a detection picked on the map may be further down: show enough rows to include it
