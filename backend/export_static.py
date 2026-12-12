@@ -1,9 +1,10 @@
-"""Export processed jobs to a static, read-only public map for GitHub Pages (docs/ folder).
+"""Write the data files for the offline copy of the app (GitHub Pages, docs/).
 
-  python export_static.py <job id> [<job id> ...]      # from backend/; writes ../docs/
+  bash deploy/build_mirror.sh <job id> [<job id> ...]   # builds the frontend, then runs this script
 
-Only GeoJSON, the route and close-up crops are published (no videos, no full frames).
-The page stays up even when the DataLab server is down.
+The offline copy is the same Next.js app as the live one, built with NEXT_PUBLIC_STATIC=1: instead of the
+API it reads docs/data/*.json, written here in exactly the shape the API returns (see main.py).
+Only close-up crops and GeoJSON are published (no videos, no full frames), as on the live public site.
 """
 import argparse
 import json
@@ -12,41 +13,61 @@ from pathlib import Path
 
 from services import db
 from services.admin_areas import lookup
-from services.exporter import clean_track
+from services.exporter import clean_lines
 
 ROOT = Path(__file__).resolve().parents[1]
+BOUNDARIES = Path(__file__).parent / "boundaries"
 ap = argparse.ArgumentParser()
 ap.add_argument("jobs", nargs="+")
 ap.add_argument("--out", default=str(ROOT / "docs"))
 a = ap.parse_args()
-out = Path(a.out)
-(out / "runs").mkdir(parents=True, exist_ok=True)
-shutil.copytree(Path(__file__).parent / "static" / "leaflet", out / "leaflet", dirs_exist_ok=True)
-index = []
+data = Path(a.out) / "data"
+if data.exists():
+    shutil.rmtree(data)
+(data / "results").mkdir(parents=True)
+
+
+def detection(job_id, p):  # as main._detection in public mode
+    base = f"/data/{job_id}"
+    crop = f"{base}/crops/{p['id']}.jpg"
+    return {"id": p["id"], "jobId": job_id, "latitude": p["latitude"], "longitude": p["longitude"],
+            "confidence": p["confidence"], "timestamp": p["timestamp"], "frameImage": crop, "cropImage": crop,
+            "frameIndex": p.get("frame_index"), "speedKmh": p.get("speed_kmh"), "seen": p.get("seen"),
+            "clip": p.get("clip"), "gpsInterpolated": bool(p.get("gps_interpolated")),
+            **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
+
+
+jobs, dets, tracks = [], {}, {}
 for job in a.jobs:
-    src, dst = db.JOBS_DIR / job, out / "runs" / job
+    src, dst = db.JOBS_DIR / job, data / job
     stats = json.loads((src / "stats.json").read_text())
     gj = json.loads((src / "detections.geojson").read_text())
-    for f in gj["features"]:  # strip private paths
-        f["properties"].pop("frame_image_path", None)
-        f["properties"].update(lookup(f["properties"]["latitude"], f["properties"]["longitude"]))
-    (dst / "crops").mkdir(parents=True, exist_ok=True)
+    (dst / "crops").mkdir(parents=True)
     for f in gj["features"]:
-        c = f["properties"].get("crop_image_path")
-        if c:
-            shutil.copy2(src / c, dst / c)
+        p = f["properties"]
+        p.pop("frame_image_path", None)  # private
+        p.update(lookup(p["latitude"], p["longitude"]))
+        if p.get("crop_image_path"):
+            shutil.copy2(src / p["crop_image_path"], dst / "crops" / f"{p['id']}.jpg")
     (dst / "detections.geojson").write_text(json.dumps(gj))
-    (dst / "track.geojson").write_text(json.dumps(clean_track(json.loads((src / "track.geojson").read_text()))))
-    ts = [f["properties"]["timestamp"] for f in gj["features"]]
-    index.append({"id": job, "title": stats.get("video", job), "detections": len(gj["features"]),
-                  "date": (min(ts)[:10] if ts and "T" in min(ts) else "")})
-(out / "runs.json").write_text(json.dumps(index, indent=1))
-# 2026 MPs for the representatives line in popups (same source and matching as the live card, HOWTO §16)
-lead = json.loads((Path(__file__).parent / "boundaries" / "leaders_2026_matched.json").read_text())
-(out / "representatives.json").write_text(json.dumps({
-    "source": lead["source"], "collected": lead["collected"],
-    "mps": {k: {"mp": v["mp"], "party": v["party"], "url": v["source_url"]} for k, v in lead["constituencies"].items()},
-    "wards": json.loads((Path(__file__).parent / "boundaries" / "councillors_2026_matched.json").read_text())["wards"]}))
-shutil.copy2(Path(__file__).parent / "static" / "public_map.html", out / "index.html")
-(out / ".nojekyll").write_text("")
-print(f"Exported {len(index)} run(s) to {out}")
+    feats = json.loads((src / "track.geojson").read_text()).get("features", [])
+    tracks[job] = [ln for f in feats if f.get("geometry") for ln in clean_lines(f["geometry"]["coordinates"])]
+    dets[job] = [detection(job, f["properties"]) for f in gj["features"]]
+    ts = sorted(d["timestamp"] for d in dets[job])
+    jobs.append({"id": job, "filename": stats.get("video", job), "created_at": ts[0] if ts else "",
+                 "status": "done", "progress": 100, "message": "", "stats": stats})
+jobs.sort(key=lambda j: j["created_at"], reverse=True)
+for j in jobs:
+    base = f"/data/{j['id']}"
+    (data / "results" / f"{j['id']}.json").write_text(json.dumps({
+        "job": j, "detections": dets[j["id"]], "tracks": tracks[j["id"]],
+        "mapUrl": "", "geojsonUrl": f"{base}/detections.geojson"}))
+(data / "jobs.json").write_text(json.dumps(jobs))
+(data / "results-all.json").write_text(json.dumps({
+    "jobs": jobs, "detections": [d for j in jobs for d in dets[j["id"]]], "tracks": tracks}))
+# Same as GET /api/representatives
+rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
+c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())
+rep.update(wards=c["wards"], ward_source=c["source"], ward_councils=c["councils"])
+(data / "representatives.json").write_text(json.dumps(rep))
+print(f"Exported {len(jobs)} run(s), {sum(len(v) for v in dets.values())} detections to {data}")

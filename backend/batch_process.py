@@ -27,6 +27,7 @@ ap.add_argument("--date", default="", help="only clips whose name starts with th
 ap.add_argument("--interval", type=int, default=DEFAULTS["frame_interval"])
 ap.add_argument("--conf", type=float, default=DEFAULTS["conf"])
 ap.add_argument("--model", default=None)
+ap.add_argument("--recorded-by", default="Lighton Phiri", help="who filmed the footage (credited in the app)")
 ap.add_argument("--merge-m", type=float, default=15.0, help="merge detections closer than this (metres); 0 = keep all")
 a = ap.parse_args()
 
@@ -94,6 +95,7 @@ for c in (job_dir / "crops").glob("*.jpg"):
         c.unlink()
 stats["processing_seconds"] = round(stats["processing_seconds"], 1)
 stats["max_keyframes"] = 0
+stats["recorded_by"] = a.recorded_by
 write_outputs(job_dir, dets, [c for t in tracks for c in t["geometry"]["coordinates"]], stats, title=a.title)
 (job_dir / "track.geojson").write_text(json.dumps(clean_track({"type": "FeatureCollection", "features": tracks})))
 print(f"Job {a.job}: {len(clips)} clips, {len(dets)} detections -> {job_dir}")

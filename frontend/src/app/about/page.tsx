@@ -9,14 +9,14 @@ const steps = [
 export default function About() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-10 w-full space-y-5 leading-relaxed">
-      <h1 className="text-3xl font-semibold tracking-tight">About the Road Condition Monitor</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight">About the Road Condition Monitor</h1>
       <p>
         This map shows potholes found automatically in ordinary dashcam footage of Zambian roads. Each frame&apos;s
         GPS overlay is read with OCR, and an object-detection model (YOLOv8) flags potholes in the image. Every
         marker is a detection by the model, not a manual inspection, so some will be wrong. Colours show the
         model&apos;s confidence.
       </p>
-      <h2 className="text-xl font-semibold">How it works</h2>
+      <h2 className="font-display text-xl font-semibold">How it works</h2>
       <ol className="grid gap-3 sm:grid-cols-5">
         {steps.map(([n, t, d]) => (
           <li key={n} className="rounded-xl border border-rule bg-white p-4 shadow-card">
@@ -26,12 +26,17 @@ export default function About() {
           </li>
         ))}
       </ol>
-      <h2 className="text-xl font-semibold">Privacy</h2>
+      <h2 className="font-display text-xl font-semibold">Footage</h2>
+      <p>
+        All dashcam footage on the map so far was recorded by Lighton Phiri while driving on Zambian roads. Each
+        pothole&apos;s popup names who recorded the footage it was found in.
+      </p>
+      <h2 className="font-display text-xl font-semibold">Privacy</h2>
       <p>
         Only close-up crops of the road surface around each detection are published. Full video frames, which may
         show people or number plates, are not made public.
       </p>
-      <h2 className="text-xl font-semibold">Credits</h2>
+      <h2 className="font-display text-xl font-semibold">Credits</h2>
       <p>
         Built by the <a className="text-rust underline" href="https://datalab.unza.zm">DataLab Research Group</a>,
         led by Dr Lighton Phiri. It extends a{" "}

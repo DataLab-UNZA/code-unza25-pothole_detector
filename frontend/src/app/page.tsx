@@ -4,33 +4,68 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
-import { PUBLIC_MODE, api, assetUrl, confColour, dateOf, type AllResults, type Job, type PotholeDetection, type Results } from "@/lib/api";
+import { PUBLIC_MODE, STATIC_MODE, api, assetUrl, confColour, dateOf, recorderOf, type AllResults, type Job, type PotholeDetection, type Results } from "@/lib/api";
+import Hotspots from "@/components/Hotspots";
 import MapSidebar from "@/components/MapSidebar";
 import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
 import ResultsTable from "@/components/ResultsTable";
 import Representatives from "@/components/Representatives";
 
 const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
-  ssr: false, loading: () => <div className="grid h-full place-items-center text-muted">Loading map…</div>,
+  ssr: false, loading: () => <MapLoading />,
 });
 
-function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
+function MapLoading({ label = "Loading map…" }: { label?: string }) {
+  return (
+    <div className="grid h-full place-items-center bg-[#eef0f4]">
+      <div className="flex flex-col items-center gap-3 text-sm text-muted"><div className="rcm-spinner" />{label}</div>
+    </div>
+  );
+}
+
+function Section({ title, children, right, collapsible, defaultOpen = true }: {
+  title: string; children: React.ReactNode; right?: React.ReactNode; collapsible?: boolean; defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const head = <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</h2>;
   return (
     <section className="border-b border-rule px-4 py-3.5">
-      <div className="mb-2.5 flex items-center">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</h2>
+      <div className={`flex items-center ${open ? "mb-2.5" : ""}`}>
+        {collapsible ? (
+          <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1.5">
+            <svg width="10" height="10" viewBox="0 0 10 10" className={`text-muted transition-transform ${open ? "rotate-90" : ""}`}>
+              <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+            {head}
+          </button>
+        ) : head}
         <div className="ml-auto">{right}</div>
       </div>
-      {children}
+      {open && children}
     </section>
   );
 }
 
-function Kpi({ value, label, accent }: { value: React.ReactNode; label: string; accent?: boolean }) {
-  return (
-    <div className="rounded-lg border border-rule bg-white px-3 py-2.5 shadow-card">
-      <div className={`text-2xl font-semibold tabular-nums leading-tight ${accent ? "text-rust" : "text-ink"}`}>{value}</div>
+function Kpi({ value, label, accent, onClick, active }: {
+  value: React.ReactNode; label: React.ReactNode; accent?: boolean; onClick?: () => void; active?: boolean;
+}) {
+  const body = (
+    <>
+      <div className={`font-display text-2xl font-semibold tabular-nums leading-tight ${accent ? "text-accent" : "text-ink"}`}>{value}</div>
       <div className="mt-0.5 text-[11px] text-muted">{label}</div>
+    </>
+  );
+  const cls = "rounded-lg border bg-white px-3 py-2.5 text-left shadow-card";
+  return onClick
+    ? <button onClick={onClick} aria-expanded={active}
+        className={`${cls} transition hover:border-accent ${active ? "border-accent ring-2 ring-accent/15" : "border-rule"}`}>{body}</button>
+    : <div className={`${cls} border-rule`}>{body}</div>;
+}
+
+function Skeleton() {
+  return (
+    <div className="space-y-3 px-4 py-4" aria-label="Loading">
+      <div className="grid grid-cols-2 gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="rcm-skel h-[62px]" />)}</div>
+      <div className="rcm-skel h-4 w-2/3" /><div className="rcm-skel h-3" /><div className="rcm-skel h-3 w-5/6" />
     </div>
   );
 }
@@ -64,14 +99,14 @@ function Legend({ compact }: { compact?: boolean }) {
   );
   return (
     <div className="pointer-events-none absolute bottom-6 left-3 z-[400] hidden rounded-lg border border-rule bg-white/95 px-3 py-2 text-xs shadow-card md:block">
-      <div className="mb-1 font-semibold">Pothole confidence</div>
+      <div className="mb-1 font-display font-semibold">Pothole confidence</div>
       {items.map(([l, c]) => (
         <div key={l} className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 rounded-full ring-2 ring-white" style={{ background: confColour(c) }} />{l}
         </div>
       ))}
       <div className="mt-1 flex items-center gap-2"><span className="inline-block h-1 w-4 rounded bg-brand opacity-70" />Dashcam route</div>
-      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-[#b5e28c] ring-2 ring-[#6ecc39]" />Group (number = potholes)</div>
+      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-accent ring-2 ring-accent/25" />Group (number = potholes)</div>
     </div>
   );
 }
@@ -90,6 +125,7 @@ function ResultsView() {
   const [area, setArea] = useState<Area>({});
   const [outline, setOutline] = useState<GeoJSON.FeatureCollection | null>(null);
   const [refit, setRefit] = useState(0);
+  const [hot, setHot] = useState(false);
   const changeArea = (a: Area) => { setArea(a); setRefit((n) => n + 1); };
 
   useEffect(() => {
@@ -104,14 +140,16 @@ function ResultsView() {
     const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
     if (jobId === ALL) {
       api.get<AllResults>("/api/results-all").then(({ data: r }) => {
-        const title = Object.fromEntries(r.jobs.map((j) => [j.id, j.filename]));
+        const byId = Object.fromEntries(r.jobs.map((j) => [j.id, j]));
         setData({ jobs: r.jobs, tracks: Object.values(r.tracks).flat(1),
-          detections: r.detections.map((d) => ({ ...d, jobTitle: d.jobId ? title[d.jobId] : undefined })) });
+          detections: r.detections.map((d) => ({ ...d, jobTitle: d.jobId ? byId[d.jobId]?.filename : undefined,
+            recordedBy: recorderOf(d.jobId ? byId[d.jobId] : undefined) })) });
         setMinConf(r.jobs.length ? floor(r.jobs) : 0);
       }).catch(() => setError("Could not load results."));
     } else {
       api.get<Results>(`/api/results/${jobId}`).then(({ data: r }) => {
-        setData({ jobs: [r.job], tracks: r.tracks, detections: r.detections, geojsonUrl: r.geojsonUrl });
+        setData({ jobs: [r.job], tracks: r.tracks, geojsonUrl: r.geojsonUrl,
+          detections: r.detections.map((d) => ({ ...d, recordedBy: recorderOf(r.job) })) });
         setMinConf(floor([r.job]));
       }).catch(() => setError("Could not load results."));
     }
@@ -172,6 +210,7 @@ function ResultsView() {
           {s && (
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
               {recDate && <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Recorded {recDate}</span>}
+              <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Footage: {recorderOf(single)}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Model {String(s.model)}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Every {String(s.frame_interval)}th frame</span>
             </div>
@@ -183,12 +222,23 @@ function ResultsView() {
           {data && (
             <Section title="Summary">
               <div className="grid grid-cols-2 gap-2">
-                <Kpi value={shown.length} label="Potholes detected" accent />
+                <Kpi value={shown.length} label={<>Potholes detected · <span className="font-medium text-accent">{hot ? "hide" : "where?"}</span></>}
+                  accent onClick={() => setHot(!hot)} active={hot} />
                 {all ? <Kpi value={data.jobs.length} label="Survey runs" />
                      : <Kpi value={new Set(shown.map((d) => d.frameIndex)).size} label="Frames with potholes" />}
                 <Kpi value={`${gpsPct}%`} label={`GPS read (${sum("keyframes_with_gps")}/${sum("keyframes_processed")} keyframes)`} />
                 <Kpi value={`${(meanConf * 100).toFixed(0)}%`} label="Mean confidence" />
               </div>
+              {hot && (
+                <div className="mt-3 rounded-lg border border-rule bg-white p-2.5 shadow-card">
+                  <div className="mb-1.5 flex items-center text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    Where the potholes are
+                    {Object.keys(area).length > 0 && <button onClick={() => changeArea({})} className="ml-auto normal-case tracking-normal text-accent">Show all</button>}
+                  </div>
+                  <Hotspots detections={confOk} area={area} onPick={(a) => { changeArea(a); setTab("map"); }} />
+                </div>
+              )}
+              {all && <p className="mt-2 text-[11px] text-muted">Footage: {[...new Set(data.jobs.map((j) => recorderOf(j)))].join(", ")}.</p>}
             </Section>
           )}
 
@@ -208,15 +258,15 @@ function ResultsView() {
           )}
 
           {data && (
-            <Section title="Area" right={Object.keys(area).length > 0 &&
+            <Section title="Area" collapsible right={Object.keys(area).length > 0 &&
               <button onClick={() => changeArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
               <AreaFilter detections={confOk} area={area} onChange={changeArea} />
-              <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.</p>
+              <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.{STATIC_MODE && " Area outlines are drawn in the live app only."}</p>
               <Representatives area={area} />
             </Section>
           )}
 
-          <Section title="Navigate">
+          <Section title="Navigate" collapsible defaultOpen={false}>
             <MapSidebar map={map} onGo={() => setTab("map")} />
           </Section>
 
@@ -226,10 +276,10 @@ function ResultsView() {
             <span className="ml-auto text-[11px] text-muted">tap to locate</span>
           </div>
           {data ? <ResultsTable detections={shown} onSelect={select} selectedId={selected} />
-                : <div className="p-6 text-center text-sm text-muted">Loading…</div>}
+                : !error && <Skeleton />}
         </div>
 
-        {data?.geojsonUrl && (
+        {data?.geojsonUrl && !STATIC_MODE && (
           <div className="flex gap-2 border-t border-rule bg-white px-4 py-2.5">
             <a className="flex-1 rounded-md border border-rule px-2 py-1.5 text-center text-xs font-medium hover:bg-parchment"
               href={assetUrl(data.geojsonUrl)} target="_blank" rel="noreferrer">Download GeoJSON</a>
@@ -241,7 +291,8 @@ function ResultsView() {
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
         <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected} />
-        {data && <><Legend /><Legend compact /></>}
+        {data ? <><Legend /><Legend compact /></>
+              : !error && <div className="absolute inset-0 z-[450]"><MapLoading label="Loading potholes…" /></div>}
       </section>
     </div>
   );
