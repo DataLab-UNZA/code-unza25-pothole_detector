@@ -7,6 +7,7 @@ import MarkerClusterGroup from "react-leaflet-cluster";
 import { assetUrl, confColour, confLabel, mapsLink, type PotholeDetection } from "@/lib/api";
 import { loadReps, type Reps } from "@/lib/reps";
 import type { Area } from "@/components/AreaFilter";
+import { trackEvent } from "@/lib/analytics";
 
 const clusterIcon = (c: { getChildCount: () => number }) => {
   const n = c.getChildCount();
@@ -145,7 +146,8 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                   })()}
                   <tr><td>Time</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.timestamp.replace("T", " ")}</td></tr>
                   <tr><td>Position</td><td style={{ textAlign: "right" }}>
-                    <a className="rcm-link" href={mapsLink(d.latitude, d.longitude)} target="_blank" rel="noreferrer" title="Open in Google Maps">
+                    <a className="rcm-link" href={mapsLink(d.latitude, d.longitude)} target="_blank" rel="noreferrer" title="Open in Google Maps"
+                      onClick={() => trackEvent("Map", "Google Maps link")}>
                       {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E ↗</a></td></tr>
                   {d.seen != null && d.seen > 1 && <tr><td>Seen in</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.seen} frames</td></tr>}
                   {d.jobTitle && <tr><td>Trip</td><td style={V}>{d.jobTitle}</td></tr>}

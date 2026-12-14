@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import NavMenu from "@/components/NavMenu";
+import Analytics from "@/components/Analytics";
 import { LIVE_URL, STATIC_MODE } from "@/lib/api";
 import "./globals.css";
 
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavMenu />
         </nav>
         <main className="flex-1 flex flex-col min-h-0">{children}</main>
+        <Analytics />
       </body>
     </html>
   );

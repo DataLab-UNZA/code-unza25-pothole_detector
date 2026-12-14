@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, recorderOf, type AllResults, type Job, type PotholeDetection } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 // Certainty levels are ordered, so one indigo ramp, dark = most certain (the map keeps its red/orange/yellow dots)
 const LEVELS = [
@@ -84,6 +85,7 @@ export default function StatsPage() {
   const [minConf, setMinConf] = useState(0.5);
   const [path, setPath] = useState<Path>({});
   useEffect(() => {
+    trackEvent("Statistics", "Opened");
     api.get<AllResults>("/api/results-all").then((r) => setData(r.data)).catch(() => setError("Could not load the statistics."));
   }, []);
 
@@ -116,6 +118,7 @@ export default function StatsPage() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     a.download = `road-condition-monitor-potholes-by-${level}.csv`; a.click();
+    trackEvent("Statistics", "CSV download", level);
   };
 
   return (
