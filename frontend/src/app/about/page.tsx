@@ -36,6 +36,13 @@ export default function About() {
         Only close-up crops of the road surface around each detection are published. Full video frames, which may
         show people or number plates, are not made public.
       </p>
+      <p>
+        Visits are counted with Matomo, run by the DataLab Research Group on its own server (no third parties). It
+        sets no cookies, respects your browser&apos;s &ldquo;Do Not Track&rdquo; setting and stores IP addresses
+        shortened, so visitors cannot be identified. It records the pages opened and a few actions (opening a
+        Google Maps link, using an area link in a popup, downloading the statistics as CSV) to show how the map is
+        used. See the <a className="text-accent underline" href="https://datalab.unza.zm/privacy">DataLab privacy page</a>.
+      </p>
       <h2 className="font-display text-xl font-semibold">Credits</h2>
       <p>
         Built by the <a className="text-rust underline" href="https://datalab.unza.zm">DataLab Research Group</a>,

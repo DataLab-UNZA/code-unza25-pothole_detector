@@ -10,6 +10,7 @@ import MapSidebar from "@/components/MapSidebar";
 import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
 import ResultsTable from "@/components/ResultsTable";
 import Representatives from "@/components/Representatives";
+import { trackEvent } from "@/lib/analytics";
 
 const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
   ssr: false, loading: () => <MapLoading />,
@@ -300,7 +301,7 @@ function ResultsView() {
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
         <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected}
-          onPickArea={(a) => { map?.closePopup(); changeArea(a); }} focus={Object.keys(area).length > 0} />
+          onPickArea={(a) => { map?.closePopup(); trackEvent("Map", "Popup area link", (["ward", "constituency", "district", "province"] as const).find((k) => a[k]) ?? ""); changeArea(a); }} focus={Object.keys(area).length > 0} />
         {data && (
           <button onClick={() => { map?.closePopup(); setRefit((r) => r + 1); }} title="Reset the map to show all the potholes in view"
             className="absolute left-[10px] top-[84px] z-[450] grid h-[34px] w-[34px] place-items-center rounded-[4px] border-2 border-black/20 bg-white bg-clip-padding text-ink hover:bg-parchment"
