@@ -40,12 +40,21 @@ def connect() -> sqlite3.Connection:
                      ("province", "TEXT"), ("district", "TEXT"), ("constituency", "TEXT"), ("ward", "TEXT")):  # databases created before December 2026
         if col not in cols:
             con.execute(f"ALTER TABLE detections ADD COLUMN {col} {typ}")
-    # Fill in area names for detections imported before December 2026
-    rows = con.execute("SELECT id, latitude, longitude FROM detections WHERE province IS NULL").fetchall()
+    # Fill in area names for detections imported before December 2026, and for every detection
+    # whenever the boundary files change (e.g. a corrected ward record)
+    import hashlib
+    bdir = Path(__file__).resolve().parent.parent / "boundaries"
+    bhash = hashlib.sha1(b"".join((bdir / f).read_bytes() for f in
+                                  ("wards_2016_2021.geojson", "constituencies_2016_2021.geojson"))).hexdigest()
+    con.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+    old = con.execute("SELECT value FROM meta WHERE key='boundaries'").fetchone()
+    where = "" if old is None or old[0] != bhash else " WHERE province IS NULL"
+    rows = con.execute("SELECT id, latitude, longitude FROM detections" + where).fetchall()
     for r in rows:
         n = lookup(r["latitude"], r["longitude"])
         con.execute("UPDATE detections SET province=?, district=?, constituency=?, ward=? WHERE id=?",
                     (*(n[k] for k in FIELDS), r["id"]))
+    con.execute("INSERT OR REPLACE INTO meta VALUES ('boundaries', ?)", (bhash,))
     con.commit()
     return con
 
