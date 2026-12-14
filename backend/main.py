@@ -13,12 +13,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from services import db
+from services.exporter import thin_line
 from services.pothole_detector import PotholeDetector
 from services.video_processor import DEFAULTS, process_video
 
@@ -210,10 +212,38 @@ def representatives():
     return data
 
 
+_ALL_CACHE: dict = {}
+
+
+def _all_signature(jobs):
+    """Changes whenever a run is published, re-imported or its detections change."""
+    files = [db.DB_PATH, db.DB_PATH.with_name(db.DB_PATH.name + "-wal")]
+    files += [db.JOBS_DIR / j["id"] / "track.geojson" for j in jobs]
+    return tuple((j["id"], j.get("status")) for j in jobs) + tuple(f.stat().st_mtime_ns for f in files if f.exists())
+
+
+def _json_response(request: Request, key: str, build):
+    """Serve a large JSON payload from memory, gzip-compressed when the browser accepts it."""
+    import gzip
+    sig, make = build
+    hit = _ALL_CACHE.get(key)
+    if not hit or hit[0] != sig:
+        raw = json.dumps(make(), separators=(",", ":")).encode()
+        hit = _ALL_CACHE[key] = (sig, raw, gzip.compress(raw, 6))
+    headers = {"Cache-Control": "no-cache", "Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        return Response(hit[2], media_type="application/json", headers={**headers, "Content-Encoding": "gzip"})
+    return Response(hit[1], media_type="application/json", headers=headers)
+
+
 @app.get("/api/results-all")
-def results_all():
-    """Every finished survey run on one map: detections tagged with their run, plus each run's route."""
+def results_all(request: Request):
+    """Every finished survey run on one map: detections tagged with their run, plus each run's route
+    (thinned for drawing). Cached in memory and gzip-compressed; rebuilt when a run changes."""
     jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
-    return {"jobs": jobs,
-            "detections": [_detection(j["id"], d) for j in jobs for d in db.get_detections(con, j["id"])],
-            "tracks": {j["id"]: _track(j["id"]) for j in jobs}}
+
+    def make():
+        return {"jobs": jobs,
+                "detections": [_detection(j["id"], d) for j in jobs for d in db.get_detections(con, j["id"])],
+                "tracks": {j["id"]: [thin_line(l) for l in _track(j["id"])] for j in jobs}}
+    return _json_response(request, "results-all", (_all_signature(jobs), make))

@@ -155,3 +155,16 @@ sel.onchange=()=>{const v=PROV[sel.value];v?map.flyTo([v[0],v[1]],v[2],{duration
 if(!DATA.features.length){document.getElementById('list').innerHTML='<li>No detections above the threshold.</li>'}
 </script></body></html>
 """
+
+
+def thin_line(line, min_m=20.0):
+    """Route line for the overview map: 5 decimals (about 1 m) and points at least min_m apart."""
+    out = [[round(line[0][0], 5), round(line[0][1], 5)]]
+    for x, y in line[1:]:
+        px, py = out[-1]
+        if ((x - px) * 107000) ** 2 + ((y - py) * 110600) ** 2 >= min_m * min_m:
+            out.append([round(x, 5), round(y, 5)])
+    last = [round(line[-1][0], 5), round(line[-1][1], 5)]
+    if out[-1] != last:
+        out.append(last)
+    return out

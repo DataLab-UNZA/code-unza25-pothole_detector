@@ -13,7 +13,7 @@ from pathlib import Path
 
 from services import db
 from services.admin_areas import lookup
-from services.exporter import clean_lines
+from services.exporter import clean_lines, thin_line
 
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARIES = Path(__file__).parent / "boundaries"
@@ -64,7 +64,8 @@ for j in jobs:
         "mapUrl": "", "geojsonUrl": f"{base}/detections.geojson"}))
 (data / "jobs.json").write_text(json.dumps(jobs))
 (data / "results-all.json").write_text(json.dumps({
-    "jobs": jobs, "detections": [d for j in jobs for d in dets[j["id"]]], "tracks": tracks}))
+    "jobs": jobs, "detections": [d for j in jobs for d in dets[j["id"]]],
+    "tracks": {k: [thin_line(l) for l in v] for k, v in tracks.items()}}, separators=(",", ":")))
 # Same as GET /api/representatives
 rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
 c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())
