@@ -7,8 +7,11 @@
   "Chipangali Town Council",
   "Chipata City Council",
   "Kanchibiya Town Council",
+  "Kitwe City Council",
   "Livingstone City Council",
-  "Lundazi Town Council"
+  "Lundazi Town Council",
+  "Masaiti Town Council",
+  "Mufulira Municipal Council"
  ],
  "wards": {
   "Chipata|Makangila": {
@@ -546,6 +549,438 @@
    "head": "Bright Hanankamba",
    "source_url": "https://www.livingstonecouncil.gov.zm/?page_id=3149",
    "collected": "2026-12-09"
+  },
+  "Mufulira|Buntungwa": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Edward Zulu",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Fibusa": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Judy Bakuluma",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kangwa Nsuluka": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Isaac Kombe",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Butondo": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Reuben Mukangwa",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kwacha": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Paul Chipunka",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Minambe": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Albert Mwansa",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Mulungushi": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Jones Mwewa",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Shinde": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Teddy Chilufya",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Mulundu": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Dr Roddin Kangwa",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Leya Mukutu": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Anthony Tayali",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Maina Soko": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Chama C Kasase",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kafue": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Lydia Hikeemba",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kansuswa": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Gift Banda",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kawama": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Enock Kabaso",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Bwananyina": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Florence Chilekwa",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Kamuchanga": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Brezin Chisebuka",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Mufulira|Chachacha": {
+   "council": "Mufulira Municipal Council",
+   "councillor": "Prince Chakaba",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.mufuliracouncil.gov.zm/?page_id=3123",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Buntungwa": {
+   "council": "Kitwe City Council",
+   "councillor": "Chewe Wisdom",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Bulangililo": {
+   "council": "Kitwe City Council",
+   "councillor": "Chiyaka Mathews",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Ndeke": {
+   "council": "Kitwe City Council",
+   "councillor": "Mukunto Nobert",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Chantete": {
+   "council": "Kitwe City Council",
+   "councillor": "Chanda B.Bertha",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Parklands": {
+   "council": "Kitwe City Council",
+   "councillor": "Mposha Samson",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Ipusukilo": {
+   "council": "Kitwe City Council",
+   "councillor": "Mushota Douglas",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Miseshi": {
+   "council": "Kitwe City Council",
+   "councillor": "Grace Banda",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Itimpi": {
+   "council": "Kitwe City Council",
+   "councillor": "Kasongo Fredrick",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Twatasha": {
+   "council": "Kitwe City Council",
+   "councillor": "Mbulo Micheal",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Buchi": {
+   "council": "Kitwe City Council",
+   "councillor": "Manda Masoka",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Kafue": {
+   "council": "Kitwe City Council",
+   "councillor": "Kunda C Gibson",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Rokana": {
+   "council": "Kitwe City Council",
+   "councillor": "Chilufya Wickson",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Kamfinsa": {
+   "council": "Kitwe City Council",
+   "councillor": "Ilunga Collins",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Mukuba": {
+   "council": "Kitwe City Council",
+   "councillor": "Bezika Rodgers",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Chamboli": {
+   "council": "Kitwe City Council",
+   "councillor": "Matafwali Morgan",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Bupe": {
+   "council": "Kitwe City Council",
+   "councillor": "Chanda Mary",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Kwacha": {
+   "council": "Kitwe City Council",
+   "councillor": "Bwalya Paul",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Chibote": {
+   "council": "Kitwe City Council",
+   "councillor": "Matanga Bwalya",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Luangwa": {
+   "council": "Kitwe City Council",
+   "councillor": "Kaluswili Musonda",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Kitwe|Kamakonde": {
+   "council": "Kitwe City Council",
+   "councillor": "Madziba Elias",
+   "head_title": "",
+   "head": "",
+   "source_url": "https://www.kitwecouncil.gov.zm/?page_id=2159",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Chilulu": {
+   "council": "Masaiti Town Council",
+   "councillor": "Chard Changole",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Shimibanga": {
+   "council": "Masaiti Town Council",
+   "councillor": "Mbofwanana Chembo",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Katuba": {
+   "council": "Masaiti Town Council",
+   "councillor": "Labban Mbunda",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Miputu": {
+   "council": "Masaiti Town Council",
+   "councillor": "Ronald Kafuna Zimba",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Masangano": {
+   "council": "Masaiti Town Council",
+   "councillor": "Dickson Kasabila",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Lumano": {
+   "council": "Masaiti Town Council",
+   "councillor": "Fergus Miyoba",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Chondwe": {
+   "council": "Masaiti Town Council",
+   "councillor": "Rose Chiwala",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Mwatishi": {
+   "council": "Masaiti Town Council",
+   "councillor": "Sylvester Bikoloni",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Katonte": {
+   "council": "Masaiti Town Council",
+   "councillor": "Bravo Simunyama",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Mutaba": {
+   "council": "Masaiti Town Council",
+   "councillor": "Joyce Mateushi",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Majaliwa": {
+   "council": "Masaiti Town Council",
+   "councillor": "Mukuka Mubanga",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Ishitwe": {
+   "council": "Masaiti Town Council",
+   "councillor": "Jocelyn Mwantalasha",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Chinondo": {
+   "council": "Masaiti Town Council",
+   "councillor": "Mike Moyo",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Kashitu": {
+   "council": "Masaiti Town Council",
+   "councillor": "Doreen Mhlanga",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Mishikishi": {
+   "council": "Masaiti Town Council",
+   "councillor": "Josphat Mufungwe",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Luansobe": {
+   "council": "Masaiti Town Council",
+   "councillor": "Bernard Katwishi",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
+  },
+  "Masaiti|Miengwe": {
+   "council": "Masaiti Town Council",
+   "councillor": "Chibuye Ngosa",
+   "head_title": "Council Chairperson",
+   "head": "Diana Mossi",
+   "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
+   "collected": "2026-12-15"
   }
  },
  "unmatched": {
@@ -583,6 +1018,13 @@
   "Livingstone|Simatobolo": "no 2016-2021 ward with this name in the district",
   "Livingstone|Lizuma": "no 2016-2021 ward with this name in the district",
   "Livingstone|Nakatindi": "no 2016-2021 ward with this name in the district",
-  "Livingstone|Kabila": "no 2016-2021 ward with this name in the district"
+  "Livingstone|Kabila": "no 2016-2021 ward with this name in the district",
+  "Mufulira|Bufuke": "no 2016-2021 ward with this name in the district",
+  "Mufulira|Mupambe": "no 2016-2021 ward with this name in the district",
+  "Mufulira|David Kaunda": "ward name not unique",
+  "Mufulira|Mokambo": "no 2016-2021 ward with this name in the district",
+  "Mufulira|David Lunda": "no 2016-2021 ward with this name in the district",
+  "Masaiti|Kamifungo": "no 2016-2021 ward with this name in the district",
+  "Masaiti|Mapalo": "no 2016-2021 ward with this name in the district"
  }
 }
