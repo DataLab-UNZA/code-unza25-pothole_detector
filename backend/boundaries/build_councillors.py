@@ -8,7 +8,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 # 2026 spellings that differ from the 2016–2021 layer (same ward)
-ALIASES = {("Livingstone", "Mosi-o-Tunya"): "Musi-o-tunya", ("Livingstone", "Simoonga"): "Simonga"}
+ALIASES = {("Livingstone", "Mosi-o-Tunya"): "Musi-o-tunya", ("Livingstone", "Simoonga"): "Simonga",
+           ("Mufulira", "Murundu"): "Mulundu"}
 norm = lambda s: re.sub(r"[^a-z]", "", s.lower().replace("’", "'"))
 
 
