@@ -40,6 +40,13 @@ export interface Results {
   geojsonUrl: string;
 }
 
+/** GET /api/stats: counts per run and area; counts rows are [job index, area index, low, medium, high]. */
+export interface StatsSummary {
+  jobs: Job[];
+  areas: (string | null)[][]; // [province, district, constituency, ward]
+  counts: [number, number, number, number, number][];
+}
+
 export interface AllResults {
   jobs: Job[];
   detections: PotholeDetection[];
@@ -76,6 +83,7 @@ live.interceptors.request.use((cfg) => {
 const staticFile = (url: string) => {
   if (url === "/api/jobs") return "/data/jobs.json";
   if (url === "/api/results-all") return "/data/results-all.json";
+  if (url === "/api/stats") return "/data/stats.json";
   if (url === "/api/representatives") return "/data/representatives.json";
   const m = url.match(/^\/api\/results\/([\w.-]+)$/);
   return m ? `/data/results/${m[1]}.json` : null;

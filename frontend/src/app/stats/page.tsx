@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api, recorderOf, type AllResults, type Job, type PotholeDetection } from "@/lib/api";
+import { api, recorderOf, type Job, type StatsSummary } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 
 // Certainty levels are ordered, so one indigo ramp, dark = most certain (the map keeps its red/orange/yellow dots)
@@ -17,12 +17,26 @@ const NAMES: Record<Level, string> = { province: "Province", district: "District
 type Path = { province?: string; district?: string; constituency?: string };
 type Row = { name: string; total: number; high: number; med: number; low: number };
 
-function group(ds: PotholeDetection[], key: (d: PotholeDetection) => string): Row[] {
+/** Pothole counts for one run in one ward (or area), by certainty band, as sent by /api/stats. */
+type Cell = { jobId: string; province?: string; district?: string; constituency?: string; ward?: string; low: number; med: number; high: number };
+
+function cellsOf(s: StatsSummary): Cell[] {
+  return s.counts.map(([ji, ai, low, med, high]) => {
+    const [province, district, constituency, ward] = s.areas[ai].map((v) => v ?? undefined);
+    return { jobId: s.jobs[ji].id, province, district, constituency, ward, low, med, high };
+  });
+}
+
+/** Keeps only the bands at or above the chosen certainty (the choices sit on the band edges). */
+const atLeast = (c: Cell, min: number): Cell => ({ ...c, low: min > 0 ? 0 : c.low, med: min > 0.5 ? 0 : c.med });
+const sizeOf = (c: Cell) => c.low + c.med + c.high;
+
+function group(cs: Cell[], key: (c: Cell) => string): Row[] {
   const m = new Map<string, Row>();
-  for (const d of ds) {
-    const k = key(d);
+  for (const c of cs) {
+    const k = key(c);
     const r = m.get(k) ?? { name: k, total: 0, high: 0, med: 0, low: 0 };
-    r.total++; r[LEVELS.find((l) => l.test(d.confidence))!.key]++; m.set(k, r);
+    r.total += sizeOf(c); r.high += c.high; r.med += c.med; r.low += c.low; m.set(k, r);
   }
   return [...m.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
@@ -79,18 +93,19 @@ function Bars({ rows, onPick, stacked = true, max = 15, wide }: { rows: Row[]; o
 }
 
 export default function StatsPage() {
-  const [data, setData] = useState<AllResults | null>(null);
+  const [data, setData] = useState<StatsSummary | null>(null);
   const [error, setError] = useState("");
   const [jobId, setJobId] = useState("all");
   const [minConf, setMinConf] = useState(0.5);
   const [path, setPath] = useState<Path>({});
   useEffect(() => {
     trackEvent("Statistics", "Opened");
-    api.get<AllResults>("/api/results-all").then((r) => setData(r.data)).catch(() => setError("Could not load the statistics."));
+    api.get<StatsSummary>("/api/stats").then((r) => setData(r.data)).catch(() => setError("Could not load the statistics."));
   }, []);
 
   const level: Level = path.constituency ? "ward" : path.district ? "constituency" : path.province ? "district" : "province";
-  const inTrip = useMemo(() => (data?.detections ?? []).filter((d) => (jobId === "all" || d.jobId === jobId) && d.confidence >= minConf), [data, jobId, minConf]);
+  const cells = useMemo(() => (data ? cellsOf(data) : []), [data]);
+  const inTrip = useMemo(() => cells.filter((c) => jobId === "all" || c.jobId === jobId).map((c) => atLeast(c, minConf)).filter((c) => sizeOf(c) > 0), [cells, jobId, minConf]);
   const inArea = useMemo(() => inTrip.filter((d) => (!path.province || d.province === path.province) && (!path.district || d.district === path.district)
     && (!path.constituency || d.constituency === path.constituency)), [inTrip, path]);
   const rows = useMemo(() => group(inArea, (d) => d[level] ?? "Outside mapped areas"), [inArea, level]);
@@ -99,7 +114,8 @@ export default function StatsPage() {
     const t = Object.fromEntries(jobs.map((j) => [j.id, j.filename]));
     return group(inArea, (d) => t[d.jobId ?? ""] ?? "Unknown trip");
   }, [inArea, jobs]);
-  const high = inArea.filter((d) => d.confidence >= 0.7).length;
+  const high = inArea.reduce((n, c) => n + c.high, 0);
+  const total = inArea.reduce((n, c) => n + sizeOf(c), 0);
 
   const drill = (name: string) => {
     if (level === "ward") return;
@@ -113,7 +129,7 @@ export default function StatsPage() {
 
   const csv = () => {
     const head = [NAMES[level], "Potholes", "High (70%+)", "Medium (50-69%)", "Low (under 50%)", "Share (%)"];
-    const lines = [head, ...rows.map((r) => [r.name, r.total, r.high, r.med, r.low, ((100 * r.total) / Math.max(1, inArea.length)).toFixed(1)])]
+    const lines = [head, ...rows.map((r) => [r.name, r.total, r.high, r.med, r.low, ((100 * r.total) / Math.max(1, total)).toFixed(1)])]
       .map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
@@ -154,9 +170,9 @@ export default function StatsPage() {
       {data && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile value={inArea.length} label="Potholes" />
+            <Tile value={total} label="Potholes" />
             <Tile value={rows.length} label={`${NAMES[level]}s with potholes`} />
-            <Tile value={`${inArea.length ? Math.round((100 * high) / inArea.length) : 0}%`} label="High certainty (70%+)" />
+            <Tile value={`${total ? Math.round((100 * high) / total) : 0}%`} label="High certainty (70%+)" />
             <Tile value={byTrip.length} label="Trips with potholes here" />
           </div>
 
@@ -199,7 +215,7 @@ export default function StatsPage() {
                       <td className="px-3 py-2 text-right tabular-nums">{r.high}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.med}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.low}</td>
-                      <td className="px-3 py-2 text-right tabular-nums text-muted">{((100 * r.total) / Math.max(1, inArea.length)).toFixed(1)}%</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-muted">{((100 * r.total) / Math.max(1, total)).toFixed(1)}%</td>
                       <td className="px-4 py-2 text-right">
                         {r.name !== "Outside mapped areas" && <Link className="text-xs text-accent hover:underline" href={mapHref({ [level]: r.name })}>View on map</Link>}
                       </td>

@@ -66,6 +66,9 @@ for j in jobs:
 (data / "results-all.json").write_text(json.dumps({
     "jobs": jobs, "detections": [d for j in jobs for d in dets[j["id"]]],
     "tracks": {k: [thin_line(l) for l in v] for k, v in tracks.items()}}, separators=(",", ":")))
+# Same as GET /api/stats
+from stats_summary import summarise
+(data / "stats.json").write_text(json.dumps(summarise(jobs, dets), separators=(",", ":")))
 # Same as GET /api/representatives
 rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
 c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())
