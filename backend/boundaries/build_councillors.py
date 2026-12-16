@@ -7,9 +7,10 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).parent
-# 2026 spellings that differ from the 2016–2021 layer (same ward)
+# 2026 spellings that differ from the 2016–2021 layer (same ward). Pemba District wards sit under Choma in that layer
 ALIASES = {("Livingstone", "Mosi-o-Tunya"): "Musi-o-tunya", ("Livingstone", "Simoonga"): "Simonga",
-           ("Mufulira", "Murundu"): "Mulundu"}
+           ("Mufulira", "Murundu"): "Mulundu",
+           ("Choma", "Habankululu"): "Habunkululu", ("Choma", "Hamaunda"): "Hamaundu"}
 norm = lambda s: re.sub(r"[^a-z]", "", s.lower().replace("’", "'"))
 
 
