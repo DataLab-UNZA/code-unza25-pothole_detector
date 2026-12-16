@@ -236,6 +236,16 @@ def _json_response(request: Request, key: str, build):
     return Response(hit[1], media_type="application/json", headers=headers)
 
 
+@app.get("/api/stats")
+def stats_all(request: Request):
+    """Counts per run, area and certainty band for the Statistics page (a few KB instead of every
+    detection). Cached and gzip-compressed like /api/results-all."""
+    from stats_summary import summarise
+    jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
+    return _json_response(request, "stats", (_all_signature(jobs),
+                          lambda: summarise(jobs, {j["id"]: db.get_detections(con, j["id"]) for j in jobs})))
+
+
 @app.get("/api/results-all")
 def results_all(request: Request):
     """Every finished survey run on one map: detections tagged with their run, plus each run's route
