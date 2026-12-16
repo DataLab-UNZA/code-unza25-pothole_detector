@@ -80,13 +80,18 @@ interface View {
   geojsonUrl?: string;
 }
 
+/** Trips in footage order (date in the job id, e.g. lusaka-20260620), newest first, so the
+ *  several Lusaka city runs from different months read clearly in the list. */
+const footageDate = (id: string) => id.match(/(20\d{6})/)?.[1] ?? "";
+const byFootageDate = (jobs: Job[]) => [...jobs].sort((a, b) => footageDate(b.id).localeCompare(footageDate(a.id)));
+
 function RunSelect({ jobs, jobId, onChange, className = "" }: { jobs: Job[]; jobId: string; onChange: (id: string) => void; className?: string }) {
   return (
     <select className={`w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm font-medium outline-none focus:border-rust ${className}`}
       value={jobId} onChange={(e) => onChange(e.target.value)} aria-label="Trip">
       {!jobs.length && <option value="">No processed videos yet</option>}
       {jobs.length > 0 && <option value={ALL}>All trips ({jobs.length})</option>}
-      {jobs.map((j) => <option key={j.id} value={j.id}>{j.filename}</option>)}
+      {byFootageDate(jobs).map((j) => <option key={j.id} value={j.id}>{j.filename}</option>)}
     </select>
   );
 }
