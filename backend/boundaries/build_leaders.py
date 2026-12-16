@@ -58,7 +58,9 @@ def match(rows):
             r = same[0]
             matched[c] = {k: r[k] for k in ("constituency_2026", "mp", "party", "source_url")}
         else:
-            why = ("no 2026 constituency with this name" if not same else
+            succ = [r["constituency_2026"] for r in cands if norm(r["constituency_2026"].split()[0]) == first]
+            why = (f"split in 2026 into {', '.join(succ)}" if not same and succ else
+                   "no 2026 constituency with this name" if not same else
                    f"possibly split (2026 also has {', '.join(split)})" if split else
                    "2026 member not confirmed on the National Assembly site")
             unmatched.append((p["province"], c, why))
