@@ -11,7 +11,8 @@
   "Livingstone City Council",
   "Lundazi Town Council",
   "Masaiti Town Council",
-  "Mufulira Municipal Council"
+  "Mufulira Municipal Council",
+  "Pemba Town Council"
  ],
  "wards": {
   "Chipata|Makangila": {
@@ -981,6 +982,46 @@
    "head": "Diana Mossi",
    "source_url": "https://www.masaiticouncil.gov.zm/?page_id=3662",
    "collected": "2026-12-15"
+  },
+  "Choma|Nachibanga": {
+   "council": "Pemba Town Council",
+   "councillor": "Ndila Douglas",
+   "head_title": "Council Chairperson",
+   "head": "Beltshazzar M. Mwiinga",
+   "source_url": "https://www.pembacouncil.gov.zm/?page_id=2627",
+   "collected": "2026-12-16"
+  },
+  "Choma|Habunkululu": {
+   "council": "Pemba Town Council",
+   "councillor": "Muloogo Tobias",
+   "head_title": "Council Chairperson",
+   "head": "Beltshazzar M. Mwiinga",
+   "source_url": "https://www.pembacouncil.gov.zm/?page_id=2627",
+   "collected": "2026-12-16"
+  },
+  "Choma|Maambo": {
+   "council": "Pemba Town Council",
+   "councillor": "Levy Hangwemu",
+   "head_title": "Council Chairperson",
+   "head": "Beltshazzar M. Mwiinga",
+   "source_url": "https://www.pembacouncil.gov.zm/?page_id=2627",
+   "collected": "2026-12-16"
+  },
+  "Choma|Pemba": {
+   "council": "Pemba Town Council",
+   "councillor": "Dickson Habanji",
+   "head_title": "Council Chairperson",
+   "head": "Beltshazzar M. Mwiinga",
+   "source_url": "https://www.pembacouncil.gov.zm/?page_id=2627",
+   "collected": "2026-12-16"
+  },
+  "Choma|Hamaundu": {
+   "council": "Pemba Town Council",
+   "councillor": "Chizanda Christopher",
+   "head_title": "Council Chairperson",
+   "head": "Beltshazzar M. Mwiinga",
+   "source_url": "https://www.pembacouncil.gov.zm/?page_id=2627",
+   "collected": "2026-12-16"
   }
  },
  "unmatched": {
@@ -1025,6 +1066,13 @@
   "Mufulira|Mokambo": "no 2016-2021 ward with this name in the district",
   "Mufulira|David Lunda": "no 2016-2021 ward with this name in the district",
   "Masaiti|Kamifungo": "no 2016-2021 ward with this name in the district",
-  "Masaiti|Mapalo": "no 2016-2021 ward with this name in the district"
+  "Masaiti|Mapalo": "no 2016-2021 ward with this name in the district",
+  "Choma|Yotamu Muleya": "no 2016-2021 ward with this name in the district",
+  "Choma|Muzoka": "no 2016-2021 ward with this name in the district",
+  "Choma|Kauba": "no 2016-2021 ward with this name in the district",
+  "Choma|Demu": "no 2016-2021 ward with this name in the district",
+  "Choma|Dobo": "no 2016-2021 ward with this name in the district",
+  "Choma|Kasikili": "no 2016-2021 ward with this name in the district",
+  "Choma|Kasiya": "no 2016-2021 ward with this name in the district"
  }
 }
