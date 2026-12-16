@@ -1,0 +1,15 @@
+model,detections_scored,potholes,max_recall,P_at_0.4,R_at_0.4
+samdutse,61741,201,0.4726,0.0661,0.0398
+samdutse-tiles3x1,77148,201,0.5572,0.0323,0.0547
+keremberke,40811,201,0.0,0.0,0.0
+keremberke-tiles3x1,78989,201,0.0398,0.0,0.0
+rdd2022,1992,201,0.0199,0.0,0.0
+rdd2022-tiles3x1,8381,201,0.0896,0.0,0.0
+potholepaper26-yolo11n-public,14507,201,0.2537,0.0909,0.005
+potholepaper26-yolo11n-public-tiles3x1,21794,201,0.4129,0.0769,0.0149
+potholepaper26-yolo11s-public,13355,201,0.2687,0.2222,0.01
+potholepaper26-yolo11s-public-tiles3x1,18927,201,0.3433,0.0833,0.01
+potholepaper26-yolo11n-public_tune,18070,201,0.4428,0.2,0.01
+potholepaper26-yolo11n-public_tune-tiles3x1,22634,201,0.5025,0.1071,0.0149
+potholepaper26-yolo11s-public_tune,24679,201,0.408,0.125,0.01
+potholepaper26-yolo11s-public_tune-tiles3x1,24454,201,0.4677,0.1429,0.0199
