@@ -31,6 +31,9 @@ export default function AreaFilter({ detections, area, onChange }: {
           </label>
         );
       })}
+      <p className="col-span-2 text-[11px] leading-snug text-muted">
+        Areas follow the 2016–2021 electoral boundary layer, so some district names differ from today’s (e.g. stretches now in Rufunsa or Sinda appear under the older districts).
+      </p>
     </div>
   );
 }

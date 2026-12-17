@@ -53,3 +53,16 @@ Other provinces: not yet checked.
 | Choma Municipal Council | civic leaders page last updated November 2025 (pre-2026); not used |
 | Monze Town Council | civic leaders page empty (June 2025) |
 | Chilanga Town Council | no civic leaders page |
+
+## Lusaka and Eastern (Great East Road, Lusaka to Sinda; checked December 17, 2026)
+
+| Council | Status |
+|---|---|
+| Chongwe Municipal Council | ward names only, from the ECZ 2026 schedule of new and reviewed constituencies (https://www.elections.org.zm/wp-content/uploads/Lusaka-Province-1.pdf); no councillor names; not used |
+| Rufunsa Town Council | no civic leaders page found; not in the ECZ Lusaka Province schedule (no new constituency); not used |
+| Luangwa Town Council | no civic leaders page found (Facebook page only); not used |
+| Nyimba Town Council | unchanged since December 6 (names not dated); Nyimba North is a new 2026 constituency (https://www.elections.org.zm/wp-content/uploads/20260416-Schedule-of-70.pdf) but no ward schedule found; not used |
+| Petauke, Katete, Sinda | unchanged (chairperson only; template placeholders; page empty) |
+| Lusaka City Council (lcc.gov.zm) | retried: mayor and town clerk only, no councillor list; not used |
+
+Areas on this road show under the 2016–2021 districts (Chongwe, Luangwa, Nyimba, Petauke, Katete), so stretches now in Rufunsa or Sinda appear under the older names (note under the area filter).
