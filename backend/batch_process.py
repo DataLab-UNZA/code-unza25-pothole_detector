@@ -11,6 +11,7 @@ import argparse
 import json
 import shutil
 import math
+import sys
 import time
 from pathlib import Path
 
@@ -43,7 +44,12 @@ for i, clip in enumerate(clips, 1):
         continue
     shutil.rmtree(cdir, ignore_errors=True)
     cdir.mkdir(parents=True)
-    out = process_video(clip, cdir, det, frame_interval=a.interval, max_keyframes=100000, title=clip.name)
+    try:
+        out = process_video(clip, cdir, det, frame_interval=a.interval, max_keyframes=100000, title=clip.name)
+    except Exception as e:  # e.g. an I/O error on the footage drive: skip this clip, retry it on the next run
+        (cdir / "failed.txt").write_text(f"{type(e).__name__}: {e}\n")
+        print(f"[{i}/{len(clips)}] {clip.name}: FAILED ({type(e).__name__}: {e}); skipped, retried on restart", flush=True)
+        continue
     print(f"[{i}/{len(clips)}] {clip.name}: {out['stats']['detections']} detections, "
           f"{out['stats']['processing_seconds']} s, {round(time.time() - t0)} s total", flush=True)
 
@@ -52,8 +58,12 @@ for i, clip in enumerate(clips, 1):
 dets, tracks, stats = [], [], {"video": a.title, "clips": 0, "total_frames": 0, "keyframes_processed": 0,
                                "keyframes_with_gps": 0, "keyframes_interpolated": 0, "keyframes_skipped": 0, "detections": 0,
                                "frames_with_potholes": 0, "processing_seconds": 0.0}
+failed = []
 for clip in clips:
     cdir = job_dir / "clips" / clip.stem
+    if not (cdir / "stats.json").exists():
+        failed.append(clip.name)
+        continue
     s = json.loads((cdir / "stats.json").read_text())
     for k in ("total_frames", "keyframes_processed", "keyframes_with_gps", "keyframes_interpolated",
               "keyframes_skipped", "detections", "frames_with_potholes", "processing_seconds"):
@@ -96,6 +106,10 @@ for c in (job_dir / "crops").glob("*.jpg"):
 stats["processing_seconds"] = round(stats["processing_seconds"], 1)
 stats["max_keyframes"] = 0
 stats["recorded_by"] = a.recorded_by
+stats["clips_failed"] = failed
 write_outputs(job_dir, dets, [c for t in tracks for c in t["geometry"]["coordinates"]], stats, title=a.title)
 (job_dir / "track.geojson").write_text(json.dumps(clean_track({"type": "FeatureCollection", "features": tracks})))
 print(f"Job {a.job}: {len(clips)} clips, {len(dets)} detections -> {job_dir}")
+if failed:
+    print(f"WARNING: {len(failed)} clip(s) failed and are not in this job: {', '.join(failed)}. Re-run to retry them.")
+    sys.exit(3)
