@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -226,6 +227,11 @@ function ResultsView() {
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Footage by {recorderOf(single).name}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Model {String(s.model)}</span>
               <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Every {String(s.frame_interval)}th frame</span>
+              {Array.isArray((s as Record<string, unknown>).clips_failed) && ((s as Record<string, unknown>).clips_failed as unknown[]).length > 0 && (
+                <Link href="/stats" className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800 underline-offset-2 hover:underline"
+                  title="Some footage could not be read from the drive, so part of this trip has no detections. Details on the Statistics page.">
+                  {((s as Record<string, unknown>).clips_failed as unknown[]).length} clip(s) missing</Link>
+              )}
             </div>
           )}
         </div>
