@@ -17,6 +17,20 @@ const NAMES: Record<Level, string> = { province: "Province", district: "District
 type Path = { province?: string; district?: string; constituency?: string };
 type Row = { name: string; total: number; high: number; med: number; low: number };
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** Dashcam clip names start with YYYYMMDDHHMMSS; returns e.g. "July 2, 2023, 13:21", or the name if it does not. */
+function clipStart(name: string): string {
+  const m = /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})\d{2}/.exec(name.split("/").pop() ?? name);
+  return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}, ${m[4]}:${m[5]}` : name;
+}
+/** Clips that could not be read from the drive (batch_process.py stats.clips_failed), per trip. */
+function gapsOf(jobs: Job[]): { trip: string; starts: string[] }[] {
+  return jobs.flatMap((j) => {
+    const f = (j.stats as Record<string, unknown> | null | undefined)?.clips_failed;
+    return Array.isArray(f) && f.length ? [{ trip: j.filename, starts: f.map((c) => clipStart(String(c))) }] : [];
+  });
+}
+
 /** Pothole counts for one run in one ward (or area), by certainty band, as sent by /api/stats. */
 type Cell = { jobId: string; province?: string; district?: string; constituency?: string; ward?: string; low: number; med: number; high: number };
 
@@ -191,6 +205,11 @@ export default function StatsPage() {
               {byTrip.length ? <Bars rows={byTrip} stacked={false} wide /> : <p className="text-sm text-muted">No potholes for this choice.</p>}
               <p className="mt-3 text-xs text-muted">Trips differ in length and road type, so counts are not a ranking of roads.
                 Footage by {[...new Set(jobs.map((j) => recorderOf(j).name))].join(", ")}.</p>
+              {gapsOf(jobId === "all" ? jobs : jobs.filter((j) => j.id === jobId)).map((g) => (
+                <p key={g.trip} className="mt-2 text-xs text-muted">
+                  <span className="font-semibold">Missing footage, {g.trip}:</span> {g.starts.length === 1 ? "one clip" : `${g.starts.length} clips`} could
+                  not be read from the drive (starting {g.starts.join("; ")}), so that stretch of road has no detections.</p>
+              ))}
             </section>
           </div>
 
