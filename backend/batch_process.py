@@ -24,7 +24,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("folder")
 ap.add_argument("--title", required=True, help='display name, e.g. "Chipata, June 17, 2026"')
 ap.add_argument("--job", required=True, help="job id (folder name under data/jobs/)")
-ap.add_argument("--date", default="", help="only clips whose name starts with this (e.g. 20260617)")
+ap.add_argument("--date", default="", help="only clips whose name starts with this (e.g. 20260617); several prefixes may be given, comma-separated (e.g. 20230526,20230527)")
 ap.add_argument("--interval", type=int, default=DEFAULTS["frame_interval"])
 ap.add_argument("--conf", type=float, default=DEFAULTS["conf"])
 ap.add_argument("--model", default=None)
@@ -33,7 +33,7 @@ ap.add_argument("--merge-m", type=float, default=15.0, help="merge detections cl
 a = ap.parse_args()
 
 clips = sorted((p for p in Path(a.folder).expanduser().rglob("*") if p.suffix.lower() == ".mp4"
-                and p.name.startswith(a.date)), key=lambda p: p.name)
+                and p.name.startswith(tuple(a.date.split(",")))), key=lambda p: p.name)
 job_dir = db.JOBS_DIR / a.job
 (job_dir / "clips").mkdir(parents=True, exist_ok=True)
 det = PotholeDetector(model_path=a.model, conf=a.conf)
