@@ -268,24 +268,24 @@ export default function StatsPage() {
                   <p className="mt-0.5 text-xs text-muted">{hrs(h)} hours of dashcam footage in {c.toLocaleString()} clips{fs.length > 1 ? `, ${fs.length} trips` : ""}. Roads not driven on these trips have no detections.</p>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[480px] text-sm">
+                  <table className="w-full text-sm">
                     <thead className="bg-parchment/60 text-left text-xs text-muted">
-                      <tr><th className="px-4 py-2 font-medium">Trip</th><th className="px-3 py-2 text-right font-medium">Clips</th>
-                        <th className="px-3 py-2 text-right font-medium">Hours</th><th className="px-4 py-2 text-right font-medium">Located on map</th></tr>
+                      <tr><th className="px-3 py-2 sm:px-4 font-medium">Trip</th><th className="px-2 py-2 text-right sm:px-3 font-medium">Clips</th>
+                        <th className="px-2 py-2 text-right sm:px-3 font-medium">Hours</th><th className="px-3 py-2 sm:px-4 text-right font-medium">Located on map</th></tr>
                     </thead>
                     <tbody>
                       {fs.map((f) => (
                         <tr key={f.id} className="border-t border-rule">
-                          <td className="px-4 py-2">{f.trip}{f.failed > 0 && <span className="ml-1 text-xs text-amber-700">({f.failed} missing)</span>}</td>
-                          <td className="px-3 py-2 text-right tabular-nums">{f.clips}</td>
-                          <td className="px-3 py-2 text-right tabular-nums">{f.hours.toFixed(1)}</td>
-                          <td className="px-4 py-2 text-right tabular-nums text-muted">{(100 * f.geo).toFixed(1)}%</td>
+                          <td className="px-3 py-2 sm:px-4">{f.trip}{f.failed > 0 && <span className="ml-1 text-xs text-amber-700">({f.failed} missing)</span>}</td>
+                          <td className="px-2 py-2 text-right sm:px-3 tabular-nums">{f.clips}</td>
+                          <td className="px-2 py-2 text-right sm:px-3 tabular-nums">{f.hours.toFixed(1)}</td>
+                          <td className="px-3 py-2 sm:px-4 text-right tabular-nums text-muted">{(100 * f.geo).toFixed(1)}%</td>
                         </tr>
                       ))}
                       {fs.length > 1 && (
                         <tr className="border-t border-rule font-semibold">
-                          <td className="px-4 py-2">All trips</td><td className="px-3 py-2 text-right tabular-nums">{c.toLocaleString()}</td>
-                          <td className="px-3 py-2 text-right tabular-nums">{h.toFixed(1)}</td><td className="px-4 py-2" />
+                          <td className="px-3 py-2 sm:px-4">All trips</td><td className="px-2 py-2 text-right sm:px-3 tabular-nums">{c.toLocaleString()}</td>
+                          <td className="px-2 py-2 text-right sm:px-3 tabular-nums">{h.toFixed(1)}</td><td className="px-3 py-2 sm:px-4" />
                         </tr>
                       )}
                     </tbody>
