@@ -31,6 +31,20 @@ function gapsOf(jobs: Job[]): { trip: string; starts: string[] }[] {
   });
 }
 
+/** Footage read per trip, from batch_process.py stats: clips, hours (frames ÷ fps) and keyframes geolocated (read + interpolated). */
+type Footage = { id: string; trip: string; clips: number; hours: number; geo: number; failed: number };
+function footageOf(jobs: Job[]): Footage[] {
+  return jobs.map((j) => {
+    const s = (j.stats ?? {}) as Record<string, unknown>;
+    const n = (k: string) => (typeof s[k] === "number" ? (s[k] as number) : 0);
+    const kf = n("keyframes_processed");
+    return { id: j.id, trip: j.filename, clips: n("clips"), hours: n("fps") ? n("total_frames") / n("fps") / 3600 : 0,
+      geo: kf ? (n("keyframes_with_gps") + n("keyframes_interpolated")) / kf : 0,
+      failed: Array.isArray(s.clips_failed) ? s.clips_failed.length : 0 };
+  });
+}
+const hrs = (h: number) => (h >= 10 ? h.toFixed(0) : h.toFixed(1));
+
 /** Pothole counts for one run in one ward (or area), by certainty band, as sent by /api/stats. */
 type Cell = { jobId: string; province?: string; district?: string; constituency?: string; ward?: string; low: number; med: number; high: number };
 
@@ -243,6 +257,42 @@ export default function StatsPage() {
                 </tbody>
               </table>
             </div>
+          </section>
+          <section className="mt-5 rounded-lg border border-rule bg-white shadow-card">
+            {(() => {
+              const fs = footageOf(jobId === "all" ? jobs : jobs.filter((j) => j.id === jobId));
+              const h = fs.reduce((a, f) => a + f.hours, 0), c = fs.reduce((a, f) => a + f.clips, 0);
+              return (<>
+                <div className="border-b border-rule px-4 py-3">
+                  <h2 className="font-display text-base font-semibold">Footage processed</h2>
+                  <p className="mt-0.5 text-xs text-muted">{hrs(h)} hours of dashcam footage in {c.toLocaleString()} clips{fs.length > 1 ? `, ${fs.length} trips` : ""}. Roads not driven on these trips have no detections.</p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[480px] text-sm">
+                    <thead className="bg-parchment/60 text-left text-xs text-muted">
+                      <tr><th className="px-4 py-2 font-medium">Trip</th><th className="px-3 py-2 text-right font-medium">Clips</th>
+                        <th className="px-3 py-2 text-right font-medium">Hours</th><th className="px-4 py-2 text-right font-medium">Located on map</th></tr>
+                    </thead>
+                    <tbody>
+                      {fs.map((f) => (
+                        <tr key={f.id} className="border-t border-rule">
+                          <td className="px-4 py-2">{f.trip}{f.failed > 0 && <span className="ml-1 text-xs text-amber-700">({f.failed} missing)</span>}</td>
+                          <td className="px-3 py-2 text-right tabular-nums">{f.clips}</td>
+                          <td className="px-3 py-2 text-right tabular-nums">{f.hours.toFixed(1)}</td>
+                          <td className="px-4 py-2 text-right tabular-nums text-muted">{(100 * f.geo).toFixed(1)}%</td>
+                        </tr>
+                      ))}
+                      {fs.length > 1 && (
+                        <tr className="border-t border-rule font-semibold">
+                          <td className="px-4 py-2">All trips</td><td className="px-3 py-2 text-right tabular-nums">{c.toLocaleString()}</td>
+                          <td className="px-3 py-2 text-right tabular-nums">{h.toFixed(1)}</td><td className="px-4 py-2" />
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>);
+            })()}
           </section>
           <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes.</p>
         </>
