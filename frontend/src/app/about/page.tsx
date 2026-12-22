@@ -1,10 +1,36 @@
 const steps = [
   ["1", "Record", "An ordinary dashcam records the drive; its overlay shows speed, GPS position and time."],
-  ["2", "Keyframes", "One frame per second is taken from every clip of the drive."],
-  ["3", "GPS overlay", "The overlay on each frame is read with OCR to place it on the map."],
-  ["4", "Detection", "A YOLOv8 model trained on potholes scans each frame."],
-  ["5", "Map", "Detections of the same pothole within 15 m are merged into one marker, with a close-up photo."],
+  ["2", "Keyframes", "About one or two frames per second are taken from every clip of the drive."],
+  ["3", "GPS overlay", "The overlay on each frame is read with OCR; impossible jumps are rejected and gaps interpolated."],
+  ["4", "Detection", "A YOLOv8 model trained on potholes scans each frame (kept at 40% confidence or more)."],
+  ["5", "Merge", "Detections of the same pothole within 15 m in one trip become one marker, with a close-up photo."],
+  ["6", "Areas", "Each marker is given its province, district, constituency and ward (2016–2021 boundaries)."],
+  ["7", "Publish", "Checked runs are copied to the DataLab server and appear on this map."],
 ];
+
+/** Where each part runs: the model runs before publishing, so the website only serves stored results. */
+const tiers = [
+  { title: "Processing (laptop, offline)", items: ["Dashcam clips (read only)", "Keyframes + OCR of the GPS overlay", "Pothole model (YOLOv8, ONNX Runtime)", "Job: detections, route, statistics, crops"] },
+  { title: "DataLab server", items: ["Import into a SQLite database", "Web service (FastAPI): read-only JSON API", "Apache: serves this site and forwards /api"] },
+  { title: "Your browser", items: ["This web app (Next.js, Leaflet map)", "Asks the API for trips, potholes and statistics", "Offline copy: same app with the data as files (GitHub Pages)"] },
+];
+
+function Tier({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="flex-1 rounded-xl border border-rule bg-white p-4 shadow-card">
+      <div className="font-bold">{title}</div>
+      <ul className="mt-2 space-y-1.5 text-sm text-muted">
+        {items.map((i) => <li key={i} className="rounded-md bg-parchment/60 px-2 py-1">{i}</li>)}
+      </ul>
+    </div>
+  );
+}
+const Arrow = ({ label }: { label: string }) => (
+  <div className="flex shrink-0 flex-col items-center justify-center px-1 py-1 text-center text-xs text-muted sm:w-20">
+    <span className="text-xl leading-none text-rust" aria-hidden><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>
+    <span>{label}</span>
+  </div>
+);
 
 export default function About() {
   return (
@@ -17,7 +43,7 @@ export default function About() {
         model&apos;s confidence.
       </p>
       <h2 className="font-display text-xl font-semibold">How it works</h2>
-      <ol className="grid gap-3 sm:grid-cols-5">
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(([n, t, d]) => (
           <li key={n} className="rounded-xl border border-rule bg-white p-4 shadow-card">
             <div className="text-2xl font-bold text-rust">{n}</div>
@@ -26,6 +52,19 @@ export default function About() {
           </li>
         ))}
       </ol>
+      <h2 className="font-display text-xl font-semibold">How the parts fit together</h2>
+      <p>
+        The pothole model does not run when you open this page. Footage is processed in advance on a laptop; the
+        finished runs are published to the DataLab server, whose web service (API) hands the stored results to this
+        app as JSON. This keeps the site fast and cheap to run, and means full video frames never leave the laptop.
+      </p>
+      <div className="flex flex-col items-stretch sm:flex-row">
+        <Tier {...tiers[0]} /><Arrow label="publish (SSH)" /><Tier {...tiers[1]} /><Arrow label="HTTPS / JSON" /><Tier {...tiers[2]} />
+      </div>
+      <p className="text-sm text-muted">
+        Separately, student annotators marked potholes by hand on 1,124 sample frames in a labelling tool; these are
+        used to measure how often the model is right, for the research paper.
+      </p>
       <h2 className="font-display text-xl font-semibold">Footage</h2>
       <p>
         All dashcam footage on the map so far was recorded by Lighton Phiri while driving on Zambian roads. Each
