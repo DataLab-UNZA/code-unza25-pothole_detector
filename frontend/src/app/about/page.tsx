@@ -75,7 +75,7 @@ export default function About() {
       <p>
         <b>Compare periods</b> sets two years side by side on road driven in both, in stretches of up to 500 metres that
         follow the road. A stretch is marked &ldquo;fewer detected&rdquo; or &ldquo;more detected&rdquo; only when the difference is larger than
-        trips made weeks apart usually show. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
+        trips made weeks apart usually show, after allowing for footage read at more frames per second. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
         potholes, so a missing detection is a place to check, not proof that a road was fixed.
       </p>
       <h2 className="font-display text-xl font-semibold">Footage</h2>

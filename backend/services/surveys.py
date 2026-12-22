@@ -10,6 +10,10 @@ road by road (HOWTO §32):
   survey within each period. A difference is flagged only when it is larger than drives a few weeks apart
   produce (see MIN_TOTAL and MIN_Z); a missing detection is not evidence of a repair.
 
+- Footage read at more keyframes per second gives more detections of the same road (2023 and 2024: 2 per
+  second; 2026: 1). Verdicts therefore use counts adjusted to the lower rate: a detection seen in n
+  keyframes at twice the rate is expected to be found with probability min(1, n / 2).
+
 Pure Python (runs on the small server at publishing time, through build_surveys.py).
 """
 from __future__ import annotations
@@ -82,6 +86,9 @@ class Run:
             m = re.search(r"(20\d\d)-?(\d\d)-?(\d\d)", f"{job['id']} {job.get('created_at') or ''}")
             ts = ["-".join(m.groups())] if m else [""]
         self.start, self.end = ts[0], ts[-1]
+        st = job.get("stats") or {}
+        self.rate = float(st.get("fps") or 0) / float(st.get("frame_interval") or 1) or 1.0  # keyframes per second
+        self.seen = {d["id"]: d.get("seen") or 1 for d in detections}
         self.lines = sample(lines)
         self.index = Index()
         for line in self.lines:
@@ -131,6 +138,8 @@ def verdict(a, b):
 def compare(ra, rb, area=None):
     """Compare two groups of runs (earlier, later). Returns stretches of road that both drove."""
     olda, oldb = superseded(ra), superseded(rb)
+    low = min(r.rate for r in (*ra, *rb))
+    weight = {did: min(1.0, n * low / r.rate) for r in (*ra, *rb) for did, n in r.seen.items()}
     # Walk the later period's routes, newest run first, and claim each piece of road once per direction
     claimed, stretches = Index(), []
 
@@ -178,10 +187,12 @@ def compare(ra, rb, area=None):
         m = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
         mid = pts[len(pts) // 2]
         a, b = da.get(n, []), db.get(n, [])
+        wa, wb = sum(weight[i] for i in a), sum(weight[i] for i in b)
         # Newest survey of each period on this stretch
         when = [next(((r.start, r.end) for r in reversed(rs) if r.index.covers(mid)), None) for rs in (ra, rb)]
         line = [[round(p[0] / KX, 5), round(p[1] / KY, 5)] for p in thin(pts)]
-        out.append({"line": line, "m": round(m), "a": a, "b": b, "verdict": verdict(len(a), len(b)),
+        out.append({"line": line, "m": round(m), "a": a, "b": b, "adjA": round(wa, 1), "adjB": round(wb, 1),
+                    "verdict": verdict(wa, wb),
                     "dateA": when[0], "dateB": when[1],
                     "area": area(mid[1] / KY, mid[0] / KX) if area else None})
     return out

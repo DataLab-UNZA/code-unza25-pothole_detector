@@ -36,7 +36,7 @@ export interface Compare {
 }
 
 const NOTE = { fewer: "Fewer detected is a reason to look, not proof of a repair.", more: "More detected is a reason to look; light, speed and lane also differ between trips.",
-  similar: "The difference is no larger than between trips made weeks apart.", few: "Fewer than 6 detections in the two periods together, too few to compare." } as const;
+  similar: "The difference is no larger than between trips made weeks apart.", few: "Fewer than 6 detections in the two periods together (at the same frame rate), too few to compare." } as const;
 
 /** One stretch in the compare view: both counts, when it was driven, and the clearest photos of each period. */
 function StretchPopup({ s, c }: { s: Stretch; c: Compare }) {
@@ -46,6 +46,7 @@ function StretchPopup({ s, c }: { s: Stretch; c: Compare }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ borderTop: `3px solid ${PERIOD_COLOURS[k]}`, paddingTop: 4 }}><b style={{ fontSize: 18 }}>{s[k].length}</b> in {c.pair[k === "a" ? 0 : 1]}</div>
         <div style={{ fontSize: 11, color: "#5A5F78" }}>{dateRange(k === "a" ? s.dateA : s.dateB)}</div>
+        {(k === "a" ? s.adjA : s.adjB) !== s[k].length && <div style={{ fontSize: 11, color: "#5A5F78" }}>about {Math.round(k === "a" ? s.adjA : s.adjB)} at the same frame rate</div>}
         {ds.slice(0, 2).map((d) => (
           <a key={d.id} href={assetUrl(d.cropImage ?? d.frameImage)} target="_blank" rel="noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}

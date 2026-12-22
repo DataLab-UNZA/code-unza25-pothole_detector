@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Stretch } from "@/lib/api";
-import { VERDICTS, dateRange, flagged, kmOf, stretchCsv } from "@/lib/surveys";
+import { VERDICTS, adjusted, dateRange, flagged, kmOf, stretchCsv } from "@/lib/surveys";
 import { trackEvent } from "@/lib/analytics";
 
 export function PeriodSelect({ periods, pair, onChange }: { periods: string[]; pair: [string, string]; onChange: (p: [string, string]) => void }) {
@@ -29,6 +29,7 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
   const list = flagged(stretches);
   const n = (v: Stretch["verdict"]) => stretches.filter((s) => s.verdict === v).length;
   const a = stretches.reduce((t, s) => t + s.a.length, 0), b = stretches.reduce((t, s) => t + s.b.length, 0);
+  const [ja, jb] = adjusted(stretches);
   return (
     <>
       <section className="border-b border-rule px-4 py-3.5">
@@ -40,6 +41,8 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
             </div>
           ))}
         </div>
+        {(ja !== a || jb !== b) && <p className="mt-2 text-[11px] leading-snug text-muted">The {ja !== a ? pair[0] : pair[1]} footage was read at more frames
+          per second, which finds more. At the same rate the totals would be about <b className="text-ink">{ja}</b> and <b className="text-ink">{jb}</b>; the results below allow for this.</p>}
         <ul className="mt-3 space-y-1 text-sm">
           {(["fewer", "more", "similar", "few"] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">

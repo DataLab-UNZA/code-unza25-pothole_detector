@@ -59,6 +59,7 @@ export type Verdict = "fewer" | "similar" | "more" | "few";
 export interface Stretch {
   line: [number, number][]; m: number; // [lon, lat] and length in metres
   a: string[]; b: string[]; // ids of the detections in the earlier and later period
+  adjA: number; adjB: number; // counts adjusted to the lower keyframe rate of the two periods; the verdict uses these
   verdict: Verdict;
   dateA: [string, string] | null; dateB: [string, string] | null; // first and last day of the newest trip there
   area: { province: string | null; district: string | null; constituency: string | null; ward: string | null } | null;

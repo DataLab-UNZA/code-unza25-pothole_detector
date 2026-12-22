@@ -10,10 +10,10 @@ SHARED, NORTH, SOUTH = [P(0, 0), P(1000, 0)], [P(1000, 0), P(1000, 1000), P(2000
 VIA_NORTH, VIA_SOUTH = SHARED + NORTH[1:], SHARED + SOUTH[1:]
 
 
-def run(name, day, line, spots):
+def run(name, day, line, spots, fps=30):
     dets = [{"id": f"{name}{i}", "longitude": P(*s)[0], "latitude": P(*s)[1], "timestamp": f"{day}T08:00:00",
              "confidence": 0.5} for i, s in enumerate(spots)]
-    return Run({"id": name, "created_at": day}, dets, [line])
+    return Run({"id": name, "created_at": day, "stats": {"fps": fps, "frame_interval": 30}}, dets, [line])
 
 
 def test_only_the_shared_road_is_replaced():
@@ -54,3 +54,10 @@ def test_parallel_roads_are_not_pooled():
 
 def test_verdict_needs_enough_detections():
     assert [verdict(3, 2), verdict(5, 5), verdict(8, 0), verdict(0, 8)] == ["few", "similar", "fewer", "more"]
+
+
+def test_counts_are_adjusted_to_the_lower_frame_rate():
+    spots = [(100 + 40 * i, 0) for i in range(8)]
+    old, new = run("old", "2023-06-01", SHARED, spots, fps=60), run("new", "2026-06-01", SHARED, spots[:2])
+    s = compare([old], [new])[0]
+    assert (len(s["a"]), s["adjA"], s["adjB"], s["verdict"]) == (8, 4.0, 2.0, "similar")

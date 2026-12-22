@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, recorderOf, type Job, type StatsSummary, type Surveys } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { PeriodSelect } from "@/components/ComparePanel";
-import { inStretchArea, kmOf, saveCsv, stretchCsv } from "@/lib/surveys";
+import { adjusted, inStretchArea, kmOf, saveCsv, stretchCsv } from "@/lib/surveys";
 
 // Certainty levels are ordered, so one indigo ramp, dark = most certain (the map keeps its red/orange/yellow dots)
 const LEVELS = [
@@ -140,8 +140,8 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
   const change = useMemo(() => {
     const names = [...new Set(st.map((x) => x.area?.[level] ?? "Outside mapped areas"))];
     return names.map((name) => {
-      const xs = st.filter((x) => (x.area?.[level] ?? "Outside mapped areas") === name);
-      return { name, km: kmOf(xs), a: xs.reduce((n, x) => n + x.a.length, 0), b: xs.reduce((n, x) => n + x.b.length, 0),
+      const xs = st.filter((x) => (x.area?.[level] ?? "Outside mapped areas") === name), [ja, jb] = adjusted(xs);
+      return { name, km: kmOf(xs), a: xs.reduce((n, x) => n + x.a.length, 0), b: xs.reduce((n, x) => n + x.b.length, 0), ja, jb,
         fewer: xs.filter((x) => x.verdict === "fewer").length, more: xs.filter((x) => x.verdict === "more").length };
     }).sort((x, y) => y.km - x.km);
   }, [st, level]);
@@ -169,7 +169,8 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
           <div className="min-w-0 flex-1 basis-60">
             <h2 className="font-display text-base font-semibold">Change between two periods</h2>
             <p className="mt-0.5 text-xs text-muted">Only road driven in both periods in the same direction, at any certainty. Fewer detections do not prove a repair:
-              the model misses most potholes, and light, speed and lane differ between trips.</p>
+              the model misses most potholes, and light, speed and lane differ between trips. Footage read at more frames per second finds more, so
+              the count at the same frame rate is given in brackets where it differs, and the stretches allow for it.</p>
           </div>
           <PeriodSelect periods={ps} pair={pair} onChange={(p) => { setPair(p); trackEvent("Statistics", "Compare periods", p.join("-")); }} />
           <Link className={btn} href={{ pathname: "/", query: { view: "compare", from: pair[0], to: pair[1], ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)) } }}>View on map</Link>
@@ -180,7 +181,7 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
             <thead className="bg-parchment/60 text-xs text-muted"><tr><th className="px-4 py-2 text-left font-medium">{NAMES[level]}</th><th className={th}>Road (km)</th>
               <th className={th}>{pair[0]}</th><th className={th}>{pair[1]}</th><th className={th}>Stretches with fewer</th><th className={th}>Stretches with more</th></tr></thead>
             <tbody>{change.map((r) => <tr key={r.name} className="border-t border-rule"><td className="px-4 py-2">{r.name}</td><td className={num}>{r.km.toFixed(1)}</td>
-              <td className={num}>{r.a}</td><td className={num}>{r.b}</td><td className={num}>{r.fewer}</td><td className={num}>{r.more}</td></tr>)}</tbody>
+              <td className={num}>{r.a}{r.ja !== r.a && ` (${r.ja})`}</td><td className={num}>{r.b}{r.jb !== r.b && ` (${r.jb})`}</td><td className={num}>{r.fewer}</td><td className={num}>{r.more}</td></tr>)}</tbody>
           </table></div>
         ) : <p className="px-4 py-3 text-sm text-muted">No road here was driven in both periods.</p>}
       </section>

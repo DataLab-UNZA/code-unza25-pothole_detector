@@ -500,16 +500,17 @@ The five 2023 folders left out in §30 were listed read-only (listing and ffprob
 - **Why same direction:** same road and direction driven again within 45 days: 36% of detections found again within 15 m (nearby random points on the route: 24%); opposite direction only: about 20%, no better than chance.
 - **All surveys** (`?view=all`) is the earlier behaviour. A single trip is shown in full, as before.
 - **Compare periods** (`?view=compare&from=2024&to=2026`): periods are the calendar years of the footage. Road driven in both periods in the same direction is cut into stretches of up to 500 m that follow the route (not grid squares, so parallel roads are never pooled). Counts use the latest survey within each period and all stored detections (0.40 and above). Verdict: under 6 detections in the two periods together "too few to judge"; |a − b| / √(a + b) of 2.5 or more "fewer/more detected"; otherwise "similar". Never "repaired".
+- **Frame-rate correction:** 2023 and 2024 footage was read at 2 keyframes per second, 2026 at 1 (D90), which alone finds more in the earlier years. A detection seen in n keyframes at twice the rate counts min(1, n / 2) when compared with 1 per second. This lowers 2024 from 922 to about 671 and 2023 from 729 to about 514 in the comparisons with 2026; without it, 15 stretches instead of 7 would be marked "fewer" for 2024 and 2026. Raw counts are always shown; verdicts use the adjusted ones.
 - **Check of the rule:** four pairs of surveys made weeks apart: 6 of 132 judged stretches flagged (about 1 in 20). Period pairs:
 
-  | Periods | Road in both | Earlier → later detections | Fewer | More | Similar | Too few |
-  |---|---|---|---|---|---|---|
-  | 2023 and 2024 | 159 km | 623 → 796 | 2 | 8 | 61 | 616 |
-  | 2023 and 2026 | 157 km | 729 → 448 | 7 | 1 | 58 | 676 |
-  | 2024 and 2026 | 197 km | 922 → 390 | 15 | 1 | 51 | 1,241 |
+  | Periods | Road in both | Earlier → later detections | Adjusted | Fewer | More | Similar | Too few |
+  |---|---|---|---|---|---|---|---|
+  | 2023 and 2024 | 159 km | 623 → 796 | same rate | 2 | 8 | 61 | 616 |
+  | 2023 and 2026 | 157 km | 729 → 448 | 514 → 448 | 1 | 1 | 40 | 700 |
+  | 2024 and 2026 | 197 km | 922 → 390 | 671 → 390 | 7 | 1 | 36 | 1,264 |
 
   Kilometres count each driving direction separately.
-- **Limits:** a GPS error over 20 m can leave an old marker showing; two same-direction roads under 20 m apart can be confused; season, light and frame rate (2 keyframes per second in 2023 and 2024, 1 in 2026) differ between periods, so part of any fall to 2026 may come from the footage and not the road.
+- **Limits:** a GPS error over 20 m can leave an old marker showing; two same-direction roads under 20 m apart can be confused; season, light, speed and lane differ between periods, so part of any change may come from the footage and not the road; the frame-rate correction is an estimate.
 - **Code:** `backend/services/surveys.py` (rules, pure Python), `backend/build_surveys.py` (writes `data/surveys.json`; run by `deploy/publish_run.sh` after each import), `GET /api/surveys`, `export_static.py` (same file for the offline copy), `frontend/components/ComparePanel.tsx`, `frontend/lib/surveys.ts`. Tests: `python -m pytest tests/test_surveys.py`. After removing or re-importing a run by hand, run `build_surveys.py` again.
 - **Statistics page:** published totals unchanged (`/api/stats` is byte-identical); new tables "Latest survey of each road" and "Change between two periods", each with a CSV download. Counts are now labelled "detections" (D91).
 - **Map behaviour:** moving the certainty slider or switching view no longer moves the map; on phones, tapping a list entry now goes to that place (the map used to reframe over it).
