@@ -55,17 +55,18 @@ export interface AllResults {
 }
 
 /** GET /api/surveys (backend/services/surveys.py): repeat surveys, worked out when a run is published. */
-export type Verdict = "fewer" | "similar" | "more" | "few";
+export type Verdict = "fewer" | "similar" | "more" | "few" | "dark"; // dark: mostly filmed after sunset, not judged
 export interface Stretch {
   line: [number, number][]; m: number; // [lon, lat] and length in metres
   a: string[]; b: string[]; // ids of the detections in the earlier and later period
   adjA: number; adjB: number; // counts adjusted to the lower keyframe rate of the two periods; the verdict uses these
   verdict: Verdict;
+  out: [number, number]; // detections left out because the box cannot be a pothole (part of the car, or scenery)
   dateA: [string, string] | null; dateB: [string, string] | null; // first and last day of the newest trip there
   area: { province: string | null; district: string | null; constituency: string | null; ward: string | null } | null;
 }
 export interface Surveys {
-  rule: { radiusM: number; stretchM: number; minTotal: number; minZ: number };
+  rule: { radiusM: number; stretchM: number; minTotal: number; minZ: number; sameIou: number; sameMin: number; bigBox: number };
   runs: { id: string; start: string; end: string }[];
   superseded: Record<string, number>; // detection id -> index in runs of the newest later trip on that road
   totals: { all: [number, number, number]; latest: [number, number, number] }; // low, medium, high certainty

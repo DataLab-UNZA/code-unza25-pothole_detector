@@ -16,6 +16,7 @@ export const VERDICTS: Record<Verdict, { label: string; colour: string; weight: 
   more: { label: "More detected", colour: "#c2410c", weight: 8 },
   similar: { label: "Similar", colour: "#475569", weight: 5 },
   few: { label: "Too few to judge", colour: "#94a3b8", weight: 4 },
+  dark: { label: "Filmed in the dark, not judged", colour: "#854d0e", weight: 4 },
 };
 export const PERIOD_COLOURS = { a: "#7c3aed", b: "#0f766e" } as const; // earlier, later
 
@@ -27,6 +28,8 @@ export const flagged = (st: Stretch[]) => st.filter((s) => s.verdict === "fewer"
   .sort((x, y) => Math.abs(y.adjA - y.adjB) - Math.abs(x.adjA - x.adjB));
 /** Totals adjusted to the same frame rate (see backend/services/surveys.py), as [earlier, later]. */
 export const adjusted = (st: Stretch[]): [number, number] => [Math.round(st.reduce((n, s) => n + s.adjA, 0)), Math.round(st.reduce((n, s) => n + s.adjB, 0))];
+/** Detections left out because the box cannot be a pothole (HOWTO §33). */
+export const leftOut = (st: Stretch[]) => st.reduce((n, s) => n + (s.out?.[0] ?? 0) + (s.out?.[1] ?? 0), 0);
 export const kmOf = (st: Stretch[]) => st.reduce((n, s) => n + s.m, 0) / 1000;
 
 export function saveCsv(name: string, rows: (string | number)[][]) {
@@ -37,12 +40,12 @@ export function saveCsv(name: string, rows: (string | number)[][]) {
 }
 
 export function stretchCsv(st: Stretch[], from: string, to: string) {
-  const rows = [...flagged(st), ...st.filter((s) => s.verdict === "similar"), ...st.filter((s) => s.verdict === "few")].map((s) => {
+  const rows = [...flagged(st), ...st.filter((s) => s.verdict === "similar"), ...st.filter((s) => s.verdict === "dark"), ...st.filter((s) => s.verdict === "few")].map((s) => {
     const [lat, lon] = midOf(s);
-    return [VERDICTS[s.verdict].label, s.a.length, s.b.length, s.adjA, s.adjB, s.m, dateRange(s.dateA), dateRange(s.dateB),
+    return [VERDICTS[s.verdict].label, s.a.length, s.b.length, s.adjA, s.adjB, ...(s.out ?? [0, 0]), s.m, dateRange(s.dateA), dateRange(s.dateB),
       s.area?.province ?? "", s.area?.district ?? "", s.area?.constituency ?? "", s.area?.ward ?? "", lat, lon, mapsLink(lat, lon)];
   });
   saveCsv(`road-condition-monitor-comparison-${from}-${to}.csv`, [["Change", `Detections ${from}`, `Detections ${to}`,
-    `Adjusted ${from}`, `Adjusted ${to}`, "Length (m)",
+    `Adjusted ${from}`, `Adjusted ${to}`, `Left out ${from}`, `Left out ${to}`, "Length (m)",
     `Last driven in ${from}`, `Last driven in ${to}`, "Province", "District", "Constituency", "Ward", "Latitude (middle)", "Longitude (middle)", "Google Maps"], ...rows]);
 }

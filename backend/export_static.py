@@ -37,7 +37,7 @@ def detection(job_id, p):  # as main._detection in public mode
             **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
 
 
-jobs, dets, tracks = [], {}, {}
+jobs, dets, tracks, boxes = [], {}, {}, {}  # boxes: for the comparison rules, not part of the API answers
 for job in a.jobs:
     src, dst = db.JOBS_DIR / job, data / job
     stats = json.loads((src / "stats.json").read_text())
@@ -53,6 +53,7 @@ for job in a.jobs:
     feats = json.loads((src / "track.geojson").read_text()).get("features", [])
     tracks[job] = [ln for f in feats if f.get("geometry") for ln in clean_lines(f["geometry"]["coordinates"])]
     dets[job] = [detection(job, f["properties"]) for f in gj["features"]]
+    boxes.update((f["properties"]["id"], f["properties"].get("bbox")) for f in gj["features"])
     ts = sorted(d["timestamp"] for d in dets[job])
     jobs.append({"id": job, "filename": stats.get("video", job), "created_at": ts[0] if ts else "",
                  "status": "done", "progress": 100, "message": "", "stats": stats})
@@ -71,7 +72,8 @@ from stats_summary import summarise
 (data / "stats.json").write_text(json.dumps(summarise(jobs, dets), separators=(",", ":")))
 # Same as GET /api/surveys
 from services.surveys import build
-(data / "surveys.json").write_text(json.dumps(build(jobs, dets, tracks, lookup), separators=(",", ":")))
+with_boxes = {j: [{**d, "bbox": boxes[d["id"]]} for d in ds] for j, ds in dets.items()}
+(data / "surveys.json").write_text(json.dumps(build(jobs, with_boxes, tracks, lookup), separators=(",", ":")))
 # Same as GET /api/representatives
 rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
 c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())

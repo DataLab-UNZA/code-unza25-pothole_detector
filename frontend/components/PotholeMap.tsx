@@ -8,7 +8,7 @@ import { assetUrl, confColour, confLabel, mapsLink, type PotholeDetection, type 
 import { loadReps, type Reps } from "@/lib/reps";
 import type { Area } from "@/components/AreaFilter";
 import { trackEvent } from "@/lib/analytics";
-import { PERIOD_COLOURS, VERDICTS, dateRange, longDate, midOf } from "@/lib/surveys";
+import { PERIOD_COLOURS, VERDICTS, dateRange, flagged, longDate, midOf } from "@/lib/surveys";
 
 const clusterIcon = (c: { getChildCount: () => number }) => {
   const n = c.getChildCount();
@@ -36,7 +36,8 @@ export interface Compare {
 }
 
 const NOTE = { fewer: "Fewer detected is a reason to look, not proof of a repair.", more: "More detected is a reason to look; light, speed and lane also differ between trips.",
-  similar: "The difference is no larger than between trips made weeks apart.", few: "Fewer than 6 detections in the two periods together (at the same frame rate), too few to compare." } as const;
+  similar: "The difference is no larger than between trips made weeks apart.", few: "Fewer than 6 detections in the two periods together (at the same frame rate), too few to compare.",
+  dark: "At least half of the detections in one of the periods were filmed in the dark, when kerbs and shadows are often mistaken for potholes." } as const;
 
 /** One stretch in the compare view: both counts, when it was driven, and the clearest photos of each period. */
 function StretchPopup({ s, c }: { s: Stretch; c: Compare }) {
@@ -70,7 +71,7 @@ function StretchPopup({ s, c }: { s: Stretch; c: Compare }) {
 }
 
 function CompareLayer({ c }: { c: Compare }) {
-  const rank = { few: 0, similar: 1, more: 2, fewer: 2 };  // flagged stretches drawn last, on top
+  const rank = { few: 0, dark: 0, similar: 1, more: 2, fewer: 2 };  // flagged stretches drawn last, on top
   const st = [...c.stretches].sort((x, y) => rank[x.verdict] - rank[y.verdict]);
   const popup = (s: Stretch) => <Popup maxWidth={290} autoPanPadding={[20, 20]}><StretchPopup s={s} c={c} /></Popup>;
   return (
@@ -104,7 +105,8 @@ function AreaLink({ name, area, onPick }: { name: string; area: Area; onPick?: (
     onClick={(e) => { e.preventDefault(); onPick(area); }}>{name}</a>;
 }
 
-function FitBounds({ detections, tracks, outline, refit, focus, hold }: {
+function FitBounds({ detections, tracks, outline, refit, focus, hold, changes }: {
+  changes?: LatLngTuple[]; // compare view: the middles of the flagged stretches, framed instead of every route
   hold?: React.MutableRefObject<boolean>;
   detections: PotholeDetection[]; tracks: [number, number][][]; outline?: GeoJSON.FeatureCollection | null; refit?: unknown; focus?: boolean;
 }) {
@@ -112,6 +114,8 @@ function FitBounds({ detections, tracks, outline, refit, focus, hold }: {
   // Moving the certainty slider or switching view must not move the map, so detections are read, not watched
   const dets = useRef(detections);
   dets.current = detections;
+  const spots = useRef(changes);
+  spots.current = changes;
   useEffect(() => {
     // Phone layout: the map is hidden (0 px) while the List tab is shown. Fitting then gives a wrong
     // view, and fitting at the moment it reappears is cut short by the resize that follows, so wait
@@ -124,6 +128,7 @@ function FitBounds({ detections, tracks, outline, refit, focus, hold }: {
         const b = L.geoJSON(outline).getBounds();
         if (b.isValid()) { map.fitBounds(b, { padding: [30, 30], maxZoom: 17, animate: true, duration: 2 }); return; }
       }
+      if (spots.current?.length) { map.fitBounds(spots.current, { padding: [50, 50], maxZoom: 15 }); return; }
       const pts: LatLngTuple[] = [
         ...(focus && dets.current.length ? [] : tracks.flat().map(([lon, lat]) => [lat, lon] as LatLngTuple)),
         ...dets.current.map((d) => [d.latitude, d.longitude] as LatLngTuple),
@@ -240,7 +245,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
         );
       })}
       </MarkerClusterGroup>
-      <FitBounds detections={detections} tracks={tracks} outline={outline} refit={refit} focus={focus} hold={hold} />
+      <FitBounds changes={compare ? flagged(compare.stretches).map(midOf) : undefined} detections={detections} tracks={tracks} outline={outline} refit={refit} focus={focus} hold={hold} />
       {outline && <GeoJSON key={JSON.stringify(outline.features.map((f) => f.properties))} data={outline}
         style={{ color: "#3B3FB0", weight: 2, fillColor: "#3B3FB0", fillOpacity: 0.06, dashArray: "6 4" }} interactive={false} />}
     </MapContainer>

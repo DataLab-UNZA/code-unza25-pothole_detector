@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Stretch } from "@/lib/api";
-import { VERDICTS, adjusted, dateRange, flagged, kmOf, stretchCsv } from "@/lib/surveys";
+import { VERDICTS, adjusted, dateRange, flagged, kmOf, leftOut, stretchCsv } from "@/lib/surveys";
 import { trackEvent } from "@/lib/analytics";
 
 export function PeriodSelect({ periods, pair, onChange }: { periods: string[]; pair: [string, string]; onChange: (p: [string, string]) => void }) {
@@ -43,8 +43,10 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
         </div>
         {(ja !== a || jb !== b) && <p className="mt-2 text-[11px] leading-snug text-muted">The {ja !== a ? pair[0] : pair[1]} footage was read at more frames
           per second, which finds more. At the same rate the totals would be about <b className="text-ink">{ja}</b> and <b className="text-ink">{jb}</b>; the results below allow for this.</p>}
+        {leftOut(stretches) > 0 && <p className="mt-2 text-[11px] leading-snug text-muted">Not counted: <b className="text-ink">{leftOut(stretches)}</b> detections that
+          cannot be potholes, because the box is on the car itself (same place on the screen again and again) or covers more than a tenth of the picture.</p>}
         <ul className="mt-3 space-y-1 text-sm">
-          {(["fewer", "more", "similar", "few"] as const).map((v) => (
+          {(["fewer", "more", "similar", "dark", "few"] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">
               <span className="inline-block h-1.5 w-5 rounded" style={{ background: VERDICTS[v].colour }} />{VERDICTS[v].label}
               <b className="ml-auto tabular-nums">{n(v)}</b>
@@ -55,8 +57,9 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
         <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950">
           <summary className="cursor-pointer font-semibold">Fewer detected does not mean repaired</summary>
           <p className="mt-1.5">The model misses most potholes: in our test it found 8 of 201 at the setting used here. Light, speed, lane and
-            camera also differ between trips. When we compared trips made only weeks apart, about 1 in 20 of the stretches with enough
-            detections still showed a change. Use this list to decide where to look, not as proof of a repair.</p>
+            camera also differ between trips. When we compared trips made only weeks apart, about 1 in 20 of the judged stretches
+            still showed a change. We also looked at the photos of the 8 stretches first flagged for 2024 and 2026: none showed a real
+            change in the road, and the 2 that are still flagged are kerbs, other cars and slots in a wall. Use this list to decide where to look, not as proof of a repair.</p>
         </details>
       </section>
       <div className="sticky top-0 z-[1] flex items-center border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">

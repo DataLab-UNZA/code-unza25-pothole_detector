@@ -13,6 +13,8 @@ road by road (HOWTO §32):
 - Footage read at more keyframes per second gives more detections of the same road (2023 and 2024: 2 per
   second; 2026: 1). Verdicts therefore use counts adjusted to the lower rate: a detection seen in n
   keyframes at twice the rate is expected to be found with probability min(1, n / 2).
+- Comparisons leave out boxes that cannot be a pothole (not_road) and do not judge stretches whose detections
+  in either period were mostly filmed in the dark (HOWTO §33). The latest survey and all totals keep them.
 
 Pure Python (runs on the small server at publishing time, through build_surveys.py).
 """
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import math
 import re
+from datetime import datetime
 from collections import defaultdict
 
 RADIUS_M = 20.0
@@ -28,6 +31,10 @@ STEP_M = 10.0          # route sampling
 STRETCH_M = 500.0
 MIN_TOTAL = 6          # detections in both periods together, below which a stretch is "too few to judge"
 MIN_Z = 2.5            # |a - b| / sqrt(a + b)
+SAME_IOU = 0.8         # boxes this alike are at the same place on the screen
+SAME_MIN = 5           # this many others on the same day and trip: part of the car, not of the road
+BIG_BOX = 0.1          # share of the frame above which a box is scenery (trees, walls, sky)
+FRAME_PX = 2560 * 1440  # all footage so far; bbox is in these pixels
 KX, KY = 107300.0, 110600.0  # metres per degree at Zambian latitudes (as thin_line)
 
 
@@ -53,6 +60,53 @@ def sample(lines):
             pts.append((prev[0], prev[1], pts[-1][2], pts[-1][3]))
             out.append(pts)
     return out
+
+
+def iou(a, b):
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h)
+
+
+def not_road(detections):
+    """Ids of one run's detections that cannot be potholes: the box covers more than BIG_BOX of the frame, or at
+    least SAME_MIN others that day are at the same place on the screen while the car moved on (each detection is
+    already merged within 15 m), so it is part of the car, such as a dashboard fitting."""
+    out, days = set(), defaultdict(list)
+    for d in detections:
+        b = d.get("bbox")
+        if not b:
+            continue
+        if (b[2] - b[0]) * (b[3] - b[1]) > BIG_BOX * FRAME_PX:
+            out.add(d["id"])
+        days[str(d["timestamp"])[:10]].append((b, d["id"]))
+    for boxes in days.values():
+        boxes.sort()
+        n = defaultdict(int)
+        for i, (a, da) in enumerate(boxes):
+            for b, db in boxes[i + 1:]:
+                if b[0] - a[0] > (1 - SAME_IOU) * (a[2] - a[0]):  # too far right for SAME_IOU, as are all after it
+                    break
+                if iou(a, b) >= SAME_IOU:
+                    n[da] += 1
+                    n[db] += 1
+        out |= {did for did, k in n.items() if k >= SAME_MIN}
+    return out
+
+
+def is_dark(ts, lat, lon):
+    """Was the sun below the horizon? The footage clock is Zambian time (UTC+2)."""
+    try:
+        t = datetime.fromisoformat(str(ts))
+    except ValueError:
+        return False
+    b = 2 * math.pi * (t.timetuple().tm_yday - 81) / 364
+    eq = 9.87 * math.sin(2 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b)  # equation of time, minutes
+    dec = math.radians(23.45 * math.sin(b))
+    hour = math.radians(15 * (t.hour + t.minute / 60 + (4 * (lon - 30) + eq) / 60 - 12))
+    la = math.radians(lat)
+    return math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(hour) < 0
 
 
 class Index:
@@ -89,6 +143,8 @@ class Run:
         st = job.get("stats") or {}
         self.rate = float(st.get("fps") or 0) / float(st.get("frame_interval") or 1) or 1.0  # keyframes per second
         self.seen = {d["id"]: d.get("seen") or 1 for d in detections}
+        self.off = not_road(detections)
+        self.dark = {d["id"] for d in detections if is_dark(d["timestamp"], d["latitude"], d["longitude"])}
         self.lines = sample(lines)
         self.index = Index()
         for line in self.lines:
@@ -171,28 +227,34 @@ def compare(ra, rb, area=None):
                     claimed.add(q, n)
 
     def assign(rs, old, others):
-        got = defaultdict(list)
+        got, left_out = defaultdict(list), defaultdict(int)
         for r in rs:
             for did, p in r.dets:
                 if did in old or not driven(others, p):
                     continue
                 hit = min(claimed.near(p), default=None, key=lambda t: t[0])
-                if hit:
+                if hit and did in r.off:
+                    left_out[hit[1]] += 1
+                elif hit:
                     got[hit[1]].append(did)
-        return got
+        return got, left_out
 
-    da, db = assign(ra, olda, rb), assign(rb, oldb, ra)
+    (da, xa), (db, xb) = assign(ra, olda, rb), assign(rb, oldb, ra)
+    dark = set().union(*(r.dark for r in (*ra, *rb)))
     out = []
     for n, pts in enumerate(stretches):
         m = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
         mid = pts[len(pts) // 2]
         a, b = da.get(n, []), db.get(n, [])
         wa, wb = sum(weight[i] for i in a), sum(weight[i] for i in b)
+        v = verdict(wa, wb)
+        if v != "few" and any(ids and 2 * sum(i in dark for i in ids) >= len(ids) for ids in (a, b)):
+            v = "dark"
         # Newest survey of each period on this stretch
         when = [next(((r.start, r.end) for r in reversed(rs) if r.index.covers(mid)), None) for rs in (ra, rb)]
         line = [[round(p[0] / KX, 5), round(p[1] / KY, 5)] for p in thin(pts)]
         out.append({"line": line, "m": round(m), "a": a, "b": b, "adjA": round(wa, 1), "adjB": round(wb, 1),
-                    "verdict": verdict(wa, wb),
+                    "verdict": v, "out": [xa.get(n, 0), xb.get(n, 0)],
                     "dateA": when[0], "dateB": when[1],
                     "area": area(mid[1] / KY, mid[0] / KX) if area else None})
     return out
@@ -237,7 +299,8 @@ def build(jobs, detections_by_job, tracks_by_job, area=None):
     names = sorted(p for p in periods if p)
     pairs = {f"{a}-{b}": compare(periods[a], periods[b], area)
              for i, a in enumerate(names) for b in names[i + 1:]}
-    return {"rule": {"radiusM": RADIUS_M, "stretchM": STRETCH_M, "minTotal": MIN_TOTAL, "minZ": MIN_Z},
+    return {"rule": {"radiusM": RADIUS_M, "stretchM": STRETCH_M, "minTotal": MIN_TOTAL, "minZ": MIN_Z,
+                     "sameIou": SAME_IOU, "sameMin": SAME_MIN, "bigBox": BIG_BOX},
             "runs": [{"id": r.id, "start": r.start, "end": r.end} for r in runs],
             "superseded": {k: ids.index(v) for k, v in old.items()},
             "totals": {"all": bands(lambda d: True), "latest": bands(lambda d: d not in old)},

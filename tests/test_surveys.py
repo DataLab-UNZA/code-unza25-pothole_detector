@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from services.surveys import KX, KY, Run, compare, superseded, verdict
+from services.surveys import KX, KY, Run, compare, is_dark, not_road, superseded, verdict
 
 P = lambda x, y: [28 + x / KX, -15 + y / KY]  # metres east and north of a corner
 SHARED, NORTH, SOUTH = [P(0, 0), P(1000, 0)], [P(1000, 0), P(1000, 1000), P(2000, 1000)], [P(1000, 0), P(2000, 0)]
@@ -61,3 +61,26 @@ def test_counts_are_adjusted_to_the_lower_frame_rate():
     old, new = run("old", "2023-06-01", SHARED, spots, fps=60), run("new", "2026-06-01", SHARED, spots[:2])
     s = compare([old], [new])[0]
     assert (len(s["a"]), s["adjA"], s["adjB"], s["verdict"]) == (8, 4.0, 2.0, "similar")
+
+
+def test_boxes_that_cannot_be_potholes_are_left_out_of_comparisons_only():
+    fitting, scenery, hole = [648, 1074, 700, 1095], [0, 0, 1300, 900], [900, 700, 1000, 740]
+    boxes = [fitting] * 6 + [scenery, hole]
+    dets = [{"id": f"d{i}", "timestamp": "2024-12-05T13:36:00", "bbox": b} for i, b in enumerate(boxes)]
+    assert not_road(dets) == {f"d{i}" for i in range(7)}
+    assert not_road(dets[1:6]) == set()  # five alike: only four others each
+    assert not_road(dets[:3] + [{**d, "timestamp": "2024-12-06T13:36:00"} for d in dets[3:6]]) == set()  # other day
+
+
+def test_dark():
+    assert [is_dark(f"2024-12-06T{t}", -15.41, 28.29) for t in ("04:39:00", "13:36:00", "21:00:00")] == [True, False, True]
+    assert not is_dark("unknown", -15.41, 28.29)
+
+
+def test_stretch_filmed_in_the_dark_is_not_judged():
+    spots = [(100 + 40 * i, 0) for i in range(8)]
+    dets = [{"id": str(i), "longitude": P(*s)[0], "latitude": P(*s)[1], "timestamp": "2024-12-06T04:39:00", "confidence": 0.5}
+            for i, s in enumerate(spots)]
+    old = Run({"id": "old", "stats": {}}, dets, [SHARED])
+    s = compare([old], [run("new", "2026-06-01", SHARED, [])])[0]
+    assert (len(s["a"]), s["verdict"], s["out"]) == (8, "dark", [0, 0])

@@ -515,3 +515,43 @@ The five 2023 folders left out in §30 were listed read-only (listing and ffprob
 - **Statistics page:** published totals unchanged (`/api/stats` is byte-identical); new tables "Latest survey of each road" and "Change between two periods", each with a CSV download. Counts are now labelled "detections" (D91).
 - **Map behaviour:** moving the certainty slider or switching view no longer moves the map; on phones, tapping a list entry now goes to that place (the map used to reframe over it).
 - **Frontend build** `rcm-out-potholeapp26-23.tgz`; offline copy rebuilt with the same 26 runs (order in §31).
+
+## 33. Photo review of the comparison, and two changes to it (session 24)
+- **Paper track decisions** (potholepaper26 session 34, December 22, 2026, answering the session 23 brief):
+  - **D94:** arXiv v1 keeps the all-survey totals (26 runs, 17,674 detections, 8,682 at 50% and above). It now says that the map opens on the latest survey of each road (6,511 of 8,682 shown), that "All surveys" shows the paper's totals, and that a third view compares two years. Supersedes the future-work part of D93.
+  - **D95:** paper Figures 4 to 6 recaptured from `?view=all`.
+  - **D96:** the paper compares no detection counts between years, so it needs no frame-rate caveat beyond D90. The repeatability result (36% against 24%) and the period comparisons go to the journal version, with a script in the paper repository.
+  - **D97:** no draw.io or SVG architecture diagrams exist: the session 22 architecture brief never reached the Paper track. It was sent again in session 24. The About page keeps its HTML diagrams until the SVG files arrive.
+  - **D98:** draft 20261222-3, awaiting Lighton's approval for arXiv.
+- **Review of the 8 stretches flagged for 2024 and 2026** (all 94 crops, by eye). None shows a real change in the road:
+
+  | Road | Middle of stretch | 2024 → 2026 | What the crops show | Possible potholes |
+  |---|---|---|---|---|
+  | Kamloops Road | -15.40224, 28.33910 | 14 → 0 | 13 dashboard fitting, 1 worn marking | 0 |
+  | Nangwenya Road, Kalingalinga | -15.40067, 28.33110 | 12 → 0 | 11 dashboard fitting, 1 worn marking | 0 |
+  | Nangwenya Road, Mass Media | -15.40417, 28.31925 | 12 → 0 | 7 dashboard fitting, 2 markings or bumps | 3 |
+  | Independence Avenue | -15.42268, 28.29358 | 15 → 2 | other cars, kerbs, paint, glare, shadows | 1 |
+  | Kafue Road, Makeni | -15.47580, 28.26025 | 0 → 7 | slots in a concrete wall | 0 |
+  | Makishi Road, north | -15.40892, 28.28801 | 12 → 0 | kerb stones in the dark | 0 |
+  | Makishi Road, south | -15.41489, 28.28893 | 8 → 0 | kerb stones in the dark | 1 |
+  | Kayombo Road | -15.42336, 28.29033 | 12 → 0 | kerb stones in the dark | 0 |
+
+- **No known repairs:** Lighton knows of no patched roads among those he uses often (December 22, 2026), so there is no stretch yet on which "fewer detected" can be tested against a real repair.
+- **Why not a minimum certainty:** the kerb stones score up to 0.81. With a minimum of 0.7 one stretch is still flagged and all others become "too few to judge" (at 0.5: 2 flagged, 9 similar, 1,297 too few).
+- **Change 1, boxes that cannot be potholes are left out of Compare periods:** the box is at the same place on the screen (overlap, IoU, of 0.8 or more) as at least 5 others of the same trip and day, so it is part of the car; or it covers more than 10% of the frame (trees, walls, sky). Over all 26 runs: 741 and 672 detections, 1,243 with either sign (7.0%); 511 of the 8,682 at 50% or more. Checked by eye: two random crops from each of the 26 groups of repeated boxes and 40 random large boxes, no pothole in any.
+- **Change 2, "Filmed in the dark, not judged":** a stretch with enough detections is not judged when at least half of those in either period were recorded with the sun below the horizon (calculated from the time and position on the overlay).
+- **Unchanged:** Latest survey, All surveys, Statistics totals and the published files keep all 17,674 detections (D94). `stats.json` is byte-identical.
+- **Result:**
+
+  | Periods | Detections counted | Left out | Fewer | More | Similar | Dark | Too few |
+  |---|---|---|---|---|---|---|---|
+  | 2023 and 2024 | 576 → 718 | 125 | 1 | 4 | 43 | 16 | 623 |
+  | 2023 and 2026 | 676 → 418 | 83 | 0 | 2 | 15 | 21 | 704 |
+  | 2024 and 2026 | 833 → 368 | 111 | 1 | 1 | 16 | 20 | 1,270 |
+
+  The 2 stretches still flagged for 2024 and 2026 (Independence Avenue and Kafue Road) are false alarms too; the panel says so.
+- **Check of the rule:** all 41 pairs of trips made within 45 days that share judged stretches. Flagged before: 43 of 515 (8.3%); after: 15 of 273 (5.5%).
+- **Limits:** kerbs by day, cars, markings and walls are still counted. The time of day is known for detections, not for the route, so a drive in the dark that detected nothing is not recognised. Box sizes assume 2560 × 1440 frames (`FRAME_PX`).
+- **Phones:** Compare periods now opens on the flagged stretches (it opened on the whole region), and the reset button returns to them.
+- **Code:** `not_road` and `is_dark` in `backend/services/surveys.py`; each stretch in `surveys.json` has `out` (detections left out per period); the CSV has two "Left out" columns; `export_static.py` passes the boxes to the same rules. 3 new tests (11 in `tests/test_surveys.py`).
+- **Frontend build** `rcm-out-potholeapp26-24.tgz`; offline copy rebuilt with the same 26 runs.

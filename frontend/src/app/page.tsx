@@ -120,7 +120,7 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 function CompareLegend({ pair }: { pair: [string, string] }) {
   return (
     <div className="pointer-events-none absolute bottom-6 left-2 z-[400] rounded-lg border border-rule bg-white/95 px-2.5 py-1.5 text-[11px] shadow-card md:left-3 md:px-3 md:py-2 md:text-xs">
-      {(["fewer", "more", "similar", "few"] as const).map((v) => (
+      {(["fewer", "more", "similar", "dark", "few"] as const).map((v) => (
         <div key={v} className="flex items-center gap-2"><span className="inline-block h-1.5 w-4 rounded" style={{ background: VERDICTS[v].colour }} />{VERDICTS[v].label}</div>
       ))}
       <div className="flex items-center gap-2"><span className="inline-block h-0.5 w-4 bg-slate-300" />Not driven in both</div>
