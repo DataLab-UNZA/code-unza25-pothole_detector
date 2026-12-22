@@ -554,4 +554,8 @@ The five 2023 folders left out in §30 were listed read-only (listing and ffprob
 - **Limits:** kerbs by day, cars, markings and walls are still counted. The time of day is known for detections, not for the route, so a drive in the dark that detected nothing is not recognised. Box sizes assume 2560 × 1440 frames (`FRAME_PX`).
 - **Phones:** Compare periods now opens on the flagged stretches (it opened on the whole region), and the reset button returns to them.
 - **Code:** `not_road` and `is_dark` in `backend/services/surveys.py`; each stretch in `surveys.json` has `out` (detections left out per period); the CSV has two "Left out" columns; `export_static.py` passes the boxes to the same rules. 3 new tests (11 in `tests/test_surveys.py`).
+- **Script for the paper:** `python evaluation/count_not_road.py` prints the 1,243 of 17,674 and the share per run from `docs/data` (the published files), without the server or the footage.
+- **Paper track replies to the session 24 brief** (December 22, 2026):
+  - **D99:** v1 totals unchanged; one limitation sentence says that at least 7% (1,243 of 17,674) of the detections cannot be road defects. Journal version: mask the dashboard and reject very large boxes before merging. Draft 20261222-4.
+  - **D100:** no architecture figure in v1. The three draw.io diagrams (architecture, pipeline, interaction) are planned for Paper session 35, after arXiv v1, in `figures/drawio/` of the paper repository, each with an SVG for the About page.
 - **Frontend build** `rcm-out-potholeapp26-24.tgz`; offline copy rebuilt with the same 26 runs.
