@@ -69,6 +69,9 @@ for j in jobs:
 # Same as GET /api/stats
 from stats_summary import summarise
 (data / "stats.json").write_text(json.dumps(summarise(jobs, dets), separators=(",", ":")))
+# Same as GET /api/surveys
+from services.surveys import build
+(data / "surveys.json").write_text(json.dumps(build(jobs, dets, tracks, lookup), separators=(",", ":")))
 # Same as GET /api/representatives
 rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
 c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())

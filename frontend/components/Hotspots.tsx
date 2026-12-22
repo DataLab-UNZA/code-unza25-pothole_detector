@@ -21,7 +21,7 @@ export default function Hotspots({ detections, area, onPick }: {
     })).sort((a, b) => b.total - a.total);
   }, [detections]);
   const max = ranked[0]?.total ?? 1;
-  if (!ranked.length) return <p className="text-xs text-muted">No potholes at this confidence.</p>;
+  if (!ranked.length) return <p className="text-xs text-muted">No detections at this confidence.</p>;
   return (
     <ol className="space-y-1">
       {ranked.map((r, i) => {

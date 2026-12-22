@@ -35,6 +35,7 @@ if [ -n "$OLD" ]; then
   sudo -u potholes /opt/potholes/venv/bin/python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('DELETE FROM detections WHERE job_id=?',(sys.argv[2],)); c.execute('DELETE FROM jobs WHERE id=?',(sys.argv[2],)); c.commit()" "$DB" "$OLD"
   sudo rm -rf "$APP/data/jobs/$OLD"; echo "Removed $OLD"
 fi
+sudo -u potholes nice -n 10 /opt/potholes/venv/bin/python "$APP/build_surveys.py"
 sudo systemctl restart potholes-api
 for i in $(seq 30); do curl -sf http://127.0.0.1:8001/api/health >/dev/null && break; sleep 2; done
 echo "Live runs:"; curl -s http://127.0.0.1:8001/api/results-all | python3 -c '

@@ -5,13 +5,15 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
-import { PUBLIC_MODE, STATIC_MODE, api, assetUrl, confColour, dateOf, recorderOf, type AllResults, type Job, type PotholeDetection, type Results } from "@/lib/api";
+import { BASE_PATH, PUBLIC_MODE, STATIC_MODE, api, assetUrl, confColour, dateOf, recorderOf, type AllResults, type Job, type PotholeDetection, type Results, type Stretch, type Surveys } from "@/lib/api";
 import Hotspots from "@/components/Hotspots";
 import MapSidebar from "@/components/MapSidebar";
 import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
 import ResultsTable from "@/components/ResultsTable";
 import Representatives from "@/components/Representatives";
+import ComparePanel, { PeriodSelect } from "@/components/ComparePanel";
 import { trackEvent } from "@/lib/analytics";
+import { PERIOD_COLOURS, VERDICTS, flagged, inStretchArea, midOf } from "@/lib/surveys";
 
 const PotholeMap = dynamic(() => import("@/components/PotholeMap"), {
   ssr: false, loading: () => <MapLoading />,
@@ -97,6 +99,38 @@ function RunSelect({ jobs, jobId, onChange, className = "" }: { jobs: Job[]; job
   );
 }
 
+/** Time for the map to get its size back after the List tab on phones. */
+const FLY_AFTER = 260;
+
+type Mode = "latest" | "all" | "compare";
+const MODES: [Mode, string][] = [["latest", "Latest survey"], ["all", "All surveys"], ["compare", "Compare periods"]];
+const modeFrom = (v: string | null): Mode => (v === "all" || v === "compare" ? v : "latest");
+
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  return (
+    <div role="group" aria-label="Which surveys to show" className="flex rounded-lg bg-parchment p-0.5 text-xs font-semibold">
+      {MODES.map(([m, l]) => (
+        <button key={m} onClick={() => onChange(m)} aria-pressed={mode === m}
+          className={`flex-1 whitespace-nowrap rounded-md px-1.5 py-1.5 ${mode === m ? "bg-white text-ink shadow-card" : "text-muted"}`}>{l}</button>
+      ))}
+    </div>
+  );
+}
+
+function CompareLegend({ pair }: { pair: [string, string] }) {
+  return (
+    <div className="pointer-events-none absolute bottom-6 left-2 z-[400] rounded-lg border border-rule bg-white/95 px-2.5 py-1.5 text-[11px] shadow-card md:left-3 md:px-3 md:py-2 md:text-xs">
+      {(["fewer", "more", "similar", "few"] as const).map((v) => (
+        <div key={v} className="flex items-center gap-2"><span className="inline-block h-1.5 w-4 rounded" style={{ background: VERDICTS[v].colour }} />{VERDICTS[v].label}</div>
+      ))}
+      <div className="flex items-center gap-2"><span className="inline-block h-0.5 w-4 bg-slate-300" />Not driven in both</div>
+      <div className="mt-0.5 hidden items-center gap-2 md:flex">
+        {pair.map((p, i) => <span key={p} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: i ? PERIOD_COLOURS.b : PERIOD_COLOURS.a }} />{p}</span>)}
+        <span className="text-muted">(chosen stretch)</span></div>
+    </div>
+  );
+}
+
 function Legend({ compact }: { compact?: boolean }) {
   const items: [string, number][] = [["High (≥70%)", 0.8], ["Medium (50–69%)", 0.6], ["Low (<50%)", 0.4]];
   if (compact) return (
@@ -113,7 +147,7 @@ function Legend({ compact }: { compact?: boolean }) {
         </div>
       ))}
       <div className="mt-1 flex items-center gap-2"><span className="inline-block h-1 w-4 rounded bg-brand opacity-70" />Dashcam route</div>
-      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-accent ring-2 ring-accent/25" />Group (number = potholes)</div>
+      <div className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-accent ring-2 ring-accent/25" />Group (number = detections)</div>
     </div>
   );
 }
@@ -133,6 +167,10 @@ function ResultsView() {
   const [outline, setOutline] = useState<GeoJSON.FeatureCollection | null>(null);
   const [refit, setRefit] = useState(0);
   const [hot, setHot] = useState(false);
+  const [mode, setMode] = useState<Mode>(modeFrom(params.get("view")));
+  const [surveys, setSurveys] = useState<Surveys | null>(null);
+  const [pair, setPair] = useState<[string, string] | null>(null);
+  const [stretch, setStretch] = useState<Stretch | null>(null);
   const changeArea = (a: Area) => { setArea(a); setRefit((n) => n + 1); };
   // Area from the address (links from the Statistics page), applied once when the first data arrives
   const urlArea = useRef<Area | null>(null);
@@ -153,10 +191,17 @@ function ResultsView() {
     const DEFAULT_MIN = 0.5;
     const floor = (js: Job[]) => Math.max(DEFAULT_MIN, Math.min(...js.map((j) => Number(j.stats?.conf_threshold ?? 0))));
     if (jobId === ALL) {
-      api.get<AllResults>("/api/results-all").then(({ data: r }) => {
+      // Without the survey file (not built yet) the map still works, showing every survey
+      Promise.all([api.get<AllResults>("/api/results-all"), api.get<Surveys>("/api/surveys").catch(() => null)]).then(([{ data: r }, sv]) => {
+        const survey = sv?.data ?? null, old = survey?.superseded ?? {};
+        setSurveys(survey);
+        if (survey && survey.periods.length > 1) {
+          const q = new URLSearchParams(window.location.search), a = q.get("from"), b = q.get("to");
+          setPair((p) => p ?? (a && b && survey.pairs[`${a}-${b}`] ? [a, b] : survey.periods.slice(-2) as [string, string]));
+        }
         const byId = Object.fromEntries(r.jobs.map((j) => [j.id, j]));
         setData({ jobs: r.jobs, tracks: Object.values(r.tracks).flat(1),
-          detections: r.detections.map((d) => ({ ...d, jobTitle: d.jobId ? byId[d.jobId]?.filename : undefined,
+          detections: r.detections.map((d) => ({ ...d, drivenAgain: survey ? (d.id in old ? survey.runs[old[d.id]].end : null) : undefined, jobTitle: d.jobId ? byId[d.jobId]?.filename : undefined,
             recordedBy: recorderOf(d.jobId ? byId[d.jobId] : undefined) })) });
         setMinConf(r.jobs.length ? floor(r.jobs) : 0);
       }).catch(() => setError("Could not load results."));
@@ -169,21 +214,55 @@ function ResultsView() {
     }
   }, [jobId]);
 
-  const changeRun = (id: string) => { setJobId(id); router.replace(id === ALL ? "/" : `/?job=${id}`); };
+  const address = (m: Mode, p: [string, string] | null) => (m === "latest" ? "/" : m === "all" ? "/?view=all" : `/?view=compare${p ? `&from=${p[0]}&to=${p[1]}` : ""}`);
+  const changeRun = (id: string) => { setJobId(id); setStretch(null); router.replace(id === ALL ? address(mode, pair) : `/?job=${id}`); };
+  const changeMode = (m: Mode) => {
+    map?.closePopup(); setMode(m); setStretch(null); setSelected(null); trackEvent("Map", "Survey view", m);
+    window.history.replaceState(null, "", `${BASE_PATH}${address(m, pair)}`);
+  };
+  const changePair = (p: [string, string]) => {
+    map?.closePopup(); setPair(p); setStretch(null); trackEvent("Map", "Compare periods", p.join("-"));
+    window.history.replaceState(null, "", `${BASE_PATH}${address("compare", p)}`);
+  };
+  // On phones the map reframes itself when it reappears; not when it reappears to show a chosen place
+  const holdFit = useRef(false);
   const onMapReady = useCallback((m: LeafletMap) => setMap(m), []);
   useEffect(() => { if (tab === "map") setTimeout(() => map?.invalidateSize({ pan: false }), 50); }, [tab, map]);
   const select = (d: PotholeDetection) => {
     setSelected(d.id);
+    holdFit.current = tab === "list";
     setTab("map");
-    setTimeout(() => { map?.invalidateSize(); map?.flyTo([d.latitude, d.longitude], 18, { duration: 1.5 }); }, 60);
+    setTimeout(() => { map?.invalidateSize(); map?.flyTo([d.latitude, d.longitude], 18, { duration: 1.5 }); }, FLY_AFTER);
   };
 
   const all = jobId === ALL;
   const single = !all ? data?.jobs[0] : undefined;
   const s = single?.stats as Record<string, string | number> | undefined;
   const threshold = data?.jobs.length ? Math.min(...data.jobs.map((j) => Number(j.stats?.conf_threshold ?? 0))) : 0;
-  const confOk = useMemo(() => (data?.detections ?? []).filter((d) => d.confidence >= minConf), [data, minConf]);
+  const view: Mode = !all || !surveys ? "all" : mode === "compare" && !pair ? "latest" : mode;
+  const comparing = view === "compare" && !!surveys && !!pair;
+  const byId = useMemo(() => new Map((data?.detections ?? []).map((d) => [d.id, d])), [data]);
+  const pairStretches = useMemo(() => (comparing ? surveys!.pairs[pair!.join("-")] ?? [] : []), [comparing, surveys, pair]);
+  const stretches = useMemo(() => pairStretches.filter((x) => inStretchArea(x, area)), [pairStretches, area]);
+  // In the compare view the area lists count the compared detections, whatever their certainty
+  const confOk = useMemo(() => comparing
+    ? pairStretches.flatMap((x) => [...x.a, ...x.b]).map((id) => byId.get(id)).filter((d): d is PotholeDetection => !!d)
+    : (data?.detections ?? []).filter((d) => d.confidence >= minConf && (view !== "latest" || !d.drivenAgain)),
+  [data, minConf, view, comparing, pairStretches, byId]);
   const shown = useMemo(() => confOk.filter((d) => inArea(d, area)), [confOk, area]);
+  const allCount = useMemo(() => (view === "latest" ? (data?.detections ?? []).filter((d) => d.confidence >= minConf && inArea(d, area)).length : 0), [data, minConf, view, area]);
+  const pickStretch = (x: Stretch) => {
+    holdFit.current = tab === "list";
+    setStretch(x); setTab("map");
+    setTimeout(() => { map?.invalidateSize(); map?.flyTo(midOf(x), 16, { duration: 1.5 }); }, FLY_AFTER);
+  };
+  useEffect(() => {  // from a countrywide view, move to where the changes are; keep a closer view as it is
+    if (!map || !comparing || !pairStretches.length || map.getZoom() >= 11) return;
+    const to = flagged(pairStretches);
+    const t = setTimeout(() => map.getContainer().clientWidth && map.fitBounds((to.length ? to : pairStretches).map(midOf), { padding: [50, 50], maxZoom: 15 }), FLY_AFTER);
+    return () => clearTimeout(t);
+  }, [map, comparing, pairStretches]);
+  const none = useMemo<PotholeDetection[]>(() => [], []);
   useEffect(() => {  // outline of the deepest area chosen (a province is too large to draw)
     const level = (["ward", "constituency", "district"] as const).find((k) => area[k]);
     if (!level) { setOutline(null); return; }
@@ -205,22 +284,28 @@ function ResultsView() {
   return (
     <div className="fixed inset-x-0 bottom-0 top-14 flex flex-col overflow-hidden lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[minmax(0,1fr)]">
       {/* Mobile: run selector and Map | List switch */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-rule bg-white px-3 py-2 lg:hidden">
+      <div className="shrink-0 space-y-2 border-b border-rule bg-white px-3 py-2 lg:hidden">
+       <div className="flex items-center gap-2">
         <RunSelect jobs={jobs} jobId={jobId} onChange={changeRun} className="min-w-0 flex-1" />
         <div className="flex shrink-0 rounded-lg bg-parchment p-0.5 text-xs font-semibold">
           {(["map", "list"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`rounded-md px-3 py-1.5 ${tab === t ? "bg-white text-ink shadow-card" : "text-muted"}`}>
-              {t === "map" ? "Map" : `List · ${shown.length}`}
+              {t === "map" ? "Map" : comparing ? "Changes" : `List · ${shown.length}`}
             </button>
           ))}
         </div>
+       </div>
+       {all && surveys && <ModeSwitch mode={view} onChange={changeMode} />}
+       {comparing && <PeriodSelect periods={surveys!.periods} pair={pair!} onChange={changePair} />}
       </div>
 
       <aside className={`${tab === "list" ? "flex" : "hidden"} min-h-0 flex-1 flex-col border-r border-rule bg-paper lg:flex`}>
         <div className="hidden border-b border-rule bg-white px-4 py-3 lg:block">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-muted">Trip (dashcam journey)</label>
           <RunSelect jobs={jobs} jobId={jobId} onChange={changeRun} className="mt-1" />
+          {all && surveys && <div className="mt-2"><ModeSwitch mode={view} onChange={changeMode} /></div>}
+          {comparing && <div className="mt-2"><PeriodSelect periods={surveys!.periods} pair={pair!} onChange={changePair} /></div>}
           {s && (
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
               {recDate && <span className="rounded bg-parchment px-1.5 py-0.5 text-muted">Recorded {recDate}</span>}
@@ -238,20 +323,23 @@ function ResultsView() {
         {error && <div className="mx-4 mt-2 rounded-md bg-red-50 px-2 py-1.5 text-xs text-red-700">{error}</div>}
 
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
-          {data && (
+          {data && !comparing && (
             <Section title="Summary">
               <div className="grid grid-cols-2 gap-2">
-                <Kpi value={shown.length} label={<>Potholes detected · <span className="font-medium text-accent">{hot ? "hide" : "where?"}</span></>}
+                <Kpi value={shown.length} label={<>Detections{view === "latest" && ` of ${allCount.toLocaleString()} in all surveys`} · <span className="font-medium text-accent">{hot ? "hide" : "where?"}</span></>}
                   accent onClick={() => setHot(!hot)} active={hot} />
                 {all ? <Kpi value={data.jobs.length} label="Trips recorded" />
                      : <Kpi value={new Set(shown.map((d) => d.frameIndex)).size} label="Frames with potholes" />}
                 <Kpi value={`${gpsPct}%`} label={`Frames with a GPS position (${sum("keyframes_with_gps")} of ${sum("keyframes_processed")})`} />
                 <Kpi value={`${(meanConf * 100).toFixed(0)}%`} label="Average certainty" />
               </div>
+              {all && surveys && <p className="mt-2 text-[11px] leading-snug text-muted">{view === "latest"
+                ? "Each road shows its most recent trip. An older detection is hidden once a later trip drove the same road in the same direction, even if that trip detected nothing there."
+                : "Every trip is shown, so a road driven several times has several sets of markers."}</p>}
               {hot && (
                 <div className="mt-3 rounded-lg border border-rule bg-white p-2.5 shadow-card">
                   <div className="mb-1.5 flex items-center text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Where the potholes are
+                    Where the detections are
                     {Object.keys(area).length > 0 && <button onClick={() => changeArea({})} className="ml-auto normal-case tracking-normal text-accent">Show all</button>}
                   </div>
                   <Hotspots detections={confOk} area={area} onPick={(a) => { changeArea(a); setTab("map"); }} />
@@ -262,11 +350,11 @@ function ResultsView() {
             </Section>
           )}
 
-          {data && (
+          {data && !comparing && (
             <Section title="How sure the model is" right={<span className="text-xs font-semibold tabular-nums">showing {(minConf * 100).toFixed(0)}% and above</span>}>
               <input type="range" min={threshold} max={0.9} step={0.05} value={minConf}
                 onChange={(e) => setMinConf(+e.target.value)} className="w-full" aria-label="Minimum certainty" />
-              <p className="mt-1 text-[11px] leading-snug text-muted">Every pothole has a score for how sure the detection model is that it is a pothole. Move the slider right to hide the less certain ones.</p>
+              <p className="mt-1 text-[11px] leading-snug text-muted">Every detection has a score for how sure the detection model is that it is a pothole. Move the slider right to hide the less certain ones.</p>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                 {[["High ≥70%", counts.high, 0.8], ["Medium 50–69%", counts.med, 0.6], ["Low <50%", counts.low, 0.4]].map(([l, n, c]) => (
                   <span key={l as string} className="flex items-center gap-1.5">
@@ -279,7 +367,7 @@ function ResultsView() {
           )}
 
           {data && (
-            <Section title="Area" collapsible right={Object.keys(area).length > 0 &&
+            <Section key={comparing ? "area-compare" : "area"} title="Area" collapsible defaultOpen={!comparing} right={Object.keys(area).length > 0 &&
               <button onClick={() => changeArea({})} className="text-xs font-semibold text-rust">Clear</button>}>
               <AreaFilter detections={confOk} area={area} onChange={changeArea} />
               <p className="mt-2 text-[11px] text-muted">2016–2021 electoral boundaries.{STATIC_MODE && " Area outlines are drawn in the live app only."}</p>
@@ -291,13 +379,15 @@ function ResultsView() {
             <MapSidebar map={map} onGo={() => setTab("map")} />
           </Section>
 
+          {comparing && data ? <ComparePanel stretches={stretches} pair={pair!} selected={stretch} onSelect={pickStretch} /> : <>
           <div className="sticky top-0 z-[1] flex items-center border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Potholes found</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Detections</h2>
             <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">{shown.length}</span>
             <span className="ml-auto text-[11px] text-muted">tap one to see it on the map</span>
           </div>
           {data ? <ResultsTable detections={shown} onSelect={select} selectedId={selected} />
                 : !error && <Skeleton />}
+          </>}
         </div>
 
         {data?.geojsonUrl && !STATIC_MODE && (
@@ -311,18 +401,19 @@ function ResultsView() {
       </aside>
 
       <section className={`${tab === "map" ? "block" : "hidden"} relative min-h-0 flex-1 lg:block`}>
-        <PotholeMap detections={shown} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} onMapReady={onMapReady} selectedId={selected}
+        <PotholeMap detections={comparing ? none : shown}
+          compare={comparing ? { stretches, pair: pair!, byId, selected: stretch, onSelect: setStretch } : null} tracks={data?.tracks ?? []} outline={outline} refit={tab === "map" ? refit : -1} hold={holdFit} onMapReady={onMapReady} selectedId={selected}
           onPickArea={(a) => { map?.closePopup(); trackEvent("Map", "Popup area link", (["ward", "constituency", "district", "province"] as const).find((k) => a[k]) ?? ""); changeArea(a); }} focus={Object.keys(area).length > 0} />
         {data && (
-          <button onClick={() => { map?.closePopup(); setRefit((r) => r + 1); }} title="Reset the map to show all the potholes in view"
+          <button onClick={() => { map?.closePopup(); setRefit((r) => r + 1); }} title="Reset the map to show all the detections in view"
             className="absolute left-[10px] top-[84px] z-[450] grid h-[34px] w-[34px] place-items-center rounded-[4px] border-2 border-black/20 bg-white bg-clip-padding text-ink hover:bg-parchment"
             aria-label="Reset map view">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /></svg>
           </button>
         )}
-        {data ? <><Legend /><Legend compact /></>
-              : !error && <div className="absolute inset-0 z-[450]"><MapLoading label="Loading potholes…" /></div>}
+        {data ? (comparing ? <CompareLegend pair={pair!} /> : <><Legend /><Legend compact /></>)
+              : !error && <div className="absolute inset-0 z-[450]"><MapLoading label="Loading detections…" /></div>}
       </section>
     </div>
   );

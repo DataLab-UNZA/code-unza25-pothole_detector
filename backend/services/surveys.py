@@ -1,0 +1,233 @@
+"""Repeat surveys: which detections are the latest for their piece of road, and how periods compare.
+
+The unit is a place on the road, never a whole trip, so trips that share only some roads are handled
+road by road (HOWTO §32):
+- A detection is superseded when a LATER run drove within RADIUS_M of it in the same direction (within
+  60 degrees), whether or not that run detected anything there. Opposite-direction drives do not count:
+  on repeat drives they re-detect earlier potholes no better than chance.
+- Two periods are compared on road stretches of about STRETCH_M that both drove in the same direction.
+  Stretches follow the driven route, so nearby parallel roads are never pooled. Counts use the latest
+  survey within each period. A difference is flagged only when it is larger than drives a few weeks apart
+  produce (see MIN_TOTAL and MIN_Z); a missing detection is not evidence of a repair.
+
+Pure Python (runs on the small server at publishing time, through build_surveys.py).
+"""
+from __future__ import annotations
+
+import math
+import re
+from collections import defaultdict
+
+RADIUS_M = 20.0
+COS_MIN = 0.5          # same direction: headings within 60 degrees
+STEP_M = 10.0          # route sampling
+STRETCH_M = 500.0
+MIN_TOTAL = 6          # detections in both periods together, below which a stretch is "too few to judge"
+MIN_Z = 2.5            # |a - b| / sqrt(a + b)
+KX, KY = 107300.0, 110600.0  # metres per degree at Zambian latitudes (as thin_line)
+
+
+def sample(lines):
+    """Route lines [[lon, lat], ...] -> list of lines of (x, y, ux, uy) every STEP_M, unit heading included."""
+    out = []
+    for line in lines:
+        pts, prev = [], None
+        for lon, lat in ((c[0], c[1]) for c in line):
+            q = (lon * KX, lat * KY)
+            if prev is None:
+                prev = q
+                continue
+            dx, dy = q[0] - prev[0], q[1] - prev[1]
+            d = math.hypot(dx, dy)
+            if d < 5:  # standing still: wait until the car has moved
+                continue
+            n = max(1, math.ceil(d / STEP_M))
+            for k in range(n):
+                pts.append((prev[0] + dx * k / n, prev[1] + dy * k / n, dx / d, dy / d))
+            prev = q
+        if pts:
+            pts.append((prev[0], prev[1], pts[-1][2], pts[-1][3]))
+            out.append(pts)
+    return out
+
+
+class Index:
+    """Points with headings in RADIUS_M grid cells."""
+
+    def __init__(self):
+        self.g = defaultdict(list)
+
+    def add(self, p, tag=None):
+        self.g[int(p[0] // RADIUS_M), int(p[1] // RADIUS_M)].append(p if tag is None else (*p, tag))
+
+    def near(self, p):
+        """(distance², tag) of points within RADIUS_M heading the same way as p."""
+        cx, cy = int(p[0] // RADIUS_M), int(p[1] // RADIUS_M)
+        for i in (cx - 1, cx, cx + 1):
+            for j in (cy - 1, cy, cy + 1):
+                for q in self.g.get((i, j), ()):
+                    d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2
+                    if d <= RADIUS_M ** 2 and q[2] * p[2] + q[3] * p[3] >= COS_MIN:
+                        yield d, q[4] if len(q) > 4 else None
+
+    def covers(self, p):
+        return next(self.near(p), None) is not None
+
+
+class Run:
+    def __init__(self, job, detections, lines):
+        self.id = job["id"]
+        ts = sorted(d["timestamp"][:10] for d in detections if "T" in str(d["timestamp"]))
+        if not ts:  # a trip that found nothing still replaces older detections: take its date from the job
+            m = re.search(r"(20\d\d)-?(\d\d)-?(\d\d)", f"{job['id']} {job.get('created_at') or ''}")
+            ts = ["-".join(m.groups())] if m else [""]
+        self.start, self.end = ts[0], ts[-1]
+        self.lines = sample(lines)
+        self.index = Index()
+        for line in self.lines:
+            for p in line:
+                self.index.add(p)
+        # Heading of each detection: that of the nearest point of its own route
+        self.dets = []
+        for d in detections:
+            x, y = d["longitude"] * KX, d["latitude"] * KY
+            best = None
+            for i in range(int(x // RADIUS_M) - 1, int(x // RADIUS_M) + 2):
+                for j in range(int(y // RADIUS_M) - 1, int(y // RADIUS_M) + 2):
+                    for q in self.index.g.get((i, j), ()):
+                        dd = (q[0] - x) ** 2 + (q[1] - y) ** 2
+                        if best is None or dd < best[0]:
+                            best = (dd, q)
+            # no route nearby (stray position): zero heading, never matched, so never hidden or compared
+            ux, uy = (best[1][2], best[1][3]) if best else (0.0, 0.0)
+            self.dets.append((d["id"], (x, y, ux, uy)))
+
+
+def superseded(runs):
+    """{detection id: id of the newest later run that drove there}. runs in survey order, oldest first."""
+    out = {}
+    for i, r in enumerate(runs):
+        for did, p in r.dets:
+            for later in reversed(runs[i + 1:]):
+                if later.end > r.end and later.index.covers(p):
+                    out[did] = later.id
+                    break
+    return out
+
+
+def driven(runs, p):
+    """Did any of these runs drive past p in the same direction?"""
+    return any(r.index.covers(p) for r in runs)
+
+
+def verdict(a, b):
+    if a + b < MIN_TOTAL:
+        return "few"
+    if abs(a - b) / math.sqrt(a + b) < MIN_Z:
+        return "similar"
+    return "fewer" if b < a else "more"
+
+
+def compare(ra, rb, area=None):
+    """Compare two groups of runs (earlier, later). Returns stretches of road that both drove."""
+    olda, oldb = superseded(ra), superseded(rb)
+    # Walk the later period's routes, newest run first, and claim each piece of road once per direction
+    claimed, stretches = Index(), []
+
+    def close(cur):
+        if len(cur) > 1:
+            stretches.append(cur)
+
+    for r in reversed(rb):
+        for line in r.lines:
+            cur, length, fresh = [], 0.0, []
+            for p in line:
+                ok = driven(ra, p) and not claimed.covers(p)
+                if ok:
+                    if cur:
+                        length += math.hypot(p[0] - cur[-1][0], p[1] - cur[-1][1])
+                    cur.append(p)
+                    fresh.append((p, len(stretches)))
+                if cur and (not ok or length >= STRETCH_M):
+                    close(cur)
+                    # Claim a finished stretch only now, or its own points would block each other
+                    if len(cur) > 1:
+                        for q, n in fresh:
+                            claimed.add(q, n)
+                    # Start the next piece where this one ended, so the drawn lines join up
+                    cur, length, fresh = ([p], 0.0, []) if ok else ([], 0.0, [])
+            close(cur)
+            if len(cur) > 1:
+                for q, n in fresh:
+                    claimed.add(q, n)
+
+    def assign(rs, old, others):
+        got = defaultdict(list)
+        for r in rs:
+            for did, p in r.dets:
+                if did in old or not driven(others, p):
+                    continue
+                hit = min(claimed.near(p), default=None, key=lambda t: t[0])
+                if hit:
+                    got[hit[1]].append(did)
+        return got
+
+    da, db = assign(ra, olda, rb), assign(rb, oldb, ra)
+    out = []
+    for n, pts in enumerate(stretches):
+        m = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
+        mid = pts[len(pts) // 2]
+        a, b = da.get(n, []), db.get(n, [])
+        # Newest survey of each period on this stretch
+        when = [next(((r.start, r.end) for r in reversed(rs) if r.index.covers(mid)), None) for rs in (ra, rb)]
+        line = [[round(p[0] / KX, 5), round(p[1] / KY, 5)] for p in thin(pts)]
+        out.append({"line": line, "m": round(m), "a": a, "b": b, "verdict": verdict(len(a), len(b)),
+                    "dateA": when[0], "dateB": when[1],
+                    "area": area(mid[1] / KY, mid[0] / KX) if area else None})
+    return out
+
+
+def thin(pts, tol=25.0):
+    """Every point where the heading has turned or tol metres have passed (drawing only)."""
+    out = [pts[0]]
+    for p in pts[1:-1]:
+        q = out[-1]
+        if p[2] * q[2] + p[3] * q[3] < 0.995 or math.hypot(p[0] - q[0], p[1] - q[1]) >= 4 * tol:
+            out.append(p)
+    return out + [pts[-1]]
+
+
+def build(jobs, detections_by_job, tracks_by_job, area=None):
+    """Payload of GET /api/surveys. Periods are the calendar years in which footage was recorded."""
+    runs = sorted((Run(j, detections_by_job[j["id"]], tracks_by_job[j["id"]]) for j in jobs),
+                  key=lambda r: (r.end, r.start, r.id))
+    ids = [r.id for r in runs]
+    old = superseded(runs)
+    conf = {d["id"]: d["confidence"] for ds in detections_by_job.values() for d in ds}
+
+    def bands(keep):
+        n = [0, 0, 0]
+        for did, c in conf.items():
+            if keep(did):
+                n[2 if c >= 0.7 else 1 if c >= 0.5 else 0] += 1
+        return n
+
+    areas = defaultdict(lambda: [0, 0, 0])  # latest survey only, per ward, for the Statistics page
+    for ds in detections_by_job.values():
+        for d in ds:
+            if d["id"] not in old:
+                c = d["confidence"]
+                areas[tuple(d.get(k) for k in ("province", "district", "constituency", "ward"))][
+                    2 if c >= 0.7 else 1 if c >= 0.5 else 0] += 1
+
+    periods = defaultdict(list)
+    for r in runs:
+        periods[r.end[:4]].append(r)
+    names = sorted(p for p in periods if p)
+    pairs = {f"{a}-{b}": compare(periods[a], periods[b], area)
+             for i, a in enumerate(names) for b in names[i + 1:]}
+    return {"rule": {"radiusM": RADIUS_M, "stretchM": STRETCH_M, "minTotal": MIN_TOTAL, "minZ": MIN_Z},
+            "runs": [{"id": r.id, "start": r.start, "end": r.end} for r in runs],
+            "superseded": {k: ids.index(v) for k, v in old.items()},
+            "totals": {"all": bands(lambda d: True), "latest": bands(lambda d: d not in old)},
+            "latestAreas": [[*k, *v] for k, v in areas.items()], "periods": names, "pairs": pairs}

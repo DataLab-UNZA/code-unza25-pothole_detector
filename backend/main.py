@@ -257,3 +257,13 @@ def results_all(request: Request):
                 "detections": [_detection(j["id"], d) for j in jobs for d in db.get_detections(con, j["id"])],
                 "tracks": {j["id"]: [thin_line(l) for l in _track(j["id"])] for j in jobs}}
     return _json_response(request, "results-all", (_all_signature(jobs), make))
+
+
+@app.get("/api/surveys")
+def surveys(request: Request):
+    """Latest survey of each piece of road and period comparisons, worked out at publishing time by
+    build_surveys.py (never on request: the server is small)."""
+    f = db.DATA_DIR / "surveys.json"
+    if not f.exists():
+        raise HTTPException(404, "Run build_surveys.py first")
+    return _json_response(request, "surveys", (f.stat().st_mtime_ns, lambda: json.loads(f.read_text())))

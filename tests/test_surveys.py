@@ -1,0 +1,56 @@
+"""Latest-survey and comparison rules on a small invented road network (python -m pytest tests/test_surveys.py)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+from services.surveys import KX, KY, Run, compare, superseded, verdict
+
+P = lambda x, y: [28 + x / KX, -15 + y / KY]  # metres east and north of a corner
+SHARED, NORTH, SOUTH = [P(0, 0), P(1000, 0)], [P(1000, 0), P(1000, 1000), P(2000, 1000)], [P(1000, 0), P(2000, 0)]
+VIA_NORTH, VIA_SOUTH = SHARED + NORTH[1:], SHARED + SOUTH[1:]
+
+
+def run(name, day, line, spots):
+    dets = [{"id": f"{name}{i}", "longitude": P(*s)[0], "latitude": P(*s)[1], "timestamp": f"{day}T08:00:00",
+             "confidence": 0.5} for i, s in enumerate(spots)]
+    return Run({"id": name, "created_at": day}, dets, [line])
+
+
+def test_only_the_shared_road_is_replaced():
+    old = run("old", "2023-06-01", VIA_NORTH, [(500, 0), (1500, 1000)])
+    new = run("new", "2026-06-01", VIA_SOUTH, [])
+    assert superseded([old, new]) == {"old0": "new"}  # shared road: hidden although the new trip found nothing
+
+
+def test_opposite_direction_does_not_replace():
+    old = run("old", "2023-06-01", VIA_NORTH, [(500, 0)])
+    assert superseded([old, run("new", "2026-06-01", VIA_NORTH[::-1], [])]) == {}
+
+
+def test_crossing_a_road_does_not_replace():
+    old = run("old", "2023-06-01", VIA_NORTH, [(500, 0)])
+    assert superseded([old, run("new", "2026-06-01", [P(500, -500), P(500, 500)], [])]) == {}
+
+
+def test_newest_of_several_trips_wins():
+    a, b, c = (run(n, d, VIA_NORTH, [(500, 0)]) for n, d in (("a", "2023-06-01"), ("b", "2024-06-01"), ("c", "2026-06-01")))
+    assert superseded([a, b, c]) == {"a0": "c", "b0": "c"}
+
+
+def test_compare_uses_only_road_driven_in_both_periods_and_counts_it_once():
+    old = run("old", "2023-06-01", VIA_NORTH, [(100 + 40 * i, 0) for i in range(9)] + [(1500, 1000)])
+    new = [run("n1", "2026-06-01", VIA_SOUTH, [(200, 0)]), run("n2", "2026-07-01", VIA_SOUTH, [(1500, 0)])]
+    st = compare([old], new)
+    assert 900 <= sum(s["m"] for s in st) <= 1050  # the shared kilometre, once
+    assert sum(len(s["a"]) for s in st) == 9 and sum(len(s["b"]) for s in st) == 0
+    assert st[0]["verdict"] == "fewer" and st[0]["dateB"] == ("2026-07-01", "2026-07-01")
+
+
+def test_parallel_roads_are_not_pooled():
+    old = [run("o1", "2023-06-01", [P(0, 0), P(450, 0)], [(100, 0)]), run("o2", "2023-06-02", [P(0, 60), P(450, 60)], [(100, 60)])]
+    new = [run("n1", "2026-06-01", [P(0, 0), P(450, 0)], []), run("n2", "2026-06-02", [P(0, 60), P(450, 60)], [])]
+    assert sorted(len(s["a"]) for s in compare(old, new)) == [1, 1]
+
+
+def test_verdict_needs_enough_detections():
+    assert [verdict(3, 2), verdict(5, 5), verdict(8, 0), verdict(0, 8)] == ["few", "similar", "fewer", "more"]

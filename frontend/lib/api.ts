@@ -19,6 +19,7 @@ export interface PotholeDetection {
   gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
+  drivenAgain?: string | null; // last day of the newest later trip on this road; null = this is the latest survey
   recordedBy?: Contributor; // who filmed the footage (credited in the popup)
 }
 
@@ -53,6 +54,25 @@ export interface AllResults {
   tracks: Record<string, [number, number][][]>; // job id -> lines of [lon, lat]
 }
 
+/** GET /api/surveys (backend/services/surveys.py): repeat surveys, worked out when a run is published. */
+export type Verdict = "fewer" | "similar" | "more" | "few";
+export interface Stretch {
+  line: [number, number][]; m: number; // [lon, lat] and length in metres
+  a: string[]; b: string[]; // ids of the detections in the earlier and later period
+  verdict: Verdict;
+  dateA: [string, string] | null; dateB: [string, string] | null; // first and last day of the newest trip there
+  area: { province: string | null; district: string | null; constituency: string | null; ward: string | null } | null;
+}
+export interface Surveys {
+  rule: { radiusM: number; stretchM: number; minTotal: number; minZ: number };
+  runs: { id: string; start: string; end: string }[];
+  superseded: Record<string, number>; // detection id -> index in runs of the newest later trip on that road
+  totals: { all: [number, number, number]; latest: [number, number, number] }; // low, medium, high certainty
+  latestAreas: [string | null, string | null, string | null, string | null, number, number, number][]; // area, then low, medium, high
+  periods: string[];
+  pairs: Record<string, Stretch[]>; // "2023-2026"
+}
+
 export const PUBLIC_MODE = process.env.NEXT_PUBLIC_PUBLIC_MODE === "1";
 // Offline copy (GitHub Pages): the same app reads files written by backend/export_static.py instead of the API.
 export const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC === "1";
@@ -83,6 +103,7 @@ live.interceptors.request.use((cfg) => {
 const staticFile = (url: string) => {
   if (url === "/api/jobs") return "/data/jobs.json";
   if (url === "/api/results-all") return "/data/results-all.json";
+  if (url === "/api/surveys") return "/data/surveys.json";
   if (url === "/api/stats") return "/data/stats.json";
   if (url === "/api/representatives") return "/data/representatives.json";
   const m = url.match(/^\/api\/results\/([\w.-]+)$/);

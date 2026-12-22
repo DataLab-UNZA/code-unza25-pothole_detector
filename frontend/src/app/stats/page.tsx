@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api, recorderOf, type Job, type StatsSummary } from "@/lib/api";
+import { api, recorderOf, type Job, type StatsSummary, type Surveys } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
+import { PeriodSelect } from "@/components/ComparePanel";
+import { inStretchArea, kmOf, saveCsv, stretchCsv } from "@/lib/surveys";
 
 // Certainty levels are ordered, so one indigo ramp, dark = most certain (the map keeps its red/orange/yellow dots)
 const LEVELS = [
@@ -120,8 +122,75 @@ function Bars({ rows, onPick, stacked = true, max = 15, wide }: { rows: Row[]; o
   );
 }
 
+/** Latest survey beside all surveys, and what changed between two periods, for the areas inside the chosen one. */
+function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surveys; rows: Row[]; path: Path; level: Level; minConf: number }) {
+  const ps = surveys.periods;
+  const [pair, setPair] = useState<[string, string]>([ps[ps.length - 2], ps[ps.length - 1]]);
+  const latest = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const [province, district, constituency, ward, low, med, high] of surveys.latestAreas) {
+      if ((path.province && province !== path.province) || (path.district && district !== path.district) || (path.constituency && constituency !== path.constituency)) continue;
+      const n = (minConf > 0 ? 0 : low) + (minConf > 0.5 ? 0 : med) + high;
+      const k = { province, district, constituency, ward }[level] ?? "Outside mapped areas";
+      m.set(k, (m.get(k) ?? 0) + n);
+    }
+    return m;
+  }, [surveys, path, level, minConf]);
+  const st = useMemo(() => (surveys.pairs[pair.join("-")] ?? []).filter((x) => inStretchArea(x, path)), [surveys, pair, path]);
+  const change = useMemo(() => {
+    const names = [...new Set(st.map((x) => x.area?.[level] ?? "Outside mapped areas"))];
+    return names.map((name) => {
+      const xs = st.filter((x) => (x.area?.[level] ?? "Outside mapped areas") === name);
+      return { name, km: kmOf(xs), a: xs.reduce((n, x) => n + x.a.length, 0), b: xs.reduce((n, x) => n + x.b.length, 0),
+        fewer: xs.filter((x) => x.verdict === "fewer").length, more: xs.filter((x) => x.verdict === "more").length };
+    }).sort((x, y) => y.km - x.km);
+  }, [st, level]);
+  const total = rows.reduce((n, r) => n + r.total, 0), now = [...latest.values()].reduce((a, b) => a + b, 0);
+  const num = "px-2 py-2 text-right tabular-nums sm:px-3", th = "px-2 py-2 text-right font-medium sm:px-3";
+  const btn = "rounded-md border border-rule px-2.5 py-1 text-xs font-medium hover:bg-parchment";
+  return (
+    <>
+      <section className="mt-5 rounded-lg border border-rule bg-white shadow-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3">
+          <div className="min-w-0 flex-1 basis-60">
+            <h2 className="font-display text-base font-semibold">Latest survey of each road</h2>
+            <p className="mt-0.5 text-xs text-muted">{now.toLocaleString()} of {total.toLocaleString()} detections come from the most recent trip on their road. The others are on
+              roads driven again later in the same direction, so the same pothole may be counted in several trips.</p>
+          </div>
+          <button className={btn} onClick={() => { saveCsv(`road-condition-monitor-latest-survey-by-${level}.csv`, [[NAMES[level], "All surveys", "Latest survey"], ...rows.map((r) => [r.name, r.total, latest.get(r.name) ?? 0])]); trackEvent("Statistics", "CSV download", "latest survey"); }}>Download CSV</button>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-parchment/60 text-xs text-muted"><tr><th className="px-4 py-2 text-left font-medium">{NAMES[level]}</th><th className={th}>All surveys</th><th className={th}>Latest survey</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.name} className="border-t border-rule"><td className="px-4 py-2">{r.name}</td><td className={num}>{r.total.toLocaleString()}</td><td className={`${num} font-semibold`}>{(latest.get(r.name) ?? 0).toLocaleString()}</td></tr>)}</tbody>
+        </table>
+      </section>
+      <section className="mt-5 rounded-lg border border-rule bg-white shadow-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3">
+          <div className="min-w-0 flex-1 basis-60">
+            <h2 className="font-display text-base font-semibold">Change between two periods</h2>
+            <p className="mt-0.5 text-xs text-muted">Only road driven in both periods in the same direction, at any certainty. Fewer detections do not prove a repair:
+              the model misses most potholes, and light, speed and lane differ between trips.</p>
+          </div>
+          <PeriodSelect periods={ps} pair={pair} onChange={(p) => { setPair(p); trackEvent("Statistics", "Compare periods", p.join("-")); }} />
+          <Link className={btn} href={{ pathname: "/", query: { view: "compare", from: pair[0], to: pair[1], ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)) } }}>View on map</Link>
+          <button className={btn} disabled={!st.length} onClick={() => { stretchCsv(st, ...pair); trackEvent("Statistics", "CSV download", "comparison"); }}>Download CSV</button>
+        </div>
+        {change.length ? (
+          <div className="overflow-x-auto"><table className="w-full text-sm">
+            <thead className="bg-parchment/60 text-xs text-muted"><tr><th className="px-4 py-2 text-left font-medium">{NAMES[level]}</th><th className={th}>Road (km)</th>
+              <th className={th}>{pair[0]}</th><th className={th}>{pair[1]}</th><th className={th}>Stretches with fewer</th><th className={th}>Stretches with more</th></tr></thead>
+            <tbody>{change.map((r) => <tr key={r.name} className="border-t border-rule"><td className="px-4 py-2">{r.name}</td><td className={num}>{r.km.toFixed(1)}</td>
+              <td className={num}>{r.a}</td><td className={num}>{r.b}</td><td className={num}>{r.fewer}</td><td className={num}>{r.more}</td></tr>)}</tbody>
+          </table></div>
+        ) : <p className="px-4 py-3 text-sm text-muted">No road here was driven in both periods.</p>}
+      </section>
+    </>
+  );
+}
+
 export default function StatsPage() {
   const [data, setData] = useState<StatsSummary | null>(null);
+  const [surveys, setSurveys] = useState<Surveys | null>(null);
   const [error, setError] = useState("");
   const [jobId, setJobId] = useState("all");
   const [minConf, setMinConf] = useState(0.5);
@@ -129,6 +198,7 @@ export default function StatsPage() {
   useEffect(() => {
     trackEvent("Statistics", "Opened");
     api.get<StatsSummary>("/api/stats").then((r) => setData(r.data)).catch(() => setError("Could not load the statistics."));
+    api.get<Surveys>("/api/surveys").then((r) => setSurveys(r.data)).catch(() => {});  // section left out without it
   }, []);
 
   const level: Level = path.constituency ? "ward" : path.district ? "constituency" : path.province ? "district" : "province";
@@ -156,7 +226,7 @@ export default function StatsPage() {
   const mapHref = (extra: Record<string, string>) => ({ pathname: "/", query: { ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)), ...extra } });
 
   const csv = () => {
-    const head = [NAMES[level], "Potholes", "High (70%+)", "Medium (50-69%)", "Low (under 50%)", "Share (%)"];
+    const head = [NAMES[level], "Detections", "High (70%+)", "Medium (50-69%)", "Low (under 50%)", "Share (%)"];
     const lines = [head, ...rows.map((r) => [r.name, r.total, r.high, r.med, r.low, ((100 * r.total) / Math.max(1, total)).toFixed(1)])]
       .map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
     const a = document.createElement("a");
@@ -168,7 +238,7 @@ export default function StatsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
       <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Statistics</h1>
-      <p className="mt-1 text-sm text-muted">Potholes found in the dashcam footage, by area and by trip. Click a bar or a row to look inside an area.</p>
+      <p className="mt-1 text-sm text-muted">Potholes detected in the dashcam footage, by area and by trip. Click a bar or a row to look inside an area.</p>
 
       <div className="sticky top-14 z-[5] -mx-4 mt-4 flex flex-wrap items-end gap-3 border-b border-rule bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <label className="text-xs text-muted">Trip
@@ -198,25 +268,25 @@ export default function StatsPage() {
       {data && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile value={total} label="Potholes" />
-            <Tile value={rows.length} label={`${NAMES[level]}s with potholes`} />
+            <Tile value={total} label={jobId === "all" ? "Detections, all surveys" : "Detections"} />
+            <Tile value={rows.length} label={`${NAMES[level]}s with detections`} />
             <Tile value={`${total ? Math.round((100 * high) / total) : 0}%`} label="High certainty (70%+)" />
-            <Tile value={byTrip.length} label="Trips with potholes here" />
+            <Tile value={byTrip.length} label="Trips with detections here" />
           </div>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-[3fr_2fr]">
             <section className="rounded-lg border border-rule bg-white p-4 shadow-card">
               <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <h2 className="font-display text-base font-semibold">Potholes by {NAMES[level].toLowerCase()}</h2>
+                <h2 className="font-display text-base font-semibold">Detections by {NAMES[level].toLowerCase()}</h2>
                 <div className="ml-auto flex flex-wrap gap-3 text-xs text-muted" aria-label="Legend">
                   {LEVELS.map((l) => <span key={l.key} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: l.colour }} />{l.label}</span>)}
                 </div>
               </div>
-              {rows.length ? <Bars rows={rows} onPick={level === "ward" ? undefined : drill} /> : <p className="text-sm text-muted">No potholes for this choice.</p>}
+              {rows.length ? <Bars rows={rows} onPick={level === "ward" ? undefined : drill} /> : <p className="text-sm text-muted">No detections for this choice.</p>}
             </section>
             <section className="rounded-lg border border-rule bg-white p-4 shadow-card">
-              <h2 className="mb-3 font-display text-base font-semibold">Potholes by trip</h2>
-              {byTrip.length ? <Bars rows={byTrip} stacked={false} wide /> : <p className="text-sm text-muted">No potholes for this choice.</p>}
+              <h2 className="mb-3 font-display text-base font-semibold">Detections by trip</h2>
+              {byTrip.length ? <Bars rows={byTrip} stacked={false} wide /> : <p className="text-sm text-muted">No detections for this choice.</p>}
               <p className="mt-3 text-xs text-muted">Trips differ in length and road type, so counts are not a ranking of roads.
                 Footage by {[...new Set(jobs.map((j) => recorderOf(j).name))].join(", ")}.</p>
               {gapsOf(jobId === "all" ? jobs : jobs.filter((j) => j.id === jobId)).map((g) => (
@@ -229,13 +299,13 @@ export default function StatsPage() {
 
           <section className="mt-5 rounded-lg border border-rule bg-white shadow-card">
             <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3">
-              <h2 className="font-display text-base font-semibold">Table: potholes by {NAMES[level].toLowerCase()}</h2>
+              <h2 className="font-display text-base font-semibold">Table: detections by {NAMES[level].toLowerCase()}</h2>
               <button onClick={csv} className="ml-auto rounded-md border border-rule px-2.5 py-1 text-xs font-medium hover:bg-parchment">Download CSV</button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <thead className="bg-parchment/60 text-left text-xs text-muted">
-                  <tr><th className="px-4 py-2 font-medium">{NAMES[level]}</th><th className="px-3 py-2 text-right font-medium">Potholes</th>
+                  <tr><th className="px-4 py-2 font-medium">{NAMES[level]}</th><th className="px-3 py-2 text-right font-medium">Detections</th>
                     {LEVELS.map((l) => <th key={l.key} className="px-3 py-2 text-right font-medium">{l.label}</th>)}
                     <th className="px-3 py-2 text-right font-medium">Share</th><th className="px-4 py-2" /></tr>
                 </thead>
@@ -258,6 +328,7 @@ export default function StatsPage() {
               </table>
             </div>
           </section>
+          {jobId === "all" && surveys && surveys.periods.length > 1 && <RepeatSurveys surveys={surveys} rows={rows} path={path} level={level} minConf={minConf} />}
           <section className="mt-5 rounded-lg border border-rule bg-white shadow-card">
             {(() => {
               const fs = footageOf(jobId === "all" ? jobs : jobs.filter((j) => j.id === jobId));
@@ -294,7 +365,7 @@ export default function StatsPage() {
               </>);
             })()}
           </section>
-          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes.</p>
+          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes; a pothole passed on several trips is counted once for each.</p>
         </>
       )}
     </div>

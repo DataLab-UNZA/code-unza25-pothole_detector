@@ -65,6 +65,19 @@ export default function About() {
         Separately, student annotators marked potholes by hand on 1,124 sample frames in a labelling tool; these are
         used to measure how often the model is right, for the research paper.
       </p>
+      <h2 className="font-display text-xl font-semibold">Roads driven more than once</h2>
+      <p>
+        Many roads were driven on several trips. <b>Latest survey</b>, the map&apos;s starting view, shows each road as its most
+        recent trip found it. The rule works road by road, not trip by trip: a detection is hidden only when a later trip
+        passed within 20 metres of it in the same direction, so trips that share only part of a route are handled
+        correctly. If the later trip detected nothing there, the older marker is still hidden. <b>All surveys</b> shows every trip.
+      </p>
+      <p>
+        <b>Compare periods</b> sets two years side by side on road driven in both, in stretches of up to 500 metres that
+        follow the road. A stretch is marked &ldquo;fewer detected&rdquo; or &ldquo;more detected&rdquo; only when the difference is larger than
+        trips made weeks apart usually show. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
+        potholes, so a missing detection is a place to check, not proof that a road was fixed.
+      </p>
       <h2 className="font-display text-xl font-semibold">Footage</h2>
       <p>
         All dashcam footage on the map so far was recorded by Lighton Phiri while driving on Zambian roads. Each
@@ -79,7 +92,7 @@ export default function About() {
         Visits are counted with Matomo, run by the DataLab Research Group on its own server (no third parties). It
         sets no cookies, respects your browser&apos;s &ldquo;Do Not Track&rdquo; setting and stores IP addresses
         shortened, so visitors cannot be identified. It records the pages opened and a few actions (opening a
-        Google Maps link, using an area link in a popup, downloading the statistics as CSV) to show how the map is
+        Google Maps link, using an area link in a popup, switching survey view, downloading figures as CSV) to show how the map is
         used. See the <a className="text-accent underline" href="https://datalab.unza.zm/privacy">DataLab privacy page</a>.
       </p>
       <h2 className="font-display text-xl font-semibold">Credits</h2>
@@ -91,7 +104,7 @@ export default function About() {
         <a className="text-rust underline" href="https://github.com/DataLab-UNZA/code-unza25-pothole_detector">GitHub</a>.
       </p>
       <p className="text-sm text-muted">
-        Base maps © OpenStreetMap contributors and Esri. Pothole model: Samdutse/pothole-yolov8 (Hugging Face). Ward and constituency boundaries (2016–2021):{" "}
+        Base maps © OpenStreetMap contributors and Esri. Pothole model: Samdutse/pothole-yolov8 (YOLOv8s, Hugging Face). Ward and constituency boundaries (2016–2021):{" "}
         <a className="underline" href="https://doi.org/10.34740/kaggle/dsv/18483094">Zambia Electoral Geospatial Dataset</a>, DataLab Research Group (CC BY 4.0).
       </p>
     </div>

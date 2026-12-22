@@ -495,3 +495,22 @@ The five 2023 folders left out in §30 were listed read-only (listing and ffprob
   - **D91, merging:** 15 m within one run only, none across runs, so a pothole passed on several runs appears once for each. Totals are "detections", not "potholes".
   - **D92, shares:** the paper's "positioned" share excludes interpolation (`keyframes_with_gps / keyframes_processed`), as does the summary card "Frames with a GPS position"; "located on the map" in the Footage processed table includes it.
   - **D93, totals:** arXiv v1 reports all-survey totals (26 runs, 17,674 detections); the "latest survey" and "compare periods" views are future work there. A journal version would report both. Published statistics must not change for v1.
+- **Design** (agreed with Lighton, December 22, 2026). Similar tools report on short road sections and keep "latest" and "all" as separate layers (Vaisala RoadAI: 10 m segments; Mapillary map styles; Montreal 2010/2015 pavement slider), none on single defects.
+- **Latest survey (default map view):** the unit is a place on the road, never a whole trip. A detection is hidden only when a later run drove within 20 m of it in the same direction (within 60°), whether or not that run detected anything. Trips that share only part of a route are therefore handled road by road, crossing a road does not count as driving it, and each direction is replaced only by a later drive in that direction. Runs are ordered by their last day; within a run, the 15 m merge applies and nothing is replaced. Result: 13,065 of 17,674 detections (6,511 of 8,682 at 50% or more).
+- **Why same direction:** same road and direction driven again within 45 days: 36% of detections found again within 15 m (nearby random points on the route: 24%); opposite direction only: about 20%, no better than chance.
+- **All surveys** (`?view=all`) is the earlier behaviour. A single trip is shown in full, as before.
+- **Compare periods** (`?view=compare&from=2024&to=2026`): periods are the calendar years of the footage. Road driven in both periods in the same direction is cut into stretches of up to 500 m that follow the route (not grid squares, so parallel roads are never pooled). Counts use the latest survey within each period and all stored detections (0.40 and above). Verdict: under 6 detections in the two periods together "too few to judge"; |a − b| / √(a + b) of 2.5 or more "fewer/more detected"; otherwise "similar". Never "repaired".
+- **Check of the rule:** four pairs of surveys made weeks apart: 6 of 132 judged stretches flagged (about 1 in 20). Period pairs:
+
+  | Periods | Road in both | Earlier → later detections | Fewer | More | Similar | Too few |
+  |---|---|---|---|---|---|---|
+  | 2023 and 2024 | 159 km | 623 → 796 | 2 | 8 | 61 | 616 |
+  | 2023 and 2026 | 157 km | 729 → 448 | 7 | 1 | 58 | 676 |
+  | 2024 and 2026 | 197 km | 922 → 390 | 15 | 1 | 51 | 1,241 |
+
+  Kilometres count each driving direction separately.
+- **Limits:** a GPS error over 20 m can leave an old marker showing; two same-direction roads under 20 m apart can be confused; season, light and frame rate (2 keyframes per second in 2023 and 2024, 1 in 2026) differ between periods, so part of any fall to 2026 may come from the footage and not the road.
+- **Code:** `backend/services/surveys.py` (rules, pure Python), `backend/build_surveys.py` (writes `data/surveys.json`; run by `deploy/publish_run.sh` after each import), `GET /api/surveys`, `export_static.py` (same file for the offline copy), `frontend/components/ComparePanel.tsx`, `frontend/lib/surveys.ts`. Tests: `python -m pytest tests/test_surveys.py`. After removing or re-importing a run by hand, run `build_surveys.py` again.
+- **Statistics page:** published totals unchanged (`/api/stats` is byte-identical); new tables "Latest survey of each road" and "Change between two periods", each with a CSV download. Counts are now labelled "detections" (D91).
+- **Map behaviour:** moving the certainty slider or switching view no longer moves the map; on phones, tapping a list entry now goes to that place (the map used to reframe over it).
+- **Frontend build** `rcm-out-potholeapp26-23.tgz`; offline copy rebuilt with the same 26 runs (order in §31).
