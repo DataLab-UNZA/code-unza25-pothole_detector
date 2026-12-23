@@ -5,12 +5,12 @@ const steps = [
   ["4", "Detection", "A YOLOv8 model trained on potholes scans each frame (kept at 40% confidence or more)."],
   ["5", "Merge", "Detections of the same pothole within 15 m in one trip become one marker, with a close-up photo."],
   ["6", "Areas", "Each marker is given its province, district, constituency and ward (2016–2021 boundaries)."],
-  ["7", "Publish", "Checked runs are copied to the DataLab server and appear on this map."],
+  ["7", "Publish", "Number plates and faces found in the photos are blurred; checked runs are copied to the DataLab server and appear on this map."],
 ];
 
 /** Where each part runs: the model runs before publishing, so the website only serves stored results. */
 const tiers = [
-  { title: "Processing (laptop, offline)", items: ["Dashcam clips (read only)", "Keyframes + OCR of the GPS overlay", "Pothole model (YOLOv8, ONNX Runtime)", "Job: detections, route, statistics, crops"] },
+  { title: "Processing (commodity computer, offline)", items: ["Dashcam clips (read only)", "Keyframes + OCR of the GPS overlay", "Pothole model (YOLOv8, ONNX Runtime)", "Job: detections, route, statistics, crops"] },
   { title: "DataLab server", items: ["Import into a SQLite database", "Web service (FastAPI): read-only JSON API", "Apache: serves this site and forwards /api"] },
   { title: "Your browser", items: ["This web app (Next.js, Leaflet map)", "Asks the API for trips, potholes and statistics", "Offline copy: same app with the data as files (GitHub Pages)"] },
 ];
@@ -25,6 +25,14 @@ function Tier({ title, items }: { title: string; items: string[] }) {
     </div>
   );
 }
+/** draw.io diagrams made for the research paper (paper repository, figures/drawio/). */
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const diagrams = [
+  ["architecture", 973, 756, "Architecture", "The commodity computer that processes the footage, the DataLab server, public access, and the separate branch used to measure the model."],
+  ["pipeline", 986, 356, "Processing steps", "From a dashcam clip to a marker on the map."],
+  ["interaction-sequence", 1066, 756, "What happens when you use the map", "The requests between your browser, the server and the map services."],
+] as const;
+
 const Arrow = ({ label }: { label: string }) => (
   <div className="flex shrink-0 flex-col items-center justify-center px-1 py-1 text-center text-xs text-muted sm:w-20">
     <span className="text-xl leading-none text-rust" aria-hidden><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>
@@ -54,9 +62,9 @@ export default function About() {
       </ol>
       <h2 className="font-display text-xl font-semibold">How the parts fit together</h2>
       <p>
-        The pothole model does not run when you open this page. Footage is processed in advance on a laptop; the
+        The pothole model does not run when you open this page. Footage is processed in advance on a commodity computer; the
         finished runs are published to the DataLab server, whose web service (API) hands the stored results to this
-        app as JSON. This keeps the site fast and cheap to run, and means full video frames never leave the laptop.
+        app as JSON. This keeps the site fast and cheap to run, and means full video frames are not published.
       </p>
       <div className="flex flex-col items-stretch sm:flex-row">
         <Tier {...tiers[0]} /><Arrow label="publish (SSH)" /><Tier {...tiers[1]} /><Arrow label="HTTPS / JSON" /><Tier {...tiers[2]} />
@@ -65,6 +73,18 @@ export default function About() {
         Separately, student annotators marked potholes by hand on 1,124 sample frames in a labelling tool; these are
         used to measure how often the model is right, for the research paper.
       </p>
+      <h3 className="font-bold">Detailed diagrams</h3>
+      <div className="space-y-5">
+        {diagrams.map(([f, w, h, t, d]) => (
+          <figure key={f} className="rounded-xl border border-rule bg-white p-3 shadow-card">
+            <a href={`${base}/diagrams/${f}.svg`} target="_blank" rel="noopener">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${base}/diagrams/${f}.svg`} width={w} height={h} alt={`${t}: ${d}`} loading="lazy" className="h-auto w-full" />
+            </a>
+            <figcaption className="mt-2 text-sm text-muted"><b>{t}.</b> {d} Select the diagram to open it full size.</figcaption>
+          </figure>
+        ))}
+      </div>
       <h2 className="font-display text-xl font-semibold">Roads driven more than once</h2>
       <p>
         Many roads were driven on several trips. <b>Latest survey</b>, the map&apos;s starting view, shows each road as its most
@@ -87,8 +107,15 @@ export default function About() {
       </p>
       <h2 className="font-display text-xl font-semibold">Privacy</h2>
       <p>
-        Only close-up crops of the road surface around each detection are published. Full video frames, which may
-        show people or number plates, are not made public.
+        Only close-up photos cut out around each detection are published. Full video frames are not made public. Most
+        photos show just the road, but some detections are large or wrong, so a photo can also show vehicles, people
+        passing by or part of the street. Number plates and faces are blurred where we found them: every photo was
+        checked by software and the results were reviewed by eye.
+      </p>
+      <p>
+        A small plate or face may still have been missed. If you see one, or want a photo removed, write to{" "}
+        <a className="text-accent underline" href="mailto:lighton.phiri@unza.ac.zm?subject=Road%20Condition%20Monitor%20photo">lighton.phiri@unza.ac.zm</a>{" "}
+        with the place and date shown in the popup.
       </p>
       <p>
         Visits are counted with Matomo, run by the DataLab Research Group on its own server (no third parties). It

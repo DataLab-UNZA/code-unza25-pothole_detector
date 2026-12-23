@@ -1,0 +1,2 @@
+# /etc/cron.d/potholes-backup: 03:07 server time (05:07 Lusaka), after the website and labelling backups
+7 3 * * * root /usr/local/sbin/potholes-backup.sh >> /var/log/potholes-backup.log 2>&1 || echo "$(date -Is) FAILED" >> /var/log/potholes-backup.log

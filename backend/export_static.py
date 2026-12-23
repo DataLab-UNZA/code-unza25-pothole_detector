@@ -4,7 +4,8 @@
 
 The offline copy is the same Next.js app as the live one, built with NEXT_PUBLIC_STATIC=1: instead of the
 API it reads docs/data/*.json, written here in exactly the shape the API returns (see main.py).
-Only close-up crops and GeoJSON are published (no videos, no full frames), as on the live public site.
+Only close-up crops and GeoJSON are published (no videos, no full frames), with number plates and
+faces blurred where found, as on the live public site.
 """
 import argparse
 import json
@@ -40,6 +41,8 @@ def detection(job_id, p):  # as main._detection in public mode
 jobs, dets, tracks, boxes = [], {}, {}, {}  # boxes: for the comparison rules, not part of the API answers
 for job in a.jobs:
     src, dst = db.JOBS_DIR / job, data / job
+    if not (src / "plates.json").exists():
+        raise SystemExit(f"{job}: number plates not checked yet. Run: python blur_plates.py find data/jobs/{job}")
     stats = json.loads((src / "stats.json").read_text())
     gj = json.loads((src / "detections.geojson").read_text())
     (dst / "crops").mkdir(parents=True)
@@ -48,7 +51,8 @@ for job in a.jobs:
         p.pop("frame_image_path", None)  # private
         p.update(lookup(p["latitude"], p["longitude"]))
         if p.get("crop_image_path"):
-            shutil.copy2(src / p["crop_image_path"], dst / "crops" / f"{p['id']}.jpg")
+            blurred = src / "blurred" / f"{p['id']}.jpg"  # number plates and faces blurred: blur_plates.py
+            shutil.copy2(blurred if blurred.exists() else src / p["crop_image_path"], dst / "crops" / f"{p['id']}.jpg")
     (dst / "detections.geojson").write_text(json.dumps(gj))
     feats = json.loads((src / "track.geojson").read_text()).get("features", [])
     tracks[job] = [ln for f in feats if f.get("geometry") for ln in clean_lines(f["geometry"]["coordinates"])]

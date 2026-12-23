@@ -1,7 +1,7 @@
 """OCR, region assignment and detector pre-labelling for the evaluation set (session 02, December 4, 2026).
 Resumable: appends one row per frame to datasets/evalset/db-potholepaper26-evalset-prelabels.csv and skips
 frames already there. Run from the repository root:  python3 datasets/scripts-potholepaper26-prelabel_evaluation_frames.py [max_seconds]
-Uses the app's own code (submodule code/pothole_detector, c2afd8d): gps_parser.read_overlay and PotholeDetector (ONNX)."""
+Uses the app's own code (submodule code/pothole_detector, d03852b): gps_parser.read_overlay and PotholeDetector (ONNX)."""
 import csv, json, os, sys, time
 import cv2
 sys.path.insert(0, 'code/pothole_detector/backend')

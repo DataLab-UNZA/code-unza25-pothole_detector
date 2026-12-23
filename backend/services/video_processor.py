@@ -25,7 +25,7 @@ DEFAULTS = dict(frame_interval=30, max_keyframes=300, conf=0.4, thumb_width=960)
 
 
 def _crop(annotated, bbox, pad=0.6, min_side=220, out_w=360):
-    """Crop around one detection (road surface only) for public display: full frames stay private."""
+    """Crop around one detection for public display: full frames stay private. It can show vehicles, so blur_plates.py runs before publishing."""
     h, w = annotated.shape[:2]
     x1, y1, x2, y2 = bbox
     bw, bh = x2 - x1, y2 - y1
