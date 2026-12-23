@@ -6,6 +6,8 @@ The offline copy is the same Next.js app as the live one, built with NEXT_PUBLIC
 API it reads docs/data/*.json, written here in exactly the shape the API returns (see main.py).
 Only close-up crops and GeoJSON are published (no videos, no full frames), with number plates and
 faces blurred where found, as on the live public site.
+
+  python export_static.py --refresh   # rules or areas changed, same runs: rewrites the data files from docs/data itself
 """
 import argparse
 import json
@@ -14,18 +16,23 @@ from pathlib import Path
 
 from services import db
 from services.admin_areas import lookup
+from services.downloads import detections_csv, tag_geojson
 from services.exporter import clean_lines, thin_line
+from services.surveys import build, split
 
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARIES = Path(__file__).parent / "boundaries"
 ap = argparse.ArgumentParser()
-ap.add_argument("jobs", nargs="+")
+ap.add_argument("jobs", nargs="*")
+ap.add_argument("--refresh", action="store_true")
 ap.add_argument("--out", default=str(ROOT / "docs"))
 a = ap.parse_args()
 data = Path(a.out) / "data"
-if data.exists():
+if bool(a.jobs) == a.refresh:
+    ap.error("give the job ids, or --refresh alone")
+if data.exists() and not a.refresh:
     shutil.rmtree(data)
-(data / "results").mkdir(parents=True)
+(data / "results").mkdir(parents=True, exist_ok=True)
 
 
 def detection(job_id, p):  # as main._detection in public mode
@@ -38,7 +45,15 @@ def detection(job_id, p):  # as main._detection in public mode
             **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
 
 
-jobs, dets, tracks, boxes = [], {}, {}, {}  # boxes: for the comparison rules, not part of the API answers
+jobs, dets, tracks, stored = [], {}, {}, {}  # stored: with boxes, for the rules; not part of the API answers
+if a.refresh:  # photos, routes and detections as exported before; only the files worked out from them are new
+    jobs = json.loads((data / "jobs.json").read_text())
+    for j in jobs:
+        gj = json.loads((data / j["id"] / "detections.geojson").read_text())
+        (data / j["id"] / "detections.geojson").write_text(json.dumps(tag_geojson(gj)))
+        stored[j["id"]] = [f["properties"] for f in gj["features"]]
+        dets[j["id"]] = [detection(j["id"], p) for p in stored[j["id"]]]
+        tracks[j["id"]] = json.loads((data / "results" / f"{j['id']}.json").read_text())["tracks"]
 for job in a.jobs:
     src, dst = db.JOBS_DIR / job, data / job
     if not (src / "plates.json").exists():
@@ -53,34 +68,39 @@ for job in a.jobs:
         if p.get("crop_image_path"):
             blurred = src / "blurred" / f"{p['id']}.jpg"  # number plates and faces blurred: blur_plates.py
             shutil.copy2(blurred if blurred.exists() else src / p["crop_image_path"], dst / "crops" / f"{p['id']}.jpg")
-    (dst / "detections.geojson").write_text(json.dumps(gj))
+    (dst / "detections.geojson").write_text(json.dumps(tag_geojson(gj)))
     feats = json.loads((src / "track.geojson").read_text()).get("features", [])
     tracks[job] = [ln for f in feats if f.get("geometry") for ln in clean_lines(f["geometry"]["coordinates"])]
     dets[job] = [detection(job, f["properties"]) for f in gj["features"]]
-    boxes.update((f["properties"]["id"], f["properties"].get("bbox")) for f in gj["features"])
+    stored[job] = [f["properties"] for f in gj["features"]]
     ts = sorted(d["timestamp"] for d in dets[job])
     jobs.append({"id": job, "filename": stats.get("video", job), "created_at": ts[0] if ts else "",
                  "status": "done", "progress": 100, "message": "", "stats": stats})
 jobs.sort(key=lambda j: j["created_at"], reverse=True)
+# Boxes that are almost never a pothole are left out here and kept, with the rule, in the two downloads (HOWTO §36)
+parts = {k: split(ds) for k, ds in stored.items()}
+hidden = {k: v[1] for k, v in parts.items()}
+keep = {d["id"] for v in parts.values() for d in v[0]}
+shown = {k: [d for d in ds if d["id"] in keep] for k, ds in dets.items()}
+(data / "detections.csv").write_text(detections_csv((j["id"], stored[j["id"]]) for j in jobs))
 for j in jobs:
     base = f"/data/{j['id']}"
     (data / "results" / f"{j['id']}.json").write_text(json.dumps({
-        "job": j, "detections": dets[j["id"]], "tracks": tracks[j["id"]],
+        "job": j, "detections": shown[j["id"]], "hidden": {j["id"]: hidden[j["id"]]}, "tracks": tracks[j["id"]],
         "mapUrl": "", "geojsonUrl": f"{base}/detections.geojson"}))
 (data / "jobs.json").write_text(json.dumps(jobs))
 (data / "results-all.json").write_text(json.dumps({
-    "jobs": jobs, "detections": [d for j in jobs for d in dets[j["id"]]],
+    "jobs": jobs, "hidden": hidden, "detections": [d for j in jobs for d in shown[j["id"]]],
     "tracks": {k: [thin_line(l) for l in v] for k, v in tracks.items()}}, separators=(",", ":")))
 # Same as GET /api/stats
 from stats_summary import summarise
-(data / "stats.json").write_text(json.dumps(summarise(jobs, dets), separators=(",", ":")))
+(data / "stats.json").write_text(json.dumps(summarise(jobs, shown, hidden), separators=(",", ":")))
 # Same as GET /api/surveys
-from services.surveys import build
-with_boxes = {j: [{**d, "bbox": boxes[d["id"]]} for d in ds] for j, ds in dets.items()}
+with_boxes = {j: [{**d, "bbox": p.get("bbox")} for d, p in zip(ds, stored[j])] for j, ds in dets.items()}
 (data / "surveys.json").write_text(json.dumps(build(jobs, with_boxes, tracks, lookup), separators=(",", ":")))
 # Same as GET /api/representatives
 rep = json.loads((BOUNDARIES / "leaders_2026_matched.json").read_text())
 c = json.loads((BOUNDARIES / "councillors_2026_matched.json").read_text())
 rep.update(wards=c["wards"], ward_source=c["source"], ward_councils=c["councils"])
 (data / "representatives.json").write_text(json.dumps(rep))
-print(f"Exported {len(jobs)} run(s), {sum(len(v) for v in dets.values())} detections to {data}")
+print(f"Exported {len(jobs)} run(s), {sum(len(v) for v in shown.values())} detections shown, {sum(map(sum, hidden.values()))} hidden, to {data}")

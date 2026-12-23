@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
-import { BASE_PATH, PUBLIC_MODE, STATIC_MODE, api, assetUrl, confColour, dateOf, recorderOf, type AllResults, type Job, type PotholeDetection, type Results, type Stretch, type Surveys } from "@/lib/api";
+import { BASE_PATH, PUBLIC_MODE, STATIC_MODE, api, assetUrl, confColour, dateOf, detectionsCsvUrl, hiddenTotal, recorderOf, type AllResults, type Job, type PotholeDetection, type Results, type Stretch, type Surveys } from "@/lib/api";
 import Hotspots from "@/components/Hotspots";
 import MapSidebar from "@/components/MapSidebar";
 import AreaFilter, { inArea, type Area } from "@/components/AreaFilter";
@@ -81,6 +81,7 @@ interface View {
   tracks: [number, number][][];
   jobs: Job[]; // runs included
   geojsonUrl?: string;
+  hidden: number; // detections left out because the box is almost never a pothole
 }
 
 /** Trips in footage order (date in the job id, e.g. lusaka-20260620), newest first, so the
@@ -200,14 +201,14 @@ function ResultsView() {
           setPair((p) => p ?? (a && b && survey.pairs[`${a}-${b}`] ? [a, b] : survey.periods.slice(-2) as [string, string]));
         }
         const byId = Object.fromEntries(r.jobs.map((j) => [j.id, j]));
-        setData({ jobs: r.jobs, tracks: Object.values(r.tracks).flat(1),
+        setData({ jobs: r.jobs, hidden: hiddenTotal(r.hidden), tracks: Object.values(r.tracks).flat(1),
           detections: r.detections.map((d) => ({ ...d, drivenAgain: survey ? (d.id in old ? survey.runs[old[d.id]].end : null) : undefined, jobTitle: d.jobId ? byId[d.jobId]?.filename : undefined,
             recordedBy: recorderOf(d.jobId ? byId[d.jobId] : undefined) })) });
         setMinConf(r.jobs.length ? floor(r.jobs) : 0);
       }).catch(() => setError("Could not load results."));
     } else {
       api.get<Results>(`/api/results/${jobId}`).then(({ data: r }) => {
-        setData({ jobs: [r.job], tracks: r.tracks, geojsonUrl: r.geojsonUrl,
+        setData({ jobs: [r.job], hidden: hiddenTotal(r.hidden), tracks: r.tracks, geojsonUrl: r.geojsonUrl,
           detections: r.detections.map((d) => ({ ...d, recordedBy: recorderOf(r.job) })) });
         setMinConf(floor([r.job]));
       }).catch(() => setError("Could not load results."));
@@ -336,6 +337,9 @@ function ResultsView() {
               {all && surveys && <p className="mt-2 text-[11px] leading-snug text-muted">{view === "latest"
                 ? "Each road shows its most recent trip. An older detection is hidden once a later trip drove the same road in the same direction, even if that trip detected nothing there."
                 : "Every trip is shown, so a road driven several times has several sets of markers."}</p>}
+              {data.hidden > 0 && <p className="mt-2 text-[11px] leading-snug text-muted"><b className="text-ink">{data.hidden.toLocaleString()}</b> {data.hidden === 1 ? "detection" : "detections"} from {all ? "all trips" : "this trip"} {data.hidden === 1 ? "is" : "are"} hidden,
+                because such boxes are almost never potholes: part of the car, scenery, or above the road. <Link className="text-accent underline" href="/about#hidden">How this works</Link>{" · "}<a
+                className="text-accent underline" href={detectionsCsvUrl} onClick={() => trackEvent("Map", "Detections CSV")}>Download every detection (CSV)</a></p>}
               {hot && (
                 <div className="mt-3 rounded-lg border border-rule bg-white p-2.5 shadow-card">
                   <div className="mb-1.5 flex items-center text-[11px] font-semibold uppercase tracking-wider text-muted">

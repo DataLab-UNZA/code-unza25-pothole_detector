@@ -240,6 +240,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                   {d.speedKmh != null && <tr><td>Vehicle speed</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.speedKmh} km/h</td></tr>}
                 </tbody>
               </table>
+              <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>This marker may cover more than one pothole.</div>
             </Popup>
           </CircleMarker>
         );

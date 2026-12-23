@@ -32,5 +32,5 @@ if __name__ == "__main__":
     tmp = PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":")))
     os.replace(tmp, PATH)
-    print(f"Surveys: {len(jobs)} runs, {sum(out['totals']['latest'])} of {sum(out['totals']['all'])} detections are the latest "
-          f"for their road; periods {', '.join(out['periods'])} ({time.time() - t:.0f} s)")
+    print(f"Surveys: {len(jobs)} runs, {sum(out['totals']['latest'])} of {sum(out['totals']['all'])} shown detections are the latest "
+          f"for their road, {sum(out['totals']['hidden'])} hidden; periods {', '.join(out['periods'])} ({time.time() - t:.0f} s)")

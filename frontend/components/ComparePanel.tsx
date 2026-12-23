@@ -44,7 +44,7 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
         {(ja !== a || jb !== b) && <p className="mt-2 text-[11px] leading-snug text-muted">The {ja !== a ? pair[0] : pair[1]} footage was read at more frames
           per second, which finds more. At the same rate the totals would be about <b className="text-ink">{ja}</b> and <b className="text-ink">{jb}</b>; the results below allow for this.</p>}
         {leftOut(stretches) > 0 && <p className="mt-2 text-[11px] leading-snug text-muted">Not counted: <b className="text-ink">{leftOut(stretches)}</b> detections that
-          cannot be potholes, because the box is on the car itself (same place on the screen again and again) or covers more than a tenth of the picture.</p>}
+          are almost never potholes, because the box is on the car itself (same place on the screen again and again), covers more than a tenth of the picture, or is above the road.</p>}
         <ul className="mt-3 space-y-1 text-sm">
           {(["fewer", "more", "similar", "dark", "few"] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">
@@ -57,9 +57,9 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
         <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950">
           <summary className="cursor-pointer font-semibold">Fewer detected does not mean repaired</summary>
           <p className="mt-1.5">The model misses most potholes: in our test it found 8 of 201 at the setting used here. Light, speed, lane and
-            camera also differ between trips. When we compared trips made only weeks apart, about 1 in 20 of the judged stretches
-            still showed a change. In December 2026 we looked at the photos of all 9 stretches flagged across the three pairs of years:
-            none showed a real change in the road. Most boxes were on kerbs, other cars, street lamps, road markings, spots on the
+            camera also differ between trips. When we compared trips made only weeks apart, about 1 in 25 of the judged stretches
+            still showed a change. In December 2026 we looked at the photos of every stretch flagged across the three pairs of years:
+            none showed a real change in the road. Most boxes were on kerbs, other cars, road markings, spots on the
             windscreen and slots in a wall. Use this list to decide where to look, not as proof of a repair.</p>
         </details>
       </section>

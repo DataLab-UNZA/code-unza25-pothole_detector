@@ -28,7 +28,7 @@ export const flagged = (st: Stretch[]) => st.filter((s) => s.verdict === "fewer"
   .sort((x, y) => Math.abs(y.adjA - y.adjB) - Math.abs(x.adjA - x.adjB));
 /** Totals adjusted to the same frame rate (see backend/services/surveys.py), as [earlier, later]. */
 export const adjusted = (st: Stretch[]): [number, number] => [Math.round(st.reduce((n, s) => n + s.adjA, 0)), Math.round(st.reduce((n, s) => n + s.adjB, 0))];
-/** Detections left out because the box cannot be a pothole (HOWTO §33). */
+/** Detections left out because the box is almost never a pothole (HOWTO §36). */
 export const leftOut = (st: Stretch[]) => st.reduce((n, s) => n + (s.out?.[0] ?? 0) + (s.out?.[1] ?? 0), 0);
 export const kmOf = (st: Stretch[]) => st.reduce((n, s) => n + s.m, 0) / 1000;
 

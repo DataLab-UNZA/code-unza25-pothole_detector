@@ -1,9 +1,10 @@
+import { detectionsCsvUrl } from "@/lib/api";
 const steps = [
   ["1", "Record", "An ordinary dashcam records the drive; its overlay shows speed, GPS position and time."],
   ["2", "Keyframes", "About one or two frames per second are taken from every clip of the drive."],
   ["3", "GPS overlay", "The overlay on each frame is read with OCR; impossible jumps are rejected and gaps interpolated."],
   ["4", "Detection", "A YOLOv8 model trained on potholes scans each frame (kept at 40% confidence or more)."],
-  ["5", "Merge", "Detections of the same pothole within 15 m in one trip become one marker, with a close-up photo."],
+  ["5", "Merge", "Detections within 15 m of each other in one trip become one marker, with a close-up photo. Potholes close together are joined, so one marker may cover more than one pothole."],
   ["6", "Areas", "Each marker is given its province, district, constituency and ward (2016–2021 boundaries)."],
   ["7", "Publish", "Number plates and faces found in the photos are blurred; checked runs are copied to the DataLab server and appear on this map."],
 ];
@@ -85,6 +86,23 @@ export default function About() {
           </figure>
         ))}
       </div>
+      <h2 id="hidden" className="scroll-mt-20 font-display text-xl font-semibold">Detections that are hidden</h2>
+      <p>
+        Some boxes drawn by the model are almost never potholes. They are left off the maps and out of every count when one
+        of three simple rules applies:
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li><b>Same place on the screen:</b> at least five other boxes of the same trip and day are in nearly the same place on
+          the picture (overlap of 80% or more). The road moves past, so this is part of the car, such as the dashboard.</li>
+        <li><b>Very large:</b> the box covers more than a tenth of the picture. These are mostly trees, walls and verges.</li>
+        <li><b>Above the road:</b> the box ends in the upper part of the picture (above row 600 of 1,440), where there is sky, trees and street lamps.</li>
+      </ul>
+      <p>
+        In December 2026 the rules hid 1,596 of 17,674 detections. We looked at the photos of all 1,596: 7 clearly showed road
+        damage and 7 more were unclear. Nothing is deleted: the{" "}
+        <a className="text-accent underline" href={detectionsCsvUrl}>file with every detection (CSV)</a> lists the hidden ones with the rule.
+        Kerbs, cars, road markings and shadows are still counted, so many markers on the map are wrong too.
+      </p>
       <h2 className="font-display text-xl font-semibold">Roads driven more than once</h2>
       <p>
         Many roads were driven on several trips. <b>Latest survey</b>, the map&apos;s starting view, shows each road as its most
@@ -95,8 +113,7 @@ export default function About() {
       <p>
         <b>Compare periods</b> sets two years side by side on road driven in both, in stretches of up to 500 metres that
         follow the road. A stretch is marked &ldquo;fewer detected&rdquo; or &ldquo;more detected&rdquo; only when the difference is larger than
-        trips made weeks apart usually show, after allowing for footage read at more frames per second. Boxes that cannot be potholes are
-        left out (the car&apos;s own dashboard, trees, walls), and stretches filmed mostly in the dark are not judged. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
+        trips made weeks apart usually show, after allowing for footage read at more frames per second. Stretches filmed mostly in the dark are not judged. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
         potholes, so a missing detection is a place to check, not proof that a road was fixed. We looked at the photos of
         every stretch flagged by December 2026, and none showed a real change in the road.
       </p>

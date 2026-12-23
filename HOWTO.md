@@ -608,3 +608,51 @@ December 23, 2026.
   - **D112:** the last section of the paper is now "Conclusion, Ongoing and Future Work". Draft 20261223-3.
   - **D113:** the paper now says that plates and faces in the published crops are blurred (figures above), that the check came after first publication, and that a very small plate may have been missed; requirement R5 mentions the nightly backup again. Draft 20261223-4.
   - **D114:** arXiv v1 was held until the new commit codes were on GitHub, which they are since December 23, 2026 (release tag now 291eb8a; `evaluation/count_not_road.py` added in 5c99cd0a).
+
+## 36. Boxes that are almost never potholes hidden everywhere (session 27)
+December 23, 2026.
+- **arXiv v1 was submitted on December 23, 2026** (submit/8555008, on hold, no number yet), so the main map could be cleaned. The app as the paper describes it (26 runs, 17,674 detections, 8,682 at 50% and above) is kept as the tag `road-condition-monitor-arxiv-v1` (commit 2176fd82). The older tag `potholepaper26-arxiv-v1` holds the evaluation code; its offline copy has 7 runs only.
+- **Three rules** (`hidden_rules` in `backend/services/surveys.py`; boxes are in pixels of the 2,560 × 1,440 frame; one rule is enough):
+
+  | Rule | Exact test | All certainties | 50% and above |
+  |---|---|---|---|
+  | Same place on the screen | overlap (IoU) of 0.8 or more with at least 5 other boxes of the same run and day | 741 | 236 |
+  | Very large | area over 10% of the frame | 672 | 373 |
+  | Above the road | lower edge above row 600 (y2 < 600) | 360 | 178 |
+  | **Any rule** | | **1,596** | **683** |
+
+- **Totals:** hidden boxes come out before the latest survey is worked out.
+
+  | | Before | After | Before, 50% and above | After, 50% and above |
+  |---|---|---|---|---|
+  | All surveys | 17,674 | 16,078 | 8,682 | 7,999 |
+  | Latest survey | 13,065 | 12,021 | 6,511 | 6,075 |
+
+- **Photo check:** the photos of all 1,596 were looked at, most of them small on contact sheets and about 50 larger. 7 clearly show road damage and 7 are unclear, so say "almost never a pothole", never "cannot be a pothole":
+  - Same place: 2 clear (27f766f48a9d and e7079e8235e8, the same broken patch seen while the car stood still), 1 unclear (a0a218d8c8b2). The rest are the dashboard fitting, window frame, reflections, and dark sky, verges or kerbs that fill the same part of the picture.
+  - Very large: 5 clear (81bc96d20840, 83406d062b3d, 4eb0c228d593 and 98896599d0b8 are broken surfaces; 578269680eeb is a hole full of water), 6 unclear (99b27c7e7e4e, 438X, c43e30975b03, 30ca6fd8dcee, 8b0ebed6a74e and the broken road edge at night on contact sheet 2, number 399).
+  - Above the road: none. All are sky, trees, lamps, solar panels, signs, vehicles or buildings; two are on the road surface or kerb far ahead (a line across the road, a drain opening), neither a pothole.
+- **Tests on hand labels:** the Paper track found that the second and third rules hide none of its 289 labelled pothole boxes. The first rule needs a whole run; it hides nothing in the two runs that contain the labelled stretches, so labels do not test it, and the photo check above is its only test.
+- **Where they are hidden:** Latest survey, All surveys, single trips, Statistics, area totals and Compare periods. One line under the summary and one on the Statistics page give the number; the About page explains the rules (`/about#hidden`).
+- **Nothing is deleted.** The database, the job folders and the published photos keep every detection. Two downloads list them with the rule in `hidden_rule`: `GET /api/detections.csv` (every run; `data/detections.csv` in the offline copy) and `GET /api/geojson/<job>` (one run).
+- **Compare periods** (third rule added):
+
+  | Periods | Detections counted | Left out | Fewer | More | Similar | Dark | Too few |
+  |---|---|---|---|---|---|---|---|
+  | 2023 and 2024 | 556 → 713 | 150 | 0 | 4 | 44 | 16 | 623 |
+  | 2023 and 2026 | 653 → 409 | 115 | 0 | 2 | 14 | 19 | 707 |
+  | 2024 and 2026 | 827 → 360 | 125 | 1 | 1 | 16 | 19 | 1,271 |
+
+  Addis Ababa Drive is no longer flagged; the 8 stretches that still are were all found to be false alarms in §33 and §34.
+- **Trips made at most 45 days apart:** 11 of 263 judged stretches flagged (4.2%); with the two earlier rules 15 of 273 (5.5%). Script: `python evaluation/check_weeks_apart.py` (38 pairs of trips still have judged stretches; §33 counted 41 before stretches filmed in the dark were set aside).
+- **One marker may cover more than one pothole:** now said in every popup and in the Merge step of the About page. The 15 m merging is unchanged (D125, D129).
+- **Second copy of the unmerged detections:** `data-potholeapp26-per_clip_detections-26_runs-20261223.tar.gz` (3.6 MB, text only: `detections.geojson` and `stats.json` of all 1,423 clips and 26 runs, 36,345 unmerged detections) is in the Google Drive folder "DataLab Road Condition Monitor backups" (lighton.phiri@unza.ac.zm) and in `~/Projects/Claude outputs/potholeapp26-27/`. The checksum of the Drive copy was compared with the original. Merging can be redone from it without the footage.
+- **Offline copy when only rules, areas or texts change** (no job folders needed): build the frontend with `NEXT_PUBLIC_BASE_PATH=/code-unza25-pothole_detector NEXT_PUBLIC_STATIC=1 NEXT_PUBLIC_PUBLIC_MODE=1`, replace everything in `docs/` except `*.md`, `.nojekyll` and `data/` with `out/`, then `cd backend && python export_static.py --refresh`.
+- **Paper track decisions that concern the app** (potholepaper26 sessions 35 and 36, December 23, 2026):
+  - **D115:** paper, bibliography and submodule moved to the new commit codes; the submodule folder in the paper repository on the laptop still holds the old history, so never push from it.
+  - **D118:** the paper counts the February 14, 2026 drive (Chinsali to Lusaka) as one journey, published here as two runs. The 26 runs are unchanged.
+  - **D122:** arXiv submission, as above.
+  - **D125:** the 15 m merging joins real potholes that are close together (64 markers for 191 labelled potholes on five stretches). Boxes from one frame should never be merged.
+  - **D126:** hiding bonnet boxes and very large boxes would hide 1 of 201 labelled potholes on the paper's test frames. Their bonnet line depends on the camera mount and is not used here.
+  - **D128:** a zero-shot Grounding DINO detector scores mAP50 0.046 on the test set (best earlier detector 0.025). Experiments continue; the app's detector stays.
+  - **D129:** published runs, merging and detector stay as they are for now; the journal version will cite both tags.

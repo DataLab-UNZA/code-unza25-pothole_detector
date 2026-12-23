@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api, recorderOf, type Job, type StatsSummary, type Surveys } from "@/lib/api";
+import { api, detectionsCsvUrl, hiddenTotal, recorderOf, type Job, type StatsSummary, type Surveys } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { PeriodSelect } from "@/components/ComparePanel";
 import { adjusted, inStretchArea, kmOf, saveCsv, stretchCsv } from "@/lib/surveys";
@@ -170,8 +170,8 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
             <h2 className="font-display text-base font-semibold">Change between two periods</h2>
             <p className="mt-0.5 text-xs text-muted">Only road driven in both periods in the same direction, at any certainty. Fewer detections do not prove a repair:
               the model misses most potholes, and light, speed and lane differ between trips. Footage read at more frames per second finds more, so
-              the count at the same frame rate is given in brackets where it differs, and the stretches allow for it. Boxes that cannot be potholes
-              are not counted here, and stretches filmed mostly in the dark are not judged.</p>
+              the count at the same frame rate is given in brackets where it differs, and the stretches allow for it. Boxes that are almost never
+              potholes are not counted, and stretches filmed mostly in the dark are not judged.</p>
           </div>
           <PeriodSelect periods={ps} pair={pair} onChange={(p) => { setPair(p); trackEvent("Statistics", "Compare periods", p.join("-")); }} />
           <Link className={btn} href={{ pathname: "/", query: { view: "compare", from: pair[0], to: pair[1], ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)) } }}>View on map</Link>
@@ -367,7 +367,10 @@ export default function StatsPage() {
               </>);
             })()}
           </section>
-          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes; a pothole passed on several trips is counted once for each.</p>
+          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes; a pothole passed on several trips is counted once for each, and one detection may cover more than one pothole.
+            {hiddenTotal(data.hidden) > 0 && <> Not counted on this page: {hiddenTotal(data.hidden).toLocaleString()} detections, in all trips and at any certainty, whose box is almost never a pothole (part of the car, scenery, or above the road; <Link
+              className="text-accent underline" href="/about#hidden">how this works</Link>). The <a className="text-accent underline" href={detectionsCsvUrl} onClick={() => trackEvent("Statistics", "CSV download", "all detections")}>file with
+            every detection (CSV)</a> includes them, with the reason.</>}</p>
         </>
       )}
     </div>

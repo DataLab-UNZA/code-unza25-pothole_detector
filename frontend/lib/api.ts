@@ -33,7 +33,13 @@ export interface Job {
   stats?: Record<string, number | string> | null;
 }
 
+/** Detections left off the maps and out of the counts, because the box is almost never a pothole (backend hidden_rules):
+ *  job id -> [low, medium, high certainty]. They stay in the two downloads, with the rule. */
+export type Hidden = Record<string, [number, number, number]>;
+export const hiddenTotal = (h?: Hidden) => Object.values(h ?? {}).flat().reduce((a, b) => a + b, 0);
+
 export interface Results {
+  hidden?: Hidden;
   job: Job;
   detections: PotholeDetection[];
   tracks: [number, number][][]; // one [lon, lat] line per clip
@@ -43,12 +49,14 @@ export interface Results {
 
 /** GET /api/stats: counts per run and area; counts rows are [job index, area index, low, medium, high]. */
 export interface StatsSummary {
+  hidden?: Hidden;
   jobs: Job[];
   areas: (string | null)[][]; // [province, district, constituency, ward]
   counts: [number, number, number, number, number][];
 }
 
 export interface AllResults {
+  hidden?: Hidden;
   jobs: Job[];
   detections: PotholeDetection[];
   tracks: Record<string, [number, number][][]>; // job id -> lines of [lon, lat]
@@ -61,12 +69,12 @@ export interface Stretch {
   a: string[]; b: string[]; // ids of the detections in the earlier and later period
   adjA: number; adjB: number; // counts adjusted to the lower keyframe rate of the two periods; the verdict uses these
   verdict: Verdict;
-  out: [number, number]; // detections left out because the box cannot be a pothole (part of the car, or scenery)
+  out: [number, number]; // detections left out because the box is almost never a pothole
   dateA: [string, string] | null; dateB: [string, string] | null; // first and last day of the newest trip there
   area: { province: string | null; district: string | null; constituency: string | null; ward: string | null } | null;
 }
 export interface Surveys {
-  rule: { radiusM: number; stretchM: number; minTotal: number; minZ: number; sameIou: number; sameMin: number; bigBox: number };
+  rule: { radiusM: number; stretchM: number; minTotal: number; minZ: number; sameIou: number; sameMin: number; bigBox: number; roadTop: number };
   runs: { id: string; start: string; end: string }[];
   superseded: Record<string, number>; // detection id -> index in runs of the newest later trip on that road
   totals: { all: [number, number, number]; latest: [number, number, number] }; // low, medium, high certainty
@@ -107,6 +115,7 @@ const staticFile = (url: string) => {
   if (url === "/api/results-all") return "/data/results-all.json";
   if (url === "/api/surveys") return "/data/surveys.json";
   if (url === "/api/stats") return "/data/stats.json";
+  if (url === "/api/detections.csv") return "/data/detections.csv";
   if (url === "/api/representatives") return "/data/representatives.json";
   const m = url.match(/^\/api\/results\/([\w.-]+)$/);
   return m ? `/data/results/${m[1]}.json` : null;
@@ -119,6 +128,8 @@ const offline = {
   post: () => Promise.reject(new Error("Not available in the offline copy")),
 } as unknown as AxiosInstance;
 export const api: AxiosInstance = STATIC_MODE ? offline : live;
+/** Every detection as CSV, also the hidden ones, with the rule that hides them. */
+export const detectionsCsvUrl = STATIC_MODE ? `${BASE_PATH}/data/detections.csv` : `${API}/api/detections.csv`;
 export const assetUrl = (p: string) => `${STATIC_MODE ? BASE_PATH : API}${p}`;
 export const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 

@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from services.surveys import KX, KY, Run, compare, is_dark, not_road, superseded, verdict
+from services.surveys import KX, KY, Run, compare, is_dark, hidden_rules, superseded, verdict
 
 P = lambda x, y: [28 + x / KX, -15 + y / KY]  # metres east and north of a corner
 SHARED, NORTH, SOUTH = [P(0, 0), P(1000, 0)], [P(1000, 0), P(1000, 1000), P(2000, 1000)], [P(1000, 0), P(2000, 0)]
@@ -63,13 +63,13 @@ def test_counts_are_adjusted_to_the_lower_frame_rate():
     assert (len(s["a"]), s["adjA"], s["adjB"], s["verdict"]) == (8, 4.0, 2.0, "similar")
 
 
-def test_boxes_that_cannot_be_potholes_are_left_out_of_comparisons_only():
-    fitting, scenery, hole = [648, 1074, 700, 1095], [0, 0, 1300, 900], [900, 700, 1000, 740]
-    boxes = [fitting] * 6 + [scenery, hole]
+def test_boxes_that_are_almost_never_potholes():
+    fitting, scenery, hole, lamp = [648, 1074, 700, 1095], [0, 0, 1300, 900], [900, 700, 1000, 740], [900, 500, 1000, 599]
+    boxes = [fitting] * 6 + [scenery, hole, lamp, [900, 500, 1000, 600]]
     dets = [{"id": f"d{i}", "timestamp": "2024-12-05T13:36:00", "bbox": b} for i, b in enumerate(boxes)]
-    assert not_road(dets) == {f"d{i}" for i in range(7)}
-    assert not_road(dets[1:6]) == set()  # five alike: only four others each
-    assert not_road(dets[:3] + [{**d, "timestamp": "2024-12-06T13:36:00"} for d in dets[3:6]]) == set()  # other day
+    assert hidden_rules(dets) == {**{f"d{i}": ["same_place"] for i in range(6)}, "d6": ["very_large"], "d8": ["above_road"]}
+    assert hidden_rules(dets[1:6]) == {}  # five alike: only four others each
+    assert hidden_rules(dets[:3] + [{**d, "timestamp": "2024-12-06T13:36:00"} for d in dets[3:6]]) == {}  # other day
 
 
 def test_dark():
@@ -84,3 +84,15 @@ def test_stretch_filmed_in_the_dark_is_not_judged():
     old = Run({"id": "old", "stats": {}}, dets, [SHARED])
     s = compare([old], [run("new", "2026-06-01", SHARED, [])])[0]
     assert (len(s["a"]), s["verdict"], s["out"]) == (8, "dark", [0, 0])
+
+
+def test_hidden_boxes_are_in_no_total_but_in_the_downloads():
+    from services.downloads import detections_csv
+    from services.surveys import build
+    dets = [{"id": str(i), "longitude": P(100 + 40 * i, 0)[0], "latitude": P(100, 0)[1], "timestamp": "2026-06-01T10:00:00",
+             "confidence": 0.6, "bbox": b} for i, b in enumerate([[900, 700, 1000, 740], [900, 300, 1000, 400]])]
+    out = build([{"id": "r", "stats": {}}], {"r": dets}, {"r": [SHARED]})
+    assert (out["totals"]["all"], out["totals"]["latest"], out["totals"]["hidden"]) == ([0, 1, 0], [0, 1, 0], [0, 1, 0])
+    assert sum(sum(a[4:]) for a in out["latestAreas"]) == 1
+    rows = detections_csv([("r", dets)]).splitlines()
+    assert len(rows) == 3 and rows[1].endswith(",") and rows[2].endswith("above the road")

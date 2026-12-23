@@ -13,8 +13,9 @@ road by road (HOWTO §32):
 - Footage read at more keyframes per second gives more detections of the same road (2023 and 2024: 2 per
   second; 2026: 1). Verdicts therefore use counts adjusted to the lower rate: a detection seen in n
   keyframes at twice the rate is expected to be found with probability min(1, n / 2).
-- Comparisons leave out boxes that cannot be a pothole (not_road) and do not judge stretches whose detections
-  in either period were mostly filmed in the dark (HOWTO §33). The latest survey and all totals keep them.
+- Boxes that are almost never a pothole (hidden_rules, HOWTO §36) are hidden everywhere: maps, totals and
+  comparisons. They stay in the database and the downloads, with the rule.
+- Comparisons do not judge stretches whose detections in either period were mostly filmed in the dark (§33).
 
 Pure Python (runs on the small server at publishing time, through build_surveys.py).
 """
@@ -34,6 +35,7 @@ MIN_Z = 2.5            # |a - b| / sqrt(a + b)
 SAME_IOU = 0.8         # boxes this alike are at the same place on the screen
 SAME_MIN = 5           # this many others on the same day and trip: part of the car, not of the road
 BIG_BOX = 0.1          # share of the frame above which a box is scenery (trees, walls, sky)
+ROAD_TOP = 600         # a box that ends above this row (of 1,440) is above the road: sky, trees, street lamps
 FRAME_PX = 2560 * 1440  # all footage so far; bbox is in these pixels
 KX, KY = 107300.0, 110600.0  # metres per degree at Zambian latitudes (as thin_line)
 
@@ -69,17 +71,24 @@ def iou(a, b):
     return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h)
 
 
-def not_road(detections):
-    """Ids of one run's detections that cannot be potholes: the box covers more than BIG_BOX of the frame, or at
-    least SAME_MIN others that day are at the same place on the screen while the car moved on (each detection is
-    already merged within 15 m), so it is part of the car, such as a dashboard fitting."""
-    out, days = set(), defaultdict(list)
+RULES = {"same_place": "same place on the screen", "very_large": "very large box", "above_road": "above the road"}
+
+
+def hidden_rules(detections):
+    """{id: [rules]} for one run's detections that are almost never a pothole:
+    same_place: at least SAME_MIN others that day are at the same place on the screen while the car moved on (each
+      detection is already merged within 15 m), so it is part of the car, such as a dashboard fitting;
+    very_large: the box covers more than BIG_BOX of the frame (trees, walls, verges);
+    above_road: the box ends above row ROAD_TOP."""
+    out, days = defaultdict(list), defaultdict(list)
     for d in detections:
         b = d.get("bbox")
         if not b:
             continue
         if (b[2] - b[0]) * (b[3] - b[1]) > BIG_BOX * FRAME_PX:
-            out.add(d["id"])
+            out[d["id"]].append("very_large")
+        if b[3] < ROAD_TOP:
+            out[d["id"]].append("above_road")
         days[str(d["timestamp"])[:10]].append((b, d["id"]))
     for boxes in days.values():
         boxes.sort()
@@ -91,8 +100,24 @@ def not_road(detections):
                 if iou(a, b) >= SAME_IOU:
                     n[da] += 1
                     n[db] += 1
-        out |= {did for did, k in n.items() if k >= SAME_MIN}
-    return out
+        for did, k in n.items():
+            if k >= SAME_MIN:
+                out[did].insert(0, "same_place")
+    return dict(out)
+
+
+def bands(confidences):
+    """Counts of low (under 50%), medium (50-69%) and high (70% and above) certainty."""
+    n = [0, 0, 0]
+    for c in confidences:
+        n[2 if c >= 0.7 else 1 if c >= 0.5 else 0] += 1
+    return n
+
+
+def split(detections):
+    """One run's detections to show, and how many are hidden as [low, medium, high]."""
+    off = hidden_rules(detections)
+    return [d for d in detections if d["id"] not in off], bands(d["confidence"] for d in detections if d["id"] in off)
 
 
 def is_dark(ts, lat, lon):
@@ -143,7 +168,7 @@ class Run:
         st = job.get("stats") or {}
         self.rate = float(st.get("fps") or 0) / float(st.get("frame_interval") or 1) or 1.0  # keyframes per second
         self.seen = {d["id"]: d.get("seen") or 1 for d in detections}
-        self.off = not_road(detections)
+        self.off = hidden_rules(detections)
         self.dark = {d["id"] for d in detections if is_dark(d["timestamp"], d["latitude"], d["longitude"])}
         self.lines = sample(lines)
         self.index = Index()
@@ -275,20 +300,16 @@ def build(jobs, detections_by_job, tracks_by_job, area=None):
     runs = sorted((Run(j, detections_by_job[j["id"]], tracks_by_job[j["id"]]) for j in jobs),
                   key=lambda r: (r.end, r.start, r.id))
     ids = [r.id for r in runs]
-    old = superseded(runs)
+    # Hidden boxes come out before the latest survey is worked out, so they are in no total
+    off = {did: rules for r in runs for did, rules in r.off.items()}
+    old = {k: v for k, v in superseded(runs).items() if k not in off}
     conf = {d["id"]: d["confidence"] for ds in detections_by_job.values() for d in ds}
-
-    def bands(keep):
-        n = [0, 0, 0]
-        for did, c in conf.items():
-            if keep(did):
-                n[2 if c >= 0.7 else 1 if c >= 0.5 else 0] += 1
-        return n
+    count = lambda keep: bands(c for did, c in conf.items() if keep(did))
 
     areas = defaultdict(lambda: [0, 0, 0])  # latest survey only, per ward, for the Statistics page
     for ds in detections_by_job.values():
         for d in ds:
-            if d["id"] not in old:
+            if d["id"] not in old and d["id"] not in off:
                 c = d["confidence"]
                 areas[tuple(d.get(k) for k in ("province", "district", "constituency", "ward"))][
                     2 if c >= 0.7 else 1 if c >= 0.5 else 0] += 1
@@ -300,8 +321,10 @@ def build(jobs, detections_by_job, tracks_by_job, area=None):
     pairs = {f"{a}-{b}": compare(periods[a], periods[b], area)
              for i, a in enumerate(names) for b in names[i + 1:]}
     return {"rule": {"radiusM": RADIUS_M, "stretchM": STRETCH_M, "minTotal": MIN_TOTAL, "minZ": MIN_Z,
-                     "sameIou": SAME_IOU, "sameMin": SAME_MIN, "bigBox": BIG_BOX},
+                     "sameIou": SAME_IOU, "sameMin": SAME_MIN, "bigBox": BIG_BOX, "roadTop": ROAD_TOP},
             "runs": [{"id": r.id, "start": r.start, "end": r.end} for r in runs],
             "superseded": {k: ids.index(v) for k, v in old.items()},
-            "totals": {"all": bands(lambda d: True), "latest": bands(lambda d: d not in old)},
+            "totals": {"all": count(lambda d: d not in off), "latest": count(lambda d: d not in old and d not in off),
+                       "hidden": count(lambda d: d in off),
+                       "hiddenByRule": {k: count(lambda d, k=k: k in off.get(d, ())) for k in RULES}},
             "latestAreas": [[*k, *v] for k, v in areas.items()], "periods": names, "pairs": pairs}

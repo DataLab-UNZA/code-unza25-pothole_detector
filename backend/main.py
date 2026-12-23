@@ -20,8 +20,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from services import db
+from services.downloads import detections_csv, tag_geojson
 from services.exporter import thin_line
 from services.pothole_detector import PotholeDetector
+from services.surveys import split
 from services.video_processor import DEFAULTS, process_video
 
 app = FastAPI(title="Pothole Detector API", version="2.0")
@@ -189,9 +191,27 @@ def results(job_id: str):
     job = db.get_job(con, job_id)
     if not job:
         raise HTTPException(404, "Unknown jobId")
-    base = f"/data/{job_id}"
-    return {"job": job, "detections": [_detection(job_id, d) for d in db.get_detections(con, job_id)],
-            "tracks": _track(job_id), "mapUrl": f"{base}/map.html", "geojsonUrl": f"{base}/detections.geojson"}
+    shown, hidden = split(db.get_detections(con, job_id))
+    return {"job": job, "detections": [_detection(job_id, d) for d in shown], "hidden": {job_id: hidden},
+            "tracks": _track(job_id), "mapUrl": f"/data/{job_id}/map.html", "geojsonUrl": f"/api/geojson/{job_id}"}
+
+
+@app.get("/api/geojson/{job_id}")
+def geojson(job_id: str):
+    """Every detection of one run, also the hidden ones, with the rule that hides them (hidden_rule)."""
+    f = db.JOBS_DIR / job_id / "detections.geojson"
+    if not db.get_job(con, job_id) or not f.exists():
+        raise HTTPException(404, "Unknown jobId")
+    return Response(json.dumps(tag_geojson(json.loads(f.read_text()))), media_type="application/geo+json",
+                    headers={"Content-Disposition": f'attachment; filename="{job_id}-detections.geojson"'})
+
+
+@app.get("/api/detections.csv")
+def all_detections_csv():
+    """Every detection of every published run as CSV, also the hidden ones, with the rule that hides them."""
+    jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
+    return Response(detections_csv((j["id"], db.get_detections(con, j["id"])) for j in jobs), media_type="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="road-condition-monitor-detections.csv"'})
 
 
 @app.get("/api/area")
@@ -242,8 +262,11 @@ def stats_all(request: Request):
     detection). Cached and gzip-compressed like /api/results-all."""
     from stats_summary import summarise
     jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
-    return _json_response(request, "stats", (_all_signature(jobs),
-                          lambda: summarise(jobs, {j["id"]: db.get_detections(con, j["id"]) for j in jobs})))
+
+    def make():
+        parts = {j["id"]: split(db.get_detections(con, j["id"])) for j in jobs}
+        return summarise(jobs, {k: v[0] for k, v in parts.items()}, {k: v[1] for k, v in parts.items()})
+    return _json_response(request, "stats", (_all_signature(jobs), make))
 
 
 @app.get("/api/results-all")
@@ -253,8 +276,9 @@ def results_all(request: Request):
     jobs = [j for j in db.list_jobs(con) if j["status"] == "done"]
 
     def make():
-        return {"jobs": jobs,
-                "detections": [_detection(j["id"], d) for j in jobs for d in db.get_detections(con, j["id"])],
+        parts = {j["id"]: split(db.get_detections(con, j["id"])) for j in jobs}
+        return {"jobs": jobs, "hidden": {k: v[1] for k, v in parts.items()},
+                "detections": [_detection(j["id"], d) for j in jobs for d in parts[j["id"]][0]],
                 "tracks": {j["id"]: [thin_line(l) for l in _track(j["id"])] for j in jobs}}
     return _json_response(request, "results-all", (_all_signature(jobs), make))
 
