@@ -606,3 +606,5 @@ December 23, 2026.
   - **D110:** six statements corrected, for approval with the draft. Two concern this app: some published crops showed readable plates, with blurring described as planned (now done); and the claim of nightly backups of the server database was removed (nightly backups now exist).
   - **D111:** the paper says "commodity computer" in place of "laptop" and "without a graphics processing unit"; the hardware is given once and in the cost table. The About page and the diagrams use the same wording.
   - **D112:** the last section of the paper is now "Conclusion, Ongoing and Future Work". Draft 20261223-3.
+  - **D113:** the paper now says that plates and faces in the published crops are blurred (figures above), that the check came after first publication, and that a very small plate may have been missed; requirement R5 mentions the nightly backup again. Draft 20261223-4.
+  - **D114:** arXiv v1 was held until the new commit codes were on GitHub, which they are since December 23, 2026 (release tag now 291eb8a; `evaluation/count_not_road.py` added in 5c99cd0a).
