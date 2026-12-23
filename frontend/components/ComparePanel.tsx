@@ -58,8 +58,9 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
           <summary className="cursor-pointer font-semibold">Fewer detected does not mean repaired</summary>
           <p className="mt-1.5">The model misses most potholes: in our test it found 8 of 201 at the setting used here. Light, speed, lane and
             camera also differ between trips. When we compared trips made only weeks apart, about 1 in 20 of the judged stretches
-            still showed a change. We also looked at the photos of the 8 stretches first flagged for 2024 and 2026: none showed a real
-            change in the road, and the 2 that are still flagged are kerbs, other cars and slots in a wall. Use this list to decide where to look, not as proof of a repair.</p>
+            still showed a change. In December 2026 we looked at the photos of all 9 stretches flagged across the three pairs of years:
+            none showed a real change in the road. Most boxes were on kerbs, other cars, street lamps, road markings, spots on the
+            windscreen and slots in a wall. Use this list to decide where to look, not as proof of a repair.</p>
         </details>
       </section>
       <div className="sticky top-0 z-[1] flex items-center border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">

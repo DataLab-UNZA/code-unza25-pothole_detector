@@ -559,3 +559,29 @@ The five 2023 folders left out in §30 were listed read-only (listing and ffprob
   - **D99:** v1 totals unchanged; one limitation sentence says that at least 7% (1,243 of 17,674) of the detections cannot be road defects. Journal version: mask the dashboard and reject very large boxes before merging. Draft 20261222-4.
   - **D100:** no architecture figure in v1. The three draw.io diagrams (architecture, pipeline, interaction) are planned for Paper session 35, after arXiv v1, in `figures/drawio/` of the paper repository, each with an SVG for the About page.
 - **Frontend build** `rcm-out-potholeapp26-24.tgz`; offline copy rebuilt with the same 26 runs.
+
+## 34. Photo review for the other two pairs of years (session 25)
+- **arXiv v1 not submitted** (checked December 23, 2026: no submission in the Paper track's decisions; package 20261223 built that morning). The main map therefore stays as it is, because v1 quotes 6,511 detections for the latest survey.
+- **draw.io diagrams:** `figures/drawio/` does not exist in the paper repository yet, so the About page keeps its HTML diagrams.
+- **Paper track decisions** (potholepaper26 session 34, December 22 and 23, 2026):
+  - **D101 to D103:** affiliations; the paper names Road Safety in Zambia as the parent project; models, datasets and software cited where used.
+  - **D104 (revises D100), confirmed by D107:** architecture figure A goes into arXiv v1, drawn in Paper session 35 before submission. The draw.io files A, B and C, with PDF and SVG exports, follow for slides and the website; the SVG paths come to the App track once drawn.
+  - **D105:** the limitation sentence now states the rule as measured (same place on the screen, IoU 0.8 or more, as at least five others of the same run and day; or over a tenth of the frame). Figures unchanged. Draft 20261223.
+  - **D106:** journal version uses 15 of 273 (5.5%) against 43 of 515 (8.3%) as the control for Compare periods.
+- **Review of the 7 stretches flagged for 2023 and 2024, and 2023 and 2026** (all 76 crops, by eye). None shows a real change in the road:
+
+  | Years | Road | Middle of stretch | Detections | What the crops show | Possible road damage |
+  |---|---|---|---|---|---|
+  | 2023, 2024 | Addis Ababa Drive | -15.40707, 28.30770 | 12 → 2 | 4 street lamps, 2 verges, kerb, shadow, windscreen reflection, litter; 2024: dirt, car door | 2 (2023) |
+  | 2023, 2024 | Great East Road, Rhodes Park | -15.39911, 28.30720 | 0 → 9 | 4 car parts, bicycle, marks on paving and dirt, 1 blur | 0 |
+  | 2023, 2024 | Independence Avenue, Kamwala | -15.42275, 28.29337 | 3 → 14 | other cars, road paint, kerbs, glare, shadows | 1 (2023) |
+  | 2023, 2024 | Independence Avenue, Woodlands | -15.43243, 28.33048 | 0 → 9 | 8 white kerb stones by day, 1 patch of grass | 0 |
+  | 2023, 2024 | Great East Road, Kamanga | -15.37608, 28.37861 | 0 → 7 | 5 blurred spots, probably on the windscreen; 2 dark shapes on the verge | 0 |
+  | 2023, 2026 | Kafue Road, Makeni | -15.47547, 28.26041 | 0 → 8 | 7 slots in a concrete wall, 1 sign on it | 0 |
+  | 2023, 2026 | Kamloops Road | -15.38932, 28.34248 | 1 → 11 | kerb stones, litter and openings in the drain, car door; 2023: road arrow | 0 |
+
+  With the 2 stretches of §33, all 9 stretches flagged now are false alarms. Independence Avenue (Kamwala) and Kafue Road are flagged in two pairs, on mostly the same photos.
+- **App:** text of the Compare periods panel and the About page now covers all three pairs of years. No rule, count or data file changed (`docs/data` is identical after the rebuild).
+- **Proposal, not built: a third sign of a box that cannot be a pothole.** A box that ends above y = 600 of 1,440 is above the road. There are 360 such detections, 353 of them not caught by the two rules of §33 (236 of those in Latest survey). In a random 40 of the 353, all were sky, trees, birds, the sun or street lamps. Between 600 and 650 real road appears, so 600 is the limit. Addis Ababa Drive would go from 12 → 2 to 8 → 2 and no longer be flagged. It would change the paper's 1,243 (D99, D105) and 15 of 273 (D106), so it should wait for arXiv v1 and go in together with the main map change.
+- **Open question, number plates:** some false-alarm crops of cars show a readable number plate, while the About page says that only crops of the road surface are published.
+- **Frontend build** `rcm-out-potholeapp26-25.tgz`; offline copy rebuilt with the same 26 runs.
