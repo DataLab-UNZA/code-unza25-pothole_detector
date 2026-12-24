@@ -760,6 +760,6 @@ December 24, 2026.
   | 5 km | 19 of 2,111 | 4 of 75 |
 
   Before the filter, 11 of 263 (4%) were flagged between trips weeks apart (§36), so the "1 in 25" on the page was out of date. Longer stretches do not make many more places judgeable.
-- **Changed, wording only:** a note that is always visible above the comparison on the map and on the Statistics page (`CompareNote` in `ComparePanel.tsx`), "about 1 in 7 (10 of 72)" in place of "1 in 25", and a sentence on the About page. The totals can mislead: 2024 against 2026 gives 283 and 105 detections on the same roads, but the 2024 footage was read at twice as many frames a second (214 and 105 at the same rate).
+- **Changed, wording only:** a note that is always visible above the comparison on the map and on the Statistics page (`CompareNote` in `ComparePanel.tsx`), "about 1 in 7 (10 of 72)" in place of "1 in 25", and a sentence on the About page. The totals can mislead: 2024 against 2026 gives 283 and 105 detections on the same roads, but the 2024 footage was read at twice as many frames a second (215 and 105 at the same rate).
 - **Plan after the paper is published:** (1) a better detector, since the present one found 8 of 201 labelled potholes; (2) repeat trips on the same roads with the same camera settings and frame rate, some only weeks apart, to measure how much two trips differ when the road has not changed; (3) then choose the stretch length and the limits again. Check with `evaluation/check_weeks_apart.py`.
 
