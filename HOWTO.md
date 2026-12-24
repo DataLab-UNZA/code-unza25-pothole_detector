@@ -765,8 +765,14 @@ December 24, 2026.
 
 **Numbered release with a DOI**
 - **Version 2.0.0**, tag `v2.0.0`, DOI https://doi.org/10.5281/zenodo.25592672 (published December 24, 2026). The DOI 10.5281/zenodo.25592670 stands for all versions and always leads to the latest one; use the first one in a paper. The 2024 student prototype counts as version 1. A DOI names one fixed copy of the software, so that papers can say exactly which version they used.
-- **Steps, also for a later version:** (1) on Zenodo, make a draft (for a later version: "New version" on the last record) and reserve its DOI; (2) put the version, date and DOI in `CITATION.cff` and `README.md`, and commit; (3) tag that commit; (4) `git archive --format=zip --prefix=road-condition-monitor-2.0.0/ -o road-condition-monitor-2.0.0.zip v2.0.0 -- . ':!docs'`; (5) add the zip to the draft, check it and publish. Treat publishing as final.
+- **Steps, also for a later version:** (1) on Zenodo, make a draft (for a later version: "New version" on the last record) and reserve its DOI; (2) put the version, date and DOI in `CITATION.cff` and `README.md`, and commit; (3) tag that commit; (4) `git archive --format=zip --prefix=road-condition-monitor-2.0.0/ -o road-condition-monitor-2.0.0.zip v2.0.0 -- . ':!docs'`; (5) add the zip to the draft, check it and publish; (6) add the version to the About page (§40). Treat publishing as final.
 - `docs/` is left out of the zip because the map photos and map data take about 235 MB; they stay in the repository.
 - The record is made by hand; Zenodo has no access to the GitHub organisation.
 - `tests/frame_sample.png` now holds only the GPS text of the frame; the street scene is blacked out.
 
+## 40. Version history on the About page (session 30)
+December 24, 2026.
+- **What visitors see:** `/about#versions` lists the numbered versions, what changed and when, with the DOI and the code of each version. A line at the top of the page names the current release.
+- **To update it:** edit `frontend/lib/versions.ts`, then rebuild and deploy the app and the offline copy. Between releases, add visible changes (new trips, rules, views, changed totals) under "Since version ...". At a release, give that entry its number, date, tag and DOI, start a new "Since version ..." entry when needed, and change the line at the top of `frontend/src/app/about/page.tsx`.
+- **Not in 2.0.0:** this section was added after the release, so the Zenodo copy does not have it.
+- **Privacy text corrected** (Paper decision D142): the page no longer says that the results of the plate and face check "were reviewed by eye", because no author had checked them. In §35, "reviewed by eye" has the same limit.

@@ -1,4 +1,5 @@
 import { detectionsCsvUrl } from "@/lib/api";
+import { REPO, versions } from "@/lib/versions";
 const steps = [
   ["1", "Record", "An ordinary dashcam records the drive; its overlay shows speed, GPS position and time."],
   ["2", "Keyframes", "About one or two frames per second are taken from every clip of the drive."],
@@ -50,6 +51,9 @@ export default function About() {
         GPS overlay is read with OCR, and an object-detection model (YOLOv8) flags potholes in the image. Every
         marker is a detection by the model, not a manual inspection, so some will be wrong. Colours show the
         model&apos;s confidence.
+      </p>
+      <p className="text-sm text-muted">
+        Current release: version 2.0.0, December 24, 2026. <a className="text-accent underline" href="#versions">See what has changed</a>.
       </p>
       <h2 className="font-display text-xl font-semibold">How it works</h2>
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -150,8 +154,8 @@ export default function About() {
       <p>
         Only close-up photos cut out around each detection are published. Full video frames are not made public. Most
         photos show just the road, but some detections are large or wrong, so a photo can also show vehicles, people
-        passing by or part of the street. Number plates and faces are blurred where we found them: every photo was
-        checked by software and the results were reviewed by eye.
+        passing by or part of the street. Number plates and faces are blurred where they were found: every photo was
+        checked by software.
       </p>
       <p>
         A small plate or face may still have been missed. If you see one, or want a photo removed, write to{" "}
@@ -165,6 +169,36 @@ export default function About() {
         Google Maps link, using an area link in a popup, switching survey view, downloading figures as CSV) to show how the map is
         used. See the <a className="text-accent underline" href="https://datalab.unza.zm/privacy">DataLab privacy page</a>.
       </p>
+      <h2 id="versions" className="scroll-mt-20 font-display text-xl font-semibold">Version history</h2>
+      <p>
+        What changed in the app and on the map, newest first. A numbered version is a fixed copy of the software with its own
+        permanent link (DOI), so that others can cite exactly what they used. The{" "}
+        <a className="text-accent underline" href={`${REPO}/commits/main`}>full list of code changes</a> is on GitHub.
+      </p>
+      <div className="space-y-4">
+        {versions.map((v) => (
+          <section key={v.name} className="rounded-xl border border-rule bg-white p-4 shadow-card">
+            <h3 className="font-bold">{v.name} <span className="font-normal text-muted">· {v.date}</span></h3>
+            {v.note && <p className="mt-1 text-sm text-muted">{v.note}</p>}
+            {v.changes.length > 0 && (
+              <dl className="mt-3 space-y-3 text-sm">
+                {v.changes.map(([when, what]) => (
+                  <div key={when} className="sm:flex sm:gap-4">
+                    <dt className="shrink-0 font-bold sm:w-44">{when}</dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {v.doi && (
+              <p className="mt-3 break-words text-sm">
+                Cite: <a className="text-accent underline" href={`https://doi.org/${v.doi}`}>https://doi.org/{v.doi}</a>
+                {v.tag && <> · <a className="text-accent underline" href={`${REPO}/tree/${v.tag}`}>code of this version</a></>}
+              </p>
+            )}
+          </section>
+        ))}
+      </div>
       <h2 className="font-display text-xl font-semibold">Credits</h2>
       <p>
         Built by the <a className="text-rust underline" href="https://datalab.unza.zm">DataLab Research Group</a>,
