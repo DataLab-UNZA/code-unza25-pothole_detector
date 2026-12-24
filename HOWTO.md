@@ -748,3 +748,18 @@ December 24, 2026.
 - **Test on a published run** (`lusaka_chilanga-20260804`, no change to the map): 442 markers, 60 hidden by the other rules, 382 scored in 51 s on 2 cores. All 382 scores and all 270 "hide" decisions are the same as in `scores-20261224.csv`. The two stops in `publish_run.sh` were tested too.
 - **`write_hidden_lists.py`** rebuilds the lists from the stored scores (`scores-20261224.csv` and `runs/*.csv`) and Lighton's answers; without new runs, it gives exactly the lists in use.
 - **Limit:** the filter was trained on photos of these 26 trips. On a new road or camera, check some of the photos that it hides, as in §38.
+
+**Compare periods, kept as an early version** (Lighton's decision, December 24, 2026)
+- **Measured after the filter** (all three pairs of years; the calculation is unchanged):
+
+  | Stretch length | Can be judged | Flagged between trips at most 45 days apart |
+  |---|---|---|
+  | 500 m (in use) | 10 of 2,737 | 10 of 72 (14%) |
+  | 1 km | 12 of 2,396 | 9 of 79 |
+  | 2 km | 16 of 2,216 | 2 of 68 |
+  | 5 km | 19 of 2,111 | 4 of 75 |
+
+  Before the filter, 11 of 263 (4%) were flagged between trips weeks apart (§36), so the "1 in 25" on the page was out of date. Longer stretches do not make many more places judgeable.
+- **Changed, wording only:** a note that is always visible above the comparison on the map and on the Statistics page (`CompareNote` in `ComparePanel.tsx`), "about 1 in 7 (10 of 72)" in place of "1 in 25", and a sentence on the About page. The totals can mislead: 2024 against 2026 gives 283 and 105 detections on the same roads, but the 2024 footage was read at twice as many frames a second (214 and 105 at the same rate).
+- **Plan after the paper is published:** (1) a better detector, since the present one found 8 of 201 labelled potholes; (2) repeat trips on the same roads with the same camera settings and frame rate, some only weeks apart, to measure how much two trips differ when the road has not changed; (3) then choose the stretch length and the limits again. Check with `evaluation/check_weeks_apart.py`.
+

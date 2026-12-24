@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, detectionsCsvUrl, hiddenTotal, recorderOf, type Job, type StatsSummary, type Surveys } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
-import { PeriodSelect } from "@/components/ComparePanel";
+import { CompareNote, PeriodSelect } from "@/components/ComparePanel";
 import { adjusted, inStretchArea, kmOf, saveCsv, stretchCsv } from "@/lib/surveys";
 
 // Certainty levels are ordered, so one indigo ramp, dark = most certain (the map keeps its red/orange/yellow dots)
@@ -177,6 +177,7 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
           <Link className={btn} href={{ pathname: "/", query: { view: "compare", from: pair[0], to: pair[1], ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)) } }}>View on map</Link>
           <button className={btn} disabled={!st.length} onClick={() => { stretchCsv(st, ...pair); trackEvent("Statistics", "CSV download", "comparison"); }}>Download CSV</button>
         </div>
+        <CompareNote className="mx-4 my-3" />
         {change.length ? (
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="bg-parchment/60 text-xs text-muted"><tr><th className="px-4 py-2 text-left font-medium">{NAMES[level]}</th><th className={th}>Road (km)</th>

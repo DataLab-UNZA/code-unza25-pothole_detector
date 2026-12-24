@@ -137,7 +137,9 @@ export default function About() {
         follow the road. A stretch is marked &ldquo;fewer detected&rdquo; or &ldquo;more detected&rdquo; only when the difference is larger than
         trips made weeks apart usually show, after allowing for footage read at more frames per second. Stretches filmed mostly in the dark are not judged. It never says &ldquo;repaired&rdquo;: in our test on 1,124 frames the model found 8 of 201
         potholes, so a missing detection is a place to check, not proof that a road was fixed. We looked at the photos of
-        every stretch flagged by December 2026, and none showed a real change in the road.
+        every stretch flagged by December 2026, and none showed a real change in the road. This view is an early version: most
+        stretches have too few confirmed detections to be judged, and about 1 in 7 of those judged differ even between trips made weeks
+        apart, so its totals should not be read as repairs or new damage.
       </p>
       <h2 className="font-display text-xl font-semibold">Footage</h2>
       <p>
