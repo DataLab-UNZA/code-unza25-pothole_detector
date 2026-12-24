@@ -764,7 +764,7 @@ December 24, 2026.
 - **Plan after the paper is published:** (1) a better detector, since the present one found 8 of 201 labelled potholes; (2) repeat trips on the same roads with the same camera settings and frame rate, some only weeks apart, to measure how much two trips differ when the road has not changed; (3) then choose the stretch length and the limits again. Check with `evaluation/check_weeks_apart.py`.
 
 **Numbered release with a DOI**
-- **Version 2.0.0**, tag `v2.0.0`, DOI https://doi.org/10.5281/zenodo.25592672 (reserved December 24, 2026; it works once the record is published). The 2024 student prototype counts as version 1. A DOI names one fixed copy of the software, so that papers can say exactly which version they used.
+- **Version 2.0.0**, tag `v2.0.0`, DOI https://doi.org/10.5281/zenodo.25592672 (published December 24, 2026). The DOI 10.5281/zenodo.25592670 stands for all versions and always leads to the latest one; use the first one in a paper. The 2024 student prototype counts as version 1. A DOI names one fixed copy of the software, so that papers can say exactly which version they used.
 - **Steps, also for a later version:** (1) on Zenodo, make a draft (for a later version: "New version" on the last record) and reserve its DOI; (2) put the version, date and DOI in `CITATION.cff` and `README.md`, and commit; (3) tag that commit; (4) `git archive --format=zip --prefix=road-condition-monitor-2.0.0/ -o road-condition-monitor-2.0.0.zip v2.0.0 -- . ':!docs'`; (5) add the zip to the draft, check it and publish. Treat publishing as final.
 - `docs/` is left out of the zip because the map photos and map data take about 235 MB; they stay in the repository.
 - The record is made by hand; Zenodo has no access to the GitHub organisation.
