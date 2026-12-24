@@ -1,0 +1,917 @@
+{
+ "default": {
+  "mAP50": 0.02399441127817156,
+  "at04": {
+   "tp": 8,
+   "dets": 121,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.04878048780487805,
+   "R": 0.11940298507462686,
+   "F1": 0.06926406926406926,
+   "thr": 0.207
+  },
+  "attainable": 0.472636815920398,
+  "region": {
+   "test_eastern": {
+    "tp": 2,
+    "dets": 19,
+    "potholes": 52,
+    "mAP50": 0.0233
+   },
+   "test_lusaka": {
+    "tp": 1,
+    "dets": 82,
+    "potholes": 33,
+    "mAP50": 0.0045
+   },
+   "test_muchinga": {
+    "tp": 5,
+    "dets": 20,
+    "potholes": 116,
+    "mAP50": 0.071
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 8,
+    "dets": 117,
+    "potholes": 179,
+    "mAP50": 0.03
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 3,
+    "potholes": 9,
+    "mAP50": 0.0048
+   },
+   "night": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 13,
+    "mAP50": 0.0384
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 21,
+    "potholes": 63,
+    "mAP50": 0.0093
+   },
+   "trunk": {
+    "tp": 5,
+    "dets": 29,
+    "potholes": 89,
+    "mAP50": 0.0562
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 6,
+    "potholes": 5,
+    "mAP50": 0.0008
+   },
+   "urban": {
+    "tp": 3,
+    "dets": 65,
+    "potholes": 44,
+    "mAP50": 0.0258
+   }
+  },
+  "ci": [
+   0.0099,
+   0.0487
+  ]
+ },
+ "default tiles": {
+  "mAP50": 0.014533440061548563,
+  "at04": {
+   "tp": 11,
+   "dets": 341,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.044444444444444446,
+   "R": 0.04975124378109453,
+   "F1": 0.04694835680751174,
+   "thr": 0.449
+  },
+  "attainable": 0.5572139303482587,
+  "region": {
+   "test_eastern": {
+    "tp": 5,
+    "dets": 56,
+    "potholes": 52,
+    "mAP50": 0.0288
+   },
+   "test_lusaka": {
+    "tp": 1,
+    "dets": 219,
+    "potholes": 33,
+    "mAP50": 0.0023
+   },
+   "test_muchinga": {
+    "tp": 5,
+    "dets": 66,
+    "potholes": 116,
+    "mAP50": 0.0415
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 11,
+    "dets": 323,
+    "potholes": 179,
+    "mAP50": 0.0168
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 8,
+    "potholes": 9,
+    "mAP50": 0.0027
+   },
+   "night": {
+    "tp": 0,
+    "dets": 10,
+    "potholes": 13,
+    "mAP50": 0.0245
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 64,
+    "potholes": 63,
+    "mAP50": 0.0069
+   },
+   "trunk": {
+    "tp": 5,
+    "dets": 86,
+    "potholes": 89,
+    "mAP50": 0.0415
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 17,
+    "potholes": 5,
+    "mAP50": 0.0091
+   },
+   "urban": {
+    "tp": 6,
+    "dets": 174,
+    "potholes": 44,
+    "mAP50": 0.0128
+   }
+  },
+  "ci": [
+   0.0074,
+   0.0391
+  ]
+ },
+ "yolo11n local": {
+  "mAP50": 0.02500227181450602,
+  "at04": {
+   "tp": 2,
+   "dets": 10,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.057971014492753624,
+   "R": 0.09950248756218906,
+   "F1": 0.07326007326007326,
+   "thr": 0.05
+  },
+  "attainable": 0.4427860696517413,
+  "region": {
+   "test_eastern": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 52,
+    "mAP50": 0.031
+   },
+   "test_lusaka": {
+    "tp": 0,
+    "dets": 4,
+    "potholes": 33,
+    "mAP50": 0.0021
+   },
+   "test_muchinga": {
+    "tp": 2,
+    "dets": 6,
+    "potholes": 116,
+    "mAP50": 0.0478
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 2,
+    "dets": 9,
+    "potholes": 179,
+    "mAP50": 0.036
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 9,
+    "mAP50": 0.0008
+   },
+   "night": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 13,
+    "mAP50": 0.0154
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 63,
+    "mAP50": 0.0157
+   },
+   "trunk": {
+    "tp": 1,
+    "dets": 4,
+    "potholes": 89,
+    "mAP50": 0.0488
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 5,
+    "mAP50": 0.0132
+   },
+   "urban": {
+    "tp": 1,
+    "dets": 5,
+    "potholes": 44,
+    "mAP50": 0.0398
+   }
+  },
+  "ci": [
+   0.0097,
+   0.0549
+  ]
+ },
+ "yolo11n local tiles": {
+  "mAP50": 0.021245766526980295,
+  "at04": {
+   "tp": 3,
+   "dets": 28,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.06375838926174497,
+   "R": 0.0945273631840796,
+   "F1": 0.07615230460921843,
+   "thr": 0.116
+  },
+  "attainable": 0.5024875621890548,
+  "region": {
+   "test_eastern": {
+    "tp": 1,
+    "dets": 9,
+    "potholes": 52,
+    "mAP50": 0.0232
+   },
+   "test_lusaka": {
+    "tp": 0,
+    "dets": 10,
+    "potholes": 33,
+    "mAP50": 0.0028
+   },
+   "test_muchinga": {
+    "tp": 2,
+    "dets": 9,
+    "potholes": 116,
+    "mAP50": 0.0483
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 3,
+    "dets": 24,
+    "potholes": 179,
+    "mAP50": 0.0269
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 9,
+    "mAP50": 0.0022
+   },
+   "night": {
+    "tp": 0,
+    "dets": 3,
+    "potholes": 13,
+    "mAP50": 0.0044
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 3,
+    "potholes": 63,
+    "mAP50": 0.0083
+   },
+   "trunk": {
+    "tp": 2,
+    "dets": 10,
+    "potholes": 89,
+    "mAP50": 0.0504
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 5,
+    "mAP50": 0.0061
+   },
+   "urban": {
+    "tp": 1,
+    "dets": 14,
+    "potholes": 44,
+    "mAP50": 0.0311
+   }
+  },
+  "ci": [
+   0.0102,
+   0.0463
+  ]
+ },
+ "yolo11s local": {
+  "mAP50": 0.02090775295348456,
+  "at04": {
+   "tp": 2,
+   "dets": 16,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.05536332179930796,
+   "R": 0.07960199004975124,
+   "F1": 0.0653061224489796,
+   "thr": 0.069
+  },
+  "attainable": 0.4079601990049751,
+  "region": {
+   "test_eastern": {
+    "tp": 0,
+    "dets": 2,
+    "potholes": 52,
+    "mAP50": 0.0182
+   },
+   "test_lusaka": {
+    "tp": 0,
+    "dets": 6,
+    "potholes": 33,
+    "mAP50": 0.0098
+   },
+   "test_muchinga": {
+    "tp": 2,
+    "dets": 8,
+    "potholes": 116,
+    "mAP50": 0.0304
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 2,
+    "dets": 14,
+    "potholes": 179,
+    "mAP50": 0.0234
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 2,
+    "potholes": 9,
+    "mAP50": 0.0063
+   },
+   "night": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 13,
+    "mAP50": 0.0071
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 63,
+    "mAP50": 0.0115
+   },
+   "trunk": {
+    "tp": 2,
+    "dets": 9,
+    "potholes": 89,
+    "mAP50": 0.0437
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 5,
+    "mAP50": 0.0089
+   },
+   "urban": {
+    "tp": 0,
+    "dets": 6,
+    "potholes": 44,
+    "mAP50": 0.0134
+   }
+  },
+  "ci": [
+   0.0066,
+   0.0407
+  ]
+ },
+ "yolo11s local tiles": {
+  "mAP50": 0.01898919590028605,
+  "at04": {
+   "tp": 4,
+   "dets": 28,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.052478134110787174,
+   "R": 0.08955223880597014,
+   "F1": 0.0661764705882353,
+   "thr": 0.096
+  },
+  "attainable": 0.46766169154228854,
+  "region": {
+   "test_eastern": {
+    "tp": 2,
+    "dets": 6,
+    "potholes": 52,
+    "mAP50": 0.0456
+   },
+   "test_lusaka": {
+    "tp": 0,
+    "dets": 13,
+    "potholes": 33,
+    "mAP50": 0.0049
+   },
+   "test_muchinga": {
+    "tp": 2,
+    "dets": 9,
+    "potholes": 116,
+    "mAP50": 0.0277
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 4,
+    "dets": 26,
+    "potholes": 179,
+    "mAP50": 0.0262
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 2,
+    "potholes": 9,
+    "mAP50": 0.0068
+   },
+   "night": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 13,
+    "mAP50": 0.008
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 0,
+    "dets": 4,
+    "potholes": 63,
+    "mAP50": 0.0057
+   },
+   "trunk": {
+    "tp": 3,
+    "dets": 11,
+    "potholes": 89,
+    "mAP50": 0.0422
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 5,
+    "mAP50": 0.0076
+   },
+   "urban": {
+    "tp": 1,
+    "dets": 12,
+    "potholes": 44,
+    "mAP50": 0.0184
+   }
+  },
+  "ci": [
+   0.008,
+   0.046
+  ]
+ },
+ "gdino": {
+  "mAP50": 0.04596883638648975,
+  "at04": {
+   "tp": 22,
+   "dets": 198,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.08933002481389578,
+   "R": 0.1791044776119403,
+   "F1": 0.11920529801324502,
+   "thr": 0.361
+  },
+  "attainable": 0.681592039800995,
+  "region": {
+   "test_eastern": {
+    "tp": 2,
+    "dets": 52,
+    "potholes": 52,
+    "mAP50": 0.0098
+   },
+   "test_lusaka": {
+    "tp": 1,
+    "dets": 76,
+    "potholes": 33,
+    "mAP50": 0.0049
+   },
+   "test_muchinga": {
+    "tp": 19,
+    "dets": 70,
+    "potholes": 116,
+    "mAP50": 0.1272
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 19,
+    "dets": 184,
+    "potholes": 179,
+    "mAP50": 0.0439
+   },
+   "dusk": {
+    "tp": 2,
+    "dets": 8,
+    "potholes": 9,
+    "mAP50": 0.1154
+   },
+   "night": {
+    "tp": 1,
+    "dets": 6,
+    "potholes": 13,
+    "mAP50": 0.0653
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 3,
+    "dets": 33,
+    "potholes": 63,
+    "mAP50": 0.0224
+   },
+   "trunk": {
+    "tp": 17,
+    "dets": 68,
+    "potholes": 89,
+    "mAP50": 0.1298
+   },
+   "unsure": {
+    "tp": 1,
+    "dets": 7,
+    "potholes": 5,
+    "mAP50": 0.0649
+   },
+   "urban": {
+    "tp": 1,
+    "dets": 90,
+    "potholes": 44,
+    "mAP50": 0.0048
+   }
+  },
+  "ci": [
+   0.0216,
+   0.0828
+  ]
+ },
+ "gdino tiles": {
+  "mAP50": 0.045850471416055194,
+  "at04": {
+   "tp": 45,
+   "dets": 910,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.0883054892601432,
+   "R": 0.18407960199004975,
+   "F1": 0.11935483870967742,
+   "thr": 0.451
+  },
+  "attainable": 0.6766169154228856,
+  "region": {
+   "test_eastern": {
+    "tp": 7,
+    "dets": 208,
+    "potholes": 52,
+    "mAP50": 0.009
+   },
+   "test_lusaka": {
+    "tp": 3,
+    "dets": 449,
+    "potholes": 33,
+    "mAP50": 0.0075
+   },
+   "test_muchinga": {
+    "tp": 35,
+    "dets": 253,
+    "potholes": 116,
+    "mAP50": 0.1312
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 37,
+    "dets": 819,
+    "potholes": 179,
+    "mAP50": 0.0483
+   },
+   "dusk": {
+    "tp": 5,
+    "dets": 43,
+    "potholes": 9,
+    "mAP50": 0.1634
+   },
+   "night": {
+    "tp": 3,
+    "dets": 48,
+    "potholes": 13,
+    "mAP50": 0.0222
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 8,
+    "dets": 143,
+    "potholes": 63,
+    "mAP50": 0.0342
+   },
+   "trunk": {
+    "tp": 32,
+    "dets": 253,
+    "potholes": 89,
+    "mAP50": 0.1454
+   },
+   "unsure": {
+    "tp": 1,
+    "dets": 40,
+    "potholes": 5,
+    "mAP50": 0.0128
+   },
+   "urban": {
+    "tp": 4,
+    "dets": 474,
+    "potholes": 44,
+    "mAP50": 0.004
+   }
+  },
+  "ci": [
+   0.023,
+   0.0901
+  ]
+ },
+ "rfdetr": {
+  "mAP50": 0.05676434244023149,
+  "at04": {
+   "tp": 6,
+   "dets": 22,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.15789473684210525,
+   "R": 0.1044776119402985,
+   "F1": 0.12574850299401194,
+   "thr": 0.164
+  },
+  "attainable": 0.6119402985074627,
+  "region": {
+   "test_eastern": {
+    "tp": 1,
+    "dets": 8,
+    "potholes": 52,
+    "mAP50": 0.0205
+   },
+   "test_lusaka": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 33,
+    "mAP50": 0.0092
+   },
+   "test_muchinga": {
+    "tp": 5,
+    "dets": 14,
+    "potholes": 116,
+    "mAP50": 0.1097
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 6,
+    "dets": 21,
+    "potholes": 179,
+    "mAP50": 0.0586
+   },
+   "dusk": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 9,
+    "mAP50": 0.1172
+   },
+   "night": {
+    "tp": 0,
+    "dets": 1,
+    "potholes": 13,
+    "mAP50": 0.0365
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 1,
+    "dets": 7,
+    "potholes": 63,
+    "mAP50": 0.0371
+   },
+   "trunk": {
+    "tp": 5,
+    "dets": 13,
+    "potholes": 89,
+    "mAP50": 0.1333
+   },
+   "unsure": {
+    "tp": 0,
+    "dets": 0,
+    "potholes": 5,
+    "mAP50": 0.1353
+   },
+   "urban": {
+    "tp": 0,
+    "dets": 2,
+    "potholes": 44,
+    "mAP50": 0.0059
+   }
+  },
+  "ci": [
+   0.0268,
+   0.0986
+  ]
+ },
+ "rfdetr tiles": {
+  "mAP50": 0.05249924680893829,
+  "at04": {
+   "tp": 24,
+   "dets": 131,
+   "potholes": 201
+  },
+  "best": {
+   "P": 0.15311004784688995,
+   "R": 0.15920398009950248,
+   "F1": 0.15609756097560976,
+   "thr": 0.311
+  },
+  "attainable": 0.7860696517412935,
+  "region": {
+   "test_eastern": {
+    "tp": 8,
+    "dets": 51,
+    "potholes": 52,
+    "mAP50": 0.0461
+   },
+   "test_lusaka": {
+    "tp": 2,
+    "dets": 29,
+    "potholes": 33,
+    "mAP50": 0.0502
+   },
+   "test_muchinga": {
+    "tp": 14,
+    "dets": 51,
+    "potholes": 116,
+    "mAP50": 0.0895
+   }
+  },
+  "light": {
+   "day": {
+    "tp": 22,
+    "dets": 119,
+    "potholes": 179,
+    "mAP50": 0.0577
+   },
+   "dusk": {
+    "tp": 1,
+    "dets": 1,
+    "potholes": 9,
+    "mAP50": 0.1513
+   },
+   "night": {
+    "tp": 1,
+    "dets": 11,
+    "potholes": 13,
+    "mAP50": 0.0209
+   }
+  },
+  "road_class": {
+   "gravel": {
+    "tp": 1,
+    "dets": 36,
+    "potholes": 63,
+    "mAP50": 0.0158
+   },
+   "trunk": {
+    "tp": 15,
+    "dets": 53,
+    "potholes": 89,
+    "mAP50": 0.1142
+   },
+   "unsure": {
+    "tp": 1,
+    "dets": 4,
+    "potholes": 5,
+    "mAP50": 0.0688
+   },
+   "urban": {
+    "tp": 7,
+    "dets": 38,
+    "potholes": 44,
+    "mAP50": 0.0692
+   }
+  },
+  "ci": [
+   0.0296,
+   0.0995
+  ]
+ },
+ "differences": {
+  "rfdetr - default": {
+   "diff": 0.0328,
+   "ci": [
+    -0.0072,
+    0.0761
+   ]
+  },
+  "rfdetr - yolo11n local": {
+   "diff": 0.0318,
+   "ci": [
+    -0.0035,
+    0.0659
+   ]
+  },
+  "rfdetr - yolo11s local": {
+   "diff": 0.0359,
+   "ci": [
+    0.0114,
+    0.0732
+   ]
+  },
+  "rfdetr - gdino": {
+   "diff": 0.0108,
+   "ci": [
+    -0.0293,
+    0.0546
+   ]
+  },
+  "gdino - default": {
+   "diff": 0.022,
+   "ci": [
+    -0.0087,
+    0.0526
+   ]
+  },
+  "gdino - yolo11n local": {
+   "diff": 0.021,
+   "ci": [
+    -0.0134,
+    0.0505
+   ]
+  },
+  "rfdetr tiles - default": {
+   "diff": 0.0285,
+   "ci": [
+    -0.001,
+    0.0715
+   ]
+  },
+  "rfdetr tiles - yolo11n local tiles": {
+   "diff": 0.0313,
+   "ci": [
+    0.005,
+    0.068
+   ]
+  },
+  "yolo11n local - default": {
+   "diff": 0.001,
+   "ci": [
+    -0.0175,
+    0.0249
+   ]
+  }
+ }
+}
