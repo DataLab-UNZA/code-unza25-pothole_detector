@@ -3,7 +3,8 @@
 A small FastAPI + SQLite app that runs beside the Road Condition Monitor on the DataLab server
 (https://datalab.unza.zm/apps/pothole-labelling/). Annotators sign in with their own account, see their own batch,
 correct the detector's pre-labels (boxes `pothole` / `ignore`, frame tags) and save. Admins see progress and export.
-Item kinds: `frame` (G1 boxes), `g2` (boxes with a pothole ID per stretch), `g3` (overlay transcription).
+Item kinds: `frame` (G1 boxes), `g2` (boxes with a pothole ID per stretch), `g3` (overlay transcription),
+`photo` (one answer per close-up photo, on photo.html; see prepare_photo_check.py).
 Environment: LABEL_DB (SQLite path), LABEL_IMAGES (image folder), LABEL_SECRET (cookie signing key)."""
 import base64, hashlib, hmac, json, os, secrets, sqlite3, time
 from typing import Optional
@@ -18,6 +19,7 @@ SECRET = os.environ.get('LABEL_SECRET', 'dev-only-secret').encode()
 COOKIE = 'plab'
 COOKIE_PATH = os.environ.get('LABEL_COOKIE_PATH', '/apps/pothole-labelling/')
 SESSION_DAYS = 14
+PHOTO_ANSWERS = ('damage', 'patch', 'vehicle', 'no_damage', 'unclear')
 app = FastAPI(title='Pothole labelling', docs_url=None, redoc_url=None, openapi_url=None)
 
 SCHEMA = """
@@ -190,7 +192,7 @@ def image(item_id: str, u=Depends(user)):
     p = os.path.realpath(os.path.join(IMG, it['image']))
     if not p.startswith(os.path.realpath(IMG) + os.sep) or not os.path.exists(p):
         raise HTTPException(404, 'Image not uploaded yet')
-    return FileResponse(p, media_type='image/jpeg', headers={'Cache-Control': 'private, max-age=86400'})
+    return FileResponse(p, media_type='image/webp' if p.endswith('.webp') else 'image/jpeg', headers={'Cache-Control': 'private, max-age=86400'})
 
 
 class Save(BaseModel):
@@ -208,6 +210,9 @@ def save(item_id: str, body: Save, u=Depends(user)):
     with db() as c:
         if not can_see(c, u, item_id):
             raise HTTPException(404, 'Not in your batch')
+        it = c.execute('SELECT kind FROM items WHERE id=?', (item_id,)).fetchone()
+        if it and it['kind'] == 'photo' and body.fields.get('answer') not in PHOTO_ANSWERS:
+            raise HTTPException(400, 'Choose one of the answers')
         c.execute("""INSERT INTO annotations(item_id, user_id, boxes, tags, fields, saved_at, seconds) VALUES(?,?,?,?,?,?,?)
             ON CONFLICT(item_id, user_id) DO UPDATE SET boxes=excluded.boxes, tags=excluded.tags, fields=excluded.fields,
             saved_at=excluded.saved_at, seconds=annotations.seconds+excluded.seconds""",

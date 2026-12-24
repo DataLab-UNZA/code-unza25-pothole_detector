@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo check | DataLab Research Group</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1d1d1b;--muted:#5f5e5a;--line:#8d8a82;--acc:#b4441c;--ok:#2f7d4f}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid #d9d6cf;background:#fff;flex-wrap:wrap}.sp{flex:1}a{color:var(--acc)}
+main{max-width:780px;margin:auto;padding:14px;display:grid;gap:12px}h1{font-size:22px;margin:0}p{margin:0}.muted{color:var(--muted);font-size:14px}
+.pic{height:min(42vh,480px);background:#000;border-radius:6px;overflow:hidden}.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ans{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:560px){#ans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:6px 8px;cursor:pointer}
+button:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+#ans b{display:block}#ans span{font-size:13px}#ans button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<header><b>Photo check</b><span class="muted">DataLab Research Group</span><span class="sp"></span><span id="who" class="muted"></span><a href="./">Labelling home</a></header>
+<main>
+<h1>What does the red box show?</h1>
+<p class="muted">If there are several boxes, judge the one nearest the middle. A patch that is broken again is road damage. Take a moment on each photo; if you cannot tell, choose unclear. Every answer is saved at once and can be changed.</p>
+<p id="count" aria-live="polite">Loading…</p>
+<div class="pic"><img id="img" alt="Road photo with a red box"></div>
+<div class="row" id="ans"></div>
+<div class="row"><button id="prev">Previous</button><button id="next">Next</button><button id="gap">Next unanswered</button></div>
+<p id="msg" class="muted" aria-live="polite"></p>
+<p class="muted">On a keyboard: 1 to 5 for the answers, left and right arrows to move.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),ANS=[['damage','Road damage','pothole, broken edge, surface or patch'],['patch','Repaired patch','filled and still in good condition'],['vehicle','On a vehicle','another one, or the filming car'],['no_damage','No damage','good road, shadow, kerb, marking, building, tree'],['unclear','Unclear','you cannot tell']];
+const api=(p,o={})=>fetch(p,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...o}).then(async r=>{if(r.status==401){location.href='./';throw 'Please sign in'}if(!r.ok)throw (await r.json()).detail;return r.json()});
+let Q=[],pos=0,cur=null,t0=0,busy=true,turn=0;
+for(const [k,name,help] of ANS){const b=document.createElement('button');b.dataset.a=k;b.innerHTML=`<b>${name}</b><span>${help}</span>`;b.onclick=()=>answer(k);$('ans').append(b)}
+const paint=()=>{const d=Q.filter(q=>q.done).length;$('count').textContent=`Photo ${pos+1} of ${Q.length}. ${d} answered.`;
+ for(const b of $('ans').children){b.disabled=busy;b.setAttribute('aria-pressed',cur===b.dataset.a)}
+ $('prev').disabled=pos===0;$('next').disabled=pos===Q.length-1;$('gap').disabled=d===Q.length;if(d===Q.length)$('msg').textContent='All photos are answered and saved. Thank you.'};
+async function load(k){pos=k;busy=true;cur=null;const my=++turn;$('img').style.visibility='hidden';$('msg').textContent='';paint();const id=encodeURIComponent(Q[k].item_id);
+ try{const it=await api('api/item/'+id);if(my!==turn)return;cur=it.annotation?.fields?.answer||null;
+  await new Promise((ok,no)=>{$('img').onload=ok;$('img').onerror=()=>no('The photo did not load. Press Next, then Previous, to try again.');$('img').src='api/image/'+id});
+  if(my!==turn)return;$('img').style.visibility='';busy=false;t0=Date.now();paint();if(Q[k+1])new Image().src='api/image/'+encodeURIComponent(Q[k+1].item_id)}
+ catch(x){if(my===turn)$('msg').textContent=String(x)}}
+async function answer(a){if(busy)return;busy=true;const q=Q[pos],first=!q.done;paint();
+ try{await api('api/item/'+encodeURIComponent(q.item_id),{method:'POST',body:JSON.stringify({fields:{answer:a},seconds:(Date.now()-t0)/1000})});q.done=1;cur=a;busy=false;t0=Date.now();$('msg').textContent='Saved.';paint();
+  if(first&&pos<Q.length-1)load(pos+1)}catch(x){busy=false;paint();$('msg').textContent='Not saved: '+x}}
+$('prev').onclick=()=>pos>0&&load(pos-1);$('next').onclick=()=>pos<Q.length-1&&load(pos+1);
+$('gap').onclick=()=>{for(let i=1;i<=Q.length;i++){const k=(pos+i)%Q.length;if(!Q[k].done)return load(k)}};
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=ANS['12345'.indexOf(e.key)];if(a&&e.key.length===1)answer(a[0]);else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='ArrowRight')$('next').click()});
+(async()=>{const me=await api('api/me');$('who').textContent=me.name||me.username;Q=(await api('api/queue')).filter(q=>q.kind==='photo');
+ if(!Q.length){$('count').textContent='No photos are assigned to you.';$('ans').hidden=true;return}const f=Q.findIndex(q=>!q.done);load(f<0?0:f)})().catch(()=>{});
+</script>
+</body>
+</html>
