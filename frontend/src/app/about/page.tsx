@@ -155,7 +155,8 @@ export default function About() {
         Only close-up photos cut out around each detection are published. Full video frames are not made public. Most
         photos show just the road, but some detections are large or wrong, so a photo can also show vehicles, people
         passing by or part of the street. Number plates and faces are blurred where they were found: every photo was
-        checked by software.
+        checked by software. In December 2026 the project lead then looked at all 581 blurred photos, and at 300 others picked at
+        random, and found no readable number plate or recognisable face.
       </p>
       <p>
         A small plate or face may still have been missed. If you see one, or want a photo removed, write to{" "}

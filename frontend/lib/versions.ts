@@ -9,7 +9,7 @@ export const versions: Version[] = [
     name: "Since version 2.0.0",
     date: "December 2026",
     note: "On this site, but not yet in a numbered version.",
-    changes: [["December 24, 2026", "This version history was added, and the privacy text now says that photos were checked by software only."]],
+    changes: [["December 24, 2026", "This version history was added. The privacy text now says how the photos were checked: all of them by software, and all 581 blurred photos and 300 others by the project lead."]],
   },
   {
     name: "Version 2.0.0",
