@@ -656,3 +656,40 @@ December 23, 2026.
   - **D126:** hiding bonnet boxes and very large boxes would hide 1 of 201 labelled potholes on the paper's test frames. Their bonnet line depends on the camera mount and is not used here.
   - **D128:** a zero-shot Grounding DINO detector scores mAP50 0.046 on the test set (best earlier detector 0.025). Experiments continue; the app's detector stays.
   - **D129:** published runs, merging and detector stay as they are for now; the journal version will cite both tags.
+
+## 37. Photo checks by the project lead, and markers on vehicles (session 28)
+December 24, 2026.
+- **Tag `road-condition-monitor-journal-v1`** (commit 29751885): the app as the journal version reports it (26 runs, 16,078 detections shown, 12,021 in the latest survey, 1,596 hidden). Everything below came later.
+- **Check 1, hidden boxes** (`evaluation/photo_checks/hidden_boxes-20261224.csv`). Lighton judged 114 photos in mixed order, without the rule, the certainty or the earlier decision; he knew that 14 were selected and 100 random, not which.
+
+  | Photos | Road damage | Not road damage | Unclear |
+  |---|---|---|---|
+  | 100 at random from the other 1,582 | 0 | 100 | 0 |
+  | 7 noted as clear damage in §36 | 3 | 4 | 0 |
+  | 7 noted as unclear in §36 | 0 | 6 | 1 |
+
+  For the random 100, the 95% exact interval for road damage is 0 to 3.6%. These answers replace the counts of 7 and 7 in §36. Pick: `random.Random(20261224).sample` from the ids in sorted order.
+- **Check 2, shown markers** (`evaluation/photo_checks/shown_markers-20261224.csv`). 416 photos in mixed order: 300 at random from the 16,078 shown (`random.Random(20261225).sample`, sorted ids) and the 118 that a vehicle detector had flagged (2 in both). The 300 estimate how many markers on the map are real:
+
+  | Of the random 300 | Photos | Road damage | No damage | Unclear | On a vehicle |
+  |---|---|---|---|---|---|
+  | All | 300 | 118 (39%; 95% interval 34 to 45%) | 89 | 83 | 10 |
+  | 50% certainty and above | 152 | 72 (47%; 39 to 56%) | 38 | 37 | 5 |
+  | Under 50% | 148 | 46 (31%; 24 to 39%) | 51 | 46 | 5 |
+  | Filmed in daylight | 255 | 114 (45%; 38 to 51%) | 67 | 66 | 8 |
+  | Filmed in the dark (`is_dark`) | 45 | 4 (9%; 2 to 21%) | 22 | 17 | 2 |
+
+  2,095 of the 16,078 markers were filmed in the dark (1,012 at 50% and above).
+  Limits: one reviewer, small photos (at most 360 pixels wide), one look at each; "road damage" includes broken edges and surfaces, not only potholes. The button for "no damage" was called "something else" for the first three photos. Reflections of the dashboard of the filming car were answered "on a vehicle" or "unclear".
+- **Vehicle detector:** YOLOX-l (Megvii, release 0.1.1rc0) on the published photos, with the drawn box removed (`without_drawing`). Flagged when a vehicle of score 0.3 or more covers at least 70% of the box and is at least 2.2 times its size: 118 of 16,078. Lighton found 82 of them on a vehicle, so about 3 in 10 flags are wrong and **no automatic rule was added**. It also misses most: 8 of his 10 vehicle answers in the random 300 were not flagged.
+- **87 markers hidden as "on a vehicle"** (`backend/services/on_vehicle.json`, read by `hidden_rules`): every photo that he answered "on a vehicle" except q169, q202 and q216, which seem to show road and were left on the map. It is a list, not a rule: add an id only after looking at its photo. The downloads give the reason "on a vehicle (photo checked)".
+
+  | | Before (journal tag) | Now | Before, 50% and above | Now, 50% and above |
+  |---|---|---|---|---|
+  | All surveys | 16,078 | 15,991 | 7,999 | 7,952 |
+  | Latest survey | 12,021 | 11,981 | 6,075 | 6,052 |
+  | Hidden | 1,596 | 1,683 | 683 | 730 |
+
+  Compare periods: the same stretches are flagged as before.
+- **Nightly backup:** the first automatic run worked (December 24, 03:07 server time).
+- **GitHub Support:** request #5200132 sent on December 24, 2026, to remove the cached commits from before the history rewrite.

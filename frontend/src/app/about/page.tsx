@@ -89,19 +89,21 @@ export default function About() {
       <h2 id="hidden" className="scroll-mt-20 font-display text-xl font-semibold">Detections that are hidden</h2>
       <p>
         Some boxes drawn by the model are almost never potholes. They are left off the maps and out of every count when one
-        of three simple rules applies:
+        of these applies:
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li><b>Same place on the screen:</b> at least five other boxes of the same trip and day are in nearly the same place on
           the picture (overlap of 80% or more). The road moves past, so this is part of the car, such as the dashboard.</li>
         <li><b>Very large:</b> the box covers more than a tenth of the picture. These are mostly trees, walls and verges.</li>
         <li><b>Above the road:</b> the box ends in the upper part of the picture (above row 600 of 1,440), where there is sky, trees and street lamps.</li>
+        <li><b>On a vehicle:</b> the box is on a car, lorry or bicycle, such as a wheel or a light. These were found by looking at
+          photos one by one, so vehicles that we have not looked at are still on the map.</li>
       </ul>
       <p>
-        In December 2026 the rules hid 1,596 of 17,674 detections. We looked at the photos of all 1,596: 7 clearly showed road
-        damage and 7 more were unclear. Nothing is deleted: the{" "}
+        In December 2026 the first three hid 1,596 of 17,674 detections, and the vehicle list 87 more. As a check, the
+        project lead looked at the photos of 100 of the 1,596, picked at random: none showed road damage. Nothing is deleted: the{" "}
         <a className="text-accent underline" href={detectionsCsvUrl}>file with every detection (CSV)</a> lists the hidden ones with the rule.
-        Kerbs, cars, road markings and shadows are still counted, so many markers on the map are wrong too.
+        Kerbs, some cars, road markings and shadows are still counted, so many markers on the map are wrong too.
       </p>
       <h2 className="font-display text-xl font-semibold">Roads driven more than once</h2>
       <p>

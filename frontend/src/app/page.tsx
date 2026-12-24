@@ -338,7 +338,7 @@ function ResultsView() {
                 ? "Each road shows its most recent trip. An older detection is hidden once a later trip drove the same road in the same direction, even if that trip detected nothing there."
                 : "Every trip is shown, so a road driven several times has several sets of markers."}</p>}
               {data.hidden > 0 && <p className="mt-2 text-[11px] leading-snug text-muted"><b className="text-ink">{data.hidden.toLocaleString()}</b> {data.hidden === 1 ? "detection" : "detections"} from {all ? "all trips" : "this trip"} {data.hidden === 1 ? "is" : "are"} hidden,
-                because such boxes are almost never potholes: part of the car, scenery, or above the road. <Link className="text-accent underline" href="/about#hidden">How this works</Link>{" · "}<a
+                because such boxes are almost never potholes: part of a vehicle, scenery, or above the road. <Link className="text-accent underline" href="/about#hidden">How this works</Link>{" · "}<a
                 className="text-accent underline" href={detectionsCsvUrl} onClick={() => trackEvent("Map", "Detections CSV")}>Download every detection (CSV)</a></p>}
               {hot && (
                 <div className="mt-3 rounded-lg border border-rule bg-white p-2.5 shadow-card">

@@ -72,6 +72,12 @@ def test_boxes_that_are_almost_never_potholes():
     assert hidden_rules(dets[:3] + [{**d, "timestamp": "2024-12-06T13:36:00"} for d in dets[3:6]]) == {}  # other day
 
 
+def test_photo_checked_vehicles_are_hidden():
+    from services.surveys import ON_VEHICLE
+    known = min(ON_VEHICLE)
+    assert hidden_rules([{"id": known, "timestamp": "2024-12-05T13:36:00", "bbox": [900, 700, 1000, 740]}]) == {known: ["on_vehicle"]}
+
+
 def test_dark():
     assert [is_dark(f"2024-12-06T{t}", -15.41, 28.29) for t in ("04:39:00", "13:36:00", "21:00:00")] == [True, False, True]
     assert not is_dark("unknown", -15.41, 28.29)

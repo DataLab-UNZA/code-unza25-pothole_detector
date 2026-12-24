@@ -13,7 +13,7 @@ road by road (HOWTO §32):
 - Footage read at more keyframes per second gives more detections of the same road (2023 and 2024: 2 per
   second; 2026: 1). Verdicts therefore use counts adjusted to the lower rate: a detection seen in n
   keyframes at twice the rate is expected to be found with probability min(1, n / 2).
-- Boxes that are almost never a pothole (hidden_rules, HOWTO §36) are hidden everywhere: maps, totals and
+- Boxes that are almost never a pothole (hidden_rules, HOWTO §36 and §37) are hidden everywhere: maps, totals and
   comparisons. They stay in the database and the downloads, with the rule.
 - Comparisons do not judge stretches whose detections in either period were mostly filmed in the dark (§33).
 
@@ -21,10 +21,12 @@ Pure Python (runs on the small server at publishing time, through build_surveys.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 from datetime import datetime
 from collections import defaultdict
+from pathlib import Path
 
 RADIUS_M = 20.0
 COS_MIN = 0.5          # same direction: headings within 60 degrees
@@ -37,6 +39,7 @@ SAME_MIN = 5           # this many others on the same day and trip: part of the 
 BIG_BOX = 0.1          # share of the frame above which a box is scenery (trees, walls, sky)
 ROAD_TOP = 600         # a box that ends above this row (of 1,440) is above the road: sky, trees, street lamps
 FRAME_PX = 2560 * 1440  # all footage so far; bbox is in these pixels
+ON_VEHICLE = frozenset(json.loads(Path(__file__).with_name("on_vehicle.json").read_text(encoding="utf-8"))["ids"])  # looked at one by one
 KX, KY = 107300.0, 110600.0  # metres per degree at Zambian latitudes (as thin_line)
 
 
@@ -71,7 +74,8 @@ def iou(a, b):
     return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h)
 
 
-RULES = {"same_place": "same place on the screen", "very_large": "very large box", "above_road": "above the road"}
+RULES = {"same_place": "same place on the screen", "very_large": "very large box", "above_road": "above the road",
+         "on_vehicle": "on a vehicle (photo checked)"}
 
 
 def hidden_rules(detections):
@@ -79,9 +83,12 @@ def hidden_rules(detections):
     same_place: at least SAME_MIN others that day are at the same place on the screen while the car moved on (each
       detection is already merged within 15 m), so it is part of the car, such as a dashboard fitting;
     very_large: the box covers more than BIG_BOX of the frame (trees, walls, verges);
-    above_road: the box ends above row ROAD_TOP."""
+    above_road: the box ends above row ROAD_TOP;
+    on_vehicle: its photo was looked at and shows a car, lorry or bicycle (on_vehicle.json, a list and not a rule)."""
     out, days = defaultdict(list), defaultdict(list)
     for d in detections:
+        if d["id"] in ON_VEHICLE:
+            out[d["id"]].append("on_vehicle")
         b = d.get("bbox")
         if not b:
             continue

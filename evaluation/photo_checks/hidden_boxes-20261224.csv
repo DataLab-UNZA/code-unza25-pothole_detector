@@ -1,0 +1,115 @@
+photo,detection_id,trip,hidden_rule,certainty,how_picked,first_look_session27,lighton_answer,answered_at_utc
+p001,c900f10328ba,lusaka-20260620,same place on the screen,0.5272,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:05.888Z
+p002,cb03bf1454f8,lusaka-20260620,same place on the screen,0.555,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:07.735Z
+p003,8b0ebed6a74e,lusaka_sinda-20230701,very large box,0.4764,all of the 14,unclear,unclear,2026-12-24T02:32:12.359Z
+p004,0af3ff265b17,lusaka_kafue_gorge-20230524,very large box,0.4958,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:15.936Z
+p005,b2865cf5f38e,lusaka-20230716,above the road,0.5161,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:17.980Z
+p006,a6d82b4e71b0,lusaka-20260724,very large box,0.6606,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:19.290Z
+p007,6c138aa95f62,lusaka-20241129,above the road,0.4643,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:20.298Z
+p008,a33f3d4de926,lusaka_sinda-20230701,very large box,0.4825,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:21.613Z
+p009,2c2e88cf02aa,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.4146,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:24.164Z
+p010,255f259f04ff,lusaka-20260628,very large box,0.4315,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:25.093Z
+p011,37b41bb84b0f,lusaka_sinda-20230701,above the road,0.4711,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:26.198Z
+p012,90e88acc174f,lusaka_livingstone-20260714,very large box,0.4271,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:26.970Z
+p013,69bcc77b7487,lusaka-20230526,same place on the screen; very large box,0.4422,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:28.214Z
+p014,fec6778fe565,mkushi_chinsali-20260210,above the road,0.5436,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:29.386Z
+p015,e19bee642dc9,mkushi_chinsali-20260210,above the road,0.4001,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:30.264Z
+p016,fd4dd529784e,lusaka-20230526,very large box,0.533,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:55.432Z
+p017,bd5ee65768fb,chitambo_lusaka-20260214,above the road,0.6427,random 100 of 1582,not road damage,not_damage,2026-12-24T02:32:56.737Z
+p018,d7102601c7fa,lusaka-20260620,same place on the screen,0.4292,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:13.747Z
+p019,f6706458986a,chitambo_lusaka-20260214,same place on the screen,0.4876,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:14.771Z
+p020,284cdd8b4eb3,livingstone_lusaka-20241107,same place on the screen,0.5735,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:16.100Z
+p021,67fb22460d46,lusaka_sinda-20230701,very large box,0.418,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:17.003Z
+p022,27f766f48a9d,lusaka-20230624,same place on the screen,0.4733,all of the 14,clear road damage,damage,2026-12-24T02:33:18.828Z
+p023,8f5bdd0ce0e6,chinsali_chitambo-20260214,above the road,0.4356,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:20.009Z
+p024,85a792e29e4e,lusaka_kafue_gorge-20230524,very large box,0.694,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:20.925Z
+p025,e9cf7e478371,lusaka_kafue_gorge-20230524,very large box,0.4122,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:21.631Z
+p026,b2f0de4bfbd6,chinsali_chitambo-20260214,above the road,0.5947,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:22.340Z
+p027,81bc96d20840,chipata-20260616-v2,very large box,0.5123,all of the 14,clear road damage,not_damage,2026-12-24T02:33:23.708Z
+p028,b588913d0455,lusaka_chilanga-20260804,same place on the screen,0.6956,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:24.585Z
+p029,1bc1651a6b39,lusaka-20230526,very large box,0.4278,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:26.104Z
+p030,0056c936a806,lusaka_sinda-20230701,very large box,0.6106,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:27.970Z
+p031,194b9626565e,lusaka-20260620,same place on the screen,0.4916,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:29.739Z
+p032,30ca6fd8dcee,lusaka_sinda-20230701,very large box,0.4743,all of the 14,unclear,not_damage,2026-12-24T02:33:32.794Z
+p033,7363faa5653e,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.4154,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:33.646Z
+p034,46ff54f9814c,livingstone_lusaka-20241107,same place on the screen,0.4787,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:38.241Z
+p035,83406d062b3d,chipata-20260616-v2,very large box,0.417,all of the 14,clear road damage,not_damage,2026-12-24T02:33:40.814Z
+p036,677f3d3c307f,lusaka-20230703,very large box,0.432,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:41.792Z
+p037,0e9201a5905d,lusaka-20230526,same place on the screen; very large box,0.5164,random 100 of 1582,not road damage,not_damage,2026-12-24T02:33:42.634Z
+p038,a0a218d8c8b2,chitambo_lusaka-20260214,same place on the screen,0.645,all of the 14,unclear,not_damage,2026-12-24T02:35:10.762Z
+p039,2945b17751a8,lusaka_sinda-20230701,very large box,0.5273,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:11.612Z
+p040,5bf59776fea1,lusaka-20230526,very large box,0.522,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:12.498Z
+p041,af1aecdbc219,chipata-20260617,above the road,0.4415,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:13.570Z
+p042,7b7ac3256558,livingstone_lusaka-20241107,same place on the screen,0.4232,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:15.764Z
+p043,b0f8919b60a3,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.4326,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:17.536Z
+p044,09352f065fc7,lusaka-20230716,very large box,0.8416,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:18.460Z
+p045,578269680eeb,mkushi_chinsali-20260210,very large box,0.6381,all of the 14,clear road damage,damage,2026-12-24T02:35:21.413Z
+p046,4fec75eb2c0b,livingstone_lusaka-20241107,same place on the screen,0.4386,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:22.788Z
+p047,3aad439d6916,lusaka_kafue_gorge-20230524,very large box,0.5204,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:23.594Z
+p048,5148496a1134,lusaka-20260628,above the road,0.744,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:46.184Z
+p049,6e0abaacbb82,lusaka-20260724,same place on the screen,0.4073,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:47.090Z
+p050,ab0c04df65f3,lusaka-20230703,very large box,0.6159,all of the 14,unclear,not_damage,2026-12-24T02:35:48.481Z
+p051,4bbc46e10c25,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.681,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:49.834Z
+p052,98896599d0b8,lusaka-20260710,very large box,0.4509,all of the 14,clear road damage,not_damage,2026-12-24T02:35:51.712Z
+p053,e50d4751ce04,lusaka_livingstone-20260315,above the road,0.4986,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:52.562Z
+p054,c43e30975b03,lusaka-20260620,very large box,0.7153,all of the 14,unclear,not_damage,2026-12-24T02:35:54.318Z
+p055,c4fdcec8af09,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.6666,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:55.633Z
+p056,5f6f6cebe6ff,lusaka-20230716,very large box,0.574,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:56.953Z
+p057,4790173713fc,lusaka-20230526,very large box,0.4541,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:57.805Z
+p058,d5016dbf37f3,lusaka-20230526,very large box,0.4301,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:58.895Z
+p059,6ab2bb6b994a,lusaka_kafue_gorge-20230524,very large box,0.5184,random 100 of 1582,not road damage,not_damage,2026-12-24T02:35:59.919Z
+p060,cd2c8af2c2db,livingstone_lusaka-20241107,same place on the screen,0.4196,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:01.031Z
+p061,94859fa06828,chinsali_chitambo-20260214,above the road,0.5386,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:01.935Z
+p062,3f6af1dc796a,lusaka-20230624,above the road,0.6301,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:02.785Z
+p063,004a4d948200,lusaka-20241129,above the road,0.5623,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:03.883Z
+p064,2a9e38d2344d,chitambo_lusaka-20260214,very large box,0.5656,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:04.779Z
+p065,81f51411f08e,livingstone_lusaka-20241107,same place on the screen,0.4032,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:06.117Z
+p066,a5fa79ac30a6,lusaka-20230703,very large box,0.4487,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:06.986Z
+p067,a21caf4bf36e,lusaka_mkushi-20260209,above the road,0.4083,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:08.041Z
+p068,574e155a08ba,lusaka_sinda-20230701,very large box,0.4782,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:08.853Z
+p069,133e8bd67e7a,lusaka-20260620,same place on the screen,0.5617,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:09.689Z
+p070,014540674101,lusaka_chilanga-20260804,same place on the screen; very large box,0.4806,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:10.843Z
+p071,de8816faf61c,lusaka_mkushi-20260209,very large box,0.4233,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:11.953Z
+p072,b9c331b21e2d,lusaka_livingstone-20260714,above the road,0.5426,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:13.399Z
+p073,d29af1438b5d,lusaka-20241112,same place on the screen,0.4208,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:14.471Z
+p074,6f78b47901aa,lusaka-20241112,same place on the screen,0.4422,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:15.157Z
+p075,f458eee01734,livingstone_lusaka-20241107,same place on the screen,0.447,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:15.877Z
+p076,0c151350e936,lusaka-20260724,very large box,0.4105,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:16.997Z
+p077,63ea602a443c,lusaka-20241129,same place on the screen,0.5409,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:17.755Z
+p078,3f2f2ef7bd8c,livingstone_lusaka-20241107,same place on the screen,0.4479,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:18.415Z
+p079,bd97226fb45c,livingstone_lusaka-20241107,same place on the screen,0.5393,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:19.053Z
+p080,ec8d3b2f5f44,chipata_lusaka-20260618,above the road,0.4787,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:19.785Z
+p081,512ba50d5210,lusaka_sinda-20230701,very large box,0.5622,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:20.795Z
+p082,4eb0c228d593,chipata-20260616-v2,very large box,0.4222,all of the 14,clear road damage,not_damage,2026-12-24T02:36:22.351Z
+p083,2a8be98ad236,chinsali_chitambo-20260214,above the road,0.4501,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:23.283Z
+p084,fbe2947b5c0a,lusaka_sinda-20230701,very large box,0.7037,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:24.081Z
+p085,9c8e021f23ab,lusaka-20230703,very large box,0.5804,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:25.170Z
+p086,99b27c7e7e4e,livingstone_lusaka-20241107,very large box,0.5291,all of the 14,unclear,not_damage,2026-12-24T02:36:25.973Z
+p087,f15f2ca13a78,lusaka-20241129,same place on the screen,0.4076,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:26.839Z
+p088,31a1ebcb490b,lusaka-20260724,very large box,0.7598,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:28.217Z
+p089,d73fda0e8300,chipata-20260616-v2,very large box,0.4211,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:30.485Z
+p090,eaa546db6442,mkushi_chinsali-20260210,above the road,0.6637,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:33.209Z
+p091,eaa6aebac019,lusaka-20260724,same place on the screen,0.4766,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:35.231Z
+p092,5c331ebc1a3b,lusaka-20230526,very large box,0.5333,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:36.167Z
+p093,a6a801d6b685,lusaka-20230526,same place on the screen; very large box,0.4626,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:36.765Z
+p094,e7079e8235e8,lusaka-20230624,same place on the screen,0.4327,all of the 14,clear road damage,damage,2026-12-24T02:36:38.403Z
+p095,45191ca3c62a,lusaka_kafue_gorge-20230524,very large box,0.6469,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:39.559Z
+p096,e3761e7226b3,lusaka-20230602,very large box,0.4142,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:40.323Z
+p097,9118cf984ef7,lusaka-20260724,very large box,0.7223,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:41.191Z
+p098,5ca3af2e97db,lusaka-20241129,same place on the screen,0.4305,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:42.099Z
+p099,cf71e8b95b00,lusaka_mkushi-20260209,very large box,0.5745,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:42.935Z
+p100,e40b90f6dbe4,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.4222,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:43.825Z
+p101,05a1cfb2094a,lusaka-20260620,same place on the screen,0.5116,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:44.674Z
+p102,2520956858e7,lusaka_kafue_gorge-20230524,very large box,0.6691,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:45.793Z
+p103,ca36b6c3b488,mkushi_chinsali-20260210,above the road,0.6093,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:46.795Z
+p104,aa20c77f158f,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.5761,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:47.572Z
+p105,f72fede13d7e,lusaka_kafue_gorge-20230524,very large box,0.4958,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:48.250Z
+p106,af81f4079e25,lusaka_chilanga-20260804,same place on the screen,0.5356,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:49.079Z
+p107,6c54bbc619d6,lusaka-20241129,above the road,0.6081,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:49.936Z
+p108,5dd239972300,livingstone_lusaka-20241107,same place on the screen,0.4107,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:50.761Z
+p109,1af125abfe86,lusaka-20241129,above the road,0.5391,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:51.870Z
+p110,1d5bd4c66fe0,chitambo_lusaka-20260214,same place on the screen,0.4223,random 100 of 1582,not road damage,not_damage,2026-12-24T02:36:53.767Z
+p111,8eb2af9e289f,lusaka_sinda-20230701,very large box,0.4159,random 100 of 1582,not road damage,not_damage,2026-12-24T02:37:10.568Z
+p112,2bd9cfc8ba5d,lusaka-20260620,very large box,0.4667,all of the 14,unclear,not_damage,2026-12-24T02:37:12.048Z
+p113,f7ccb5e4a10d,lusaka_kafue_gorge-20230524,same place on the screen; very large box,0.4416,random 100 of 1582,not road damage,not_damage,2026-12-24T02:37:12.918Z
+p114,47000a15e7ac,lusaka-20241129,above the road,0.6676,random 100 of 1582,not road damage,not_damage,2026-12-24T02:37:14.026Z
