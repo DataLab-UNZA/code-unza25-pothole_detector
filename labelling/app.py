@@ -5,6 +5,10 @@ A small FastAPI + SQLite app that runs beside the Road Condition Monitor on the 
 correct the detector's pre-labels (boxes `pothole` / `ignore`, frame tags) and save. Admins see progress and export.
 Item kinds: `frame` (G1 boxes), `g2` (boxes with a pothole ID per stretch), `g3` (overlay transcription),
 `photo` (one answer per close-up photo, on photo.html; see prepare_photo_check.py).
+Box classes: `pothole`, `ignore` and `blur` (a face or number plate that EgoBlur missed; blurred before release, not a label).
+Admin review (session 04, December 6, 2026): `GET /api/review` lists every item of a wave with whether the admin has
+reviewed it and, for double-labelled frames, why the two labels disagree; the admin's saved annotation of an item is
+the adjudicated label.
 Environment: LABEL_DB (SQLite path), LABEL_IMAGES (image folder), LABEL_SECRET (cookie signing key)."""
 import base64, hashlib, hmac, json, os, secrets, sqlite3, time
 from typing import Optional
@@ -205,7 +209,7 @@ class Save(BaseModel):
 @app.post('/api/item/{item_id}')
 def save(item_id: str, body: Save, u=Depends(user)):
     for b in body.boxes:   # boxes are [x1, y1, x2, y2] in original-image pixels, plus a class and optional extras
-        if b.get('cls') not in ('pothole', 'ignore') or len(b.get('xyxy', [])) != 4:
+        if b.get('cls') not in ('pothole', 'ignore', 'blur') or len(b.get('xyxy', [])) != 4:
             raise HTTPException(400, 'Bad box')
     with db() as c:
         if not can_see(c, u, item_id):
@@ -230,6 +234,60 @@ def progress(u=Depends(admin)):
             LEFT JOIN annotations n ON n.item_id=a.item_id AND n.user_id=a.user_id
             GROUP BY s.username, i.wave, i.kind ORDER BY i.wave, s.username""").fetchall()
     return [dict(r) for r in rows]
+
+
+def _iou(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - ix * iy
+    return ix * iy / u if u > 0 else 0.0
+
+
+def _disagreement(a, b):
+    """Reasons two annotators' labels of a frame differ: usable, road class, has pothole, unmatched boxes (IoU 0.5)."""
+    why = []
+    ta, tb = json.loads(a['tags'] or '{}'), json.loads(b['tags'] or '{}')
+    if ta.get('usable', 'yes') != tb.get('usable', 'yes'):
+        why.append('usable')
+    if ta.get('road_class') != tb.get('road_class'):
+        why.append('road class')
+    pa = [x['xyxy'] for x in json.loads(a['boxes'] or '[]') if x.get('cls') == 'pothole']
+    pb = [x['xyxy'] for x in json.loads(b['boxes'] or '[]') if x.get('cls') == 'pothole']
+    if bool(pa) != bool(pb):
+        why.append('has pothole')
+    pairs = sorted(((_iou(x, y), i, j) for i, x in enumerate(pa) for j, y in enumerate(pb)), reverse=True)
+    ua, ub = set(range(len(pa))), set(range(len(pb)))
+    for v, i, j in pairs:
+        if v >= 0.5 and i in ua and j in ub:
+            ua.discard(i); ub.discard(j)
+    if (ua or ub) and 'has pothole' not in why:
+        why.append(f'boxes ({len(ua) + len(ub)} unmatched)')
+    return why
+
+
+@app.get('/api/review')
+def review(wave: int = 1, u=Depends(admin)):
+    """Every item of a wave for the admin: annotators who saved it, whether the admin has reviewed (saved) it, and,
+    where two annotators saved it, the reasons their labels disagree. Ordered: disagreements first, then by id."""
+    with db() as c:
+        items = [r['id'] for r in c.execute('SELECT id FROM items WHERE wave=? ORDER BY id', (wave,))]
+        ann = {}
+        for r in c.execute("""SELECT n.item_id, s.username, s.role, n.boxes, n.tags FROM annotations n JOIN users s ON s.id=n.user_id
+                JOIN items i ON i.id=n.item_id WHERE i.wave=?""", (wave,)):
+            ann.setdefault(r['item_id'], []).append(r)
+        bl = {r['item_id'] for r in c.execute("""SELECT DISTINCT n.item_id FROM annotations n JOIN items i ON i.id=n.item_id
+                WHERE i.wave=? AND n.boxes LIKE '%"blur"%'""", (wave,))}
+        nassign = dict(c.execute("""SELECT a.item_id, COUNT(*) FROM assignments a JOIN items i ON i.id=a.item_id
+                WHERE i.wave=? GROUP BY a.item_id""", (wave,)).fetchall())
+    out = []
+    for iid in items:
+        rs = ann.get(iid, [])
+        labs = [r for r in rs if r['role'] != 'admin']
+        why = _disagreement(labs[0], labs[1]) if len(labs) >= 2 else []
+        out.append({'item_id': iid, 'assigned': nassign.get(iid, 0), 'labelled_by': [r['username'] for r in labs],
+                    'reviewed': any(r['role'] == 'admin' for r in rs), 'disagree': why, 'blur': iid in bl})
+    out.sort(key=lambda x: (not x['disagree'], x['item_id']))
+    return out
 
 
 @app.get('/api/export')

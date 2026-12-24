@@ -680,7 +680,7 @@ December 24, 2026.
   | Filmed in the dark (`is_dark`) | 45 | 4 (9%; 2 to 21%) | 22 | 17 | 2 |
 
   2,095 of the 16,078 markers were filmed in the dark (1,012 at 50% and above).
-  Limits: one reviewer, small photos (at most 360 pixels wide), one look at each; "road damage" includes broken edges and surfaces, not only potholes. The button for "no damage" was called "something else" for the first three photos. **The 39% is provisional:** Lighton counted repaired patches as road damage in this check. Patches in good condition are being separated from the 122 damage answers, so the share can only stay the same or fall. Reflections of the dashboard of the filming car were answered "on a vehicle" or "unclear".
+  Limits: one reviewer, small photos (at most 360 pixels wide), one look at each; "road damage" includes broken edges and surfaces, not only potholes. The button for "no damage" was called "something else" for the first three photos. **The 39% and the other shares in this table were provisional; the corrected ones are in §38.** Lighton counted repaired patches as road damage in this check. Patches in good condition are being separated from the 122 damage answers, so the share can only stay the same or fall. Reflections of the dashboard of the filming car were answered "on a vehicle" or "unclear".
 - **Vehicle detector:** YOLOX-l (Megvii, release 0.1.1rc0) on the published photos, with the drawn box removed (`without_drawing`). Flagged when a vehicle of score 0.3 or more covers at least 70% of the box and is at least 2.2 times its size: 118 of 16,078. Lighton found 82 of them on a vehicle, so about 3 in 10 flags are wrong and **no automatic rule was added**. It also misses most: 8 of his 10 vehicle answers in the random 300 were not flagged.
 - **87 markers hidden as "on a vehicle"** (`backend/services/on_vehicle.json`, read by `hidden_rules`): every photo that he answered "on a vehicle" except q169, q202 and q216, which seem to show road and were left on the map. It is a list, not a rule: add an id only after looking at its photo. The downloads give the reason "on a vehicle (photo checked)".
 
@@ -693,3 +693,23 @@ December 24, 2026.
   Compare periods: the same stretches are flagged as before.
 - **Nightly backup:** the first automatic run worked (December 24, 03:07 server time).
 - **GitHub Support:** request #5200132 sent on December 24, 2026, to remove the cached commits from before the history rewrite.
+
+## 38. Final photo checks, false marker filter and licence (session 29)
+December 24, 2026.
+- **Licence:** the code is under AGPL-3.0-only (`LICENSE`); licences of what it uses are in `THIRD-PARTY-LICENCES.md`. AGPL was chosen because Ultralytics is under it. react-leaflet is under the Hippocratic License 2.1, which adds conditions that the AGPL does not have; it is part of the built pages in `docs/`.
+- **Check 2 corrected** (`evaluation/photo_checks/shown_markers-20261224.csv`, columns `second_look_patches` and `final_answer`). Of the 122 photos answered "road damage", the second look gave 61 road damage, 31 repaired patch, 27 unclear and 3 no damage. **These figures replace the provisional ones in §37:**
+
+  | Of the random 300 | Photos | Road damage | Repaired patch |
+  |---|---|---|---|
+  | All | 300 | 59 (20%; 95% interval 15 to 25%) | 31 |
+  | 50% certainty and above | 152 | 36 (24%; 17 to 31%) | 24 |
+  | Under 50% | 148 | 23 (16%; 10 to 22%) | 7 |
+  | Daylight | 255 | 57 (22%; 17 to 28%) | 30 |
+  | Dark | 45 | 2 (4%; 1 to 15%) | 1 |
+
+- **Check 3** (`shown_markers_check_3-20261224.csv`): 450 new random markers and 50 repeats (`random.Random(20261226)`). New ones: 170 road damage (38%; 33 to 42%), 14 patches, 157 no damage, 97 unclear, 12 on a vehicle. **Do not add the two checks together yet:** the damage answers of check 3 have not had the second look. At first look, with patches counted as damage, the two agree: 118 of 300 (39%) and 184 of 450 (41%).
+- **Steadiness:** 33 of the 50 repeats got the same answer (66%; kappa 0.55); for damage or not, 43 of 50 (86%; kappa 0.64).
+- **Check 4** (key: `shown_markers_check_4_key-20261224.csv`, `random.Random(20261227)`): t001 to t186 are the 186 damage answers of check 3 for a second look; t187 to t336 are 150 new random markers, to test the filter once it is trained. **Do not train on these 150 before that test.**
+- **False marker filter:** `evaluation/false_marker_filter/` (code, training record, results). It hid 83% of the clearly false markers and 1% of the real ones on trips it had not seen. Not in use on the map yet.
+- **Markers filmed in the dark** stay on the map: in the test, the filter removed 86 of 103, all 60 clearly false ones among them, and kept 5 of the 6 real ones.
+- **Labelling service:** photo check mode (`labelling/www/photo.html`, item kind `photo`); prepare photos with `labelling/prepare_photo_check.py`. Reviewers with only photo items go straight to it. Live at https://datalab.unza.zm/apps/pothole-labelling/.

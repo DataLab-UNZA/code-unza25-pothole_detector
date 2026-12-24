@@ -7,7 +7,7 @@ mkdir -p $B/data/images $B/backups
 if [ -d $B/app/.git ]; then git -C $B/app pull -q; else git clone -q "$REPO" $B/app; fi
 [ -f $B/labelling.env ] || { sed "s/^LABEL_SECRET=.*/LABEL_SECRET=$(openssl rand -hex 32)/" $B/app/labelling/deploy/labelling.env.example > $B/labelling.env; }
 chown root:potholes $B/labelling.env && chmod 640 $B/labelling.env
-rsync -a --delete $B/app/labelling/www/ $B/www/
+rsync -a --delete --exclude 'adjudication-set.json' --exclude '*.bak*' $B/app/labelling/www/ $B/www/
 chown -R potholes:potholes $B/data; chmod 750 $B/data
 cp $B/app/labelling/deploy/pothole-labelling.service /etc/systemd/system/
 cp $B/app/labelling/deploy/apache-pothole-labelling.conf /etc/apache2/conf-available/pothole-labelling.conf

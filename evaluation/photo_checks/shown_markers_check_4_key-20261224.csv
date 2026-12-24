@@ -1,0 +1,337 @@
+photo,id,trip,certainty,part
+t001,74c81b531c2b,livingstone_lusaka-20241107,0.68,second look
+t002,8af728c95a78,mkushi_chinsali-20260210,0.4546,second look
+t003,25a0373cd24a,chinsali_chitambo-20260214,0.4259,second look
+t004,8ab46542e1c6,chinsali_chitambo-20260214,0.5312,second look
+t005,b850b5ecc049,mkushi_chinsali-20260210,0.5426,second look
+t006,e9255d44a459,mufulira_lusaka-20260121,0.5136,second look
+t007,030cdc090815,livingstone_lusaka-20241107,0.4502,second look
+t008,e564b4c46014,chinsali_chitambo-20260214,0.4956,second look
+t009,e0ecf0808e67,mkushi_chinsali-20260210,0.427,second look
+t010,1a26a9364f56,mkushi_chinsali-20260210,0.4615,second look
+t011,c907f3151c20,chinsali_chitambo-20260214,0.4016,second look
+t012,37f2d6f1bd95,mufulira_lusaka-20260121,0.6421,second look
+t013,a4d804211b2e,mufulira_lusaka-20260121,0.5757,second look
+t014,e5f846505aa9,mkushi_chinsali-20260210,0.5051,second look
+t015,04797b198254,mkushi_chinsali-20260210,0.5452,second look
+t016,922a8b8c5a5c,mkushi_chinsali-20260210,0.6185,second look
+t017,959efb8d9bce,lusaka-20230624,0.4163,second look
+t018,6d3e83516605,chinsali_chitambo-20260214,0.5687,second look
+t019,72099cac0330,chinsali_chitambo-20260214,0.4011,second look
+t020,74f5edbb1b50,mkushi_chinsali-20260210,0.525,second look
+t021,9c398aed3625,mkushi_chinsali-20260210,0.7206,second look
+t022,5c433085b717,mkushi_chinsali-20260210,0.549,second look
+t023,5fb24c9bc43b,lusaka_mkushi-20260209,0.714,second look
+t024,76ddc5f5d054,mufulira_lusaka-20260121,0.4744,second look
+t025,9e7a335d31f7,livingstone_lusaka-20241107,0.5781,second look
+t026,d24c7a6993fd,lusaka_sinda-20230701,0.592,second look
+t027,f3001283456e,chipata_lusaka-20260618,0.4329,second look
+t028,6eecbcda22d2,chinsali_chitambo-20260214,0.5064,second look
+t029,096948d695cc,mufulira_lusaka-20260121,0.5517,second look
+t030,effba5595172,mufulira_lusaka-20260121,0.4026,second look
+t031,2325708c55e7,chinsali_chitambo-20260214,0.7195,second look
+t032,729b2a86c701,lusaka-20241112,0.7016,second look
+t033,0262f8e9a611,mufulira_lusaka-20260121,0.4592,second look
+t034,a5ae0844ce9f,chitambo_lusaka-20260214,0.5144,second look
+t035,cde561dd2669,mkushi_chinsali-20260210,0.6542,second look
+t036,d491087d9ab0,chitambo_lusaka-20260214,0.5647,second look
+t037,307cb378815a,mufulira_lusaka-20260121,0.6124,second look
+t038,614515205301,chinsali_chitambo-20260214,0.6774,second look
+t039,fe40f2a99170,lusaka-20241112,0.7592,second look
+t040,447e8a5282f3,chinsali_chitambo-20260214,0.505,second look
+t041,d9d12d020a78,chinsali_chitambo-20260214,0.4429,second look
+t042,431a648d18e6,lusaka_sinda-20230701,0.6139,second look
+t043,97ed4f24a51e,mkushi_chinsali-20260210,0.4733,second look
+t044,bd0d146f0a40,mufulira_lusaka-20260121,0.5134,second look
+t045,d958cca55bbc,chinsali_chitambo-20260214,0.603,second look
+t046,024eb7939a36,chipata_lusaka-20260618,0.4701,second look
+t047,19e83cea1220,chipata-20260616-v2,0.7335,second look
+t048,da60a8743cde,lusaka-20260628,0.4788,second look
+t049,0f83092e4428,chinsali_chitambo-20260214,0.5896,second look
+t050,77f788a2c90a,chinsali_chitambo-20260214,0.405,second look
+t051,e2e5e2d0782c,mkushi_chinsali-20260210,0.5614,second look
+t052,5b603052bf71,mkushi_chinsali-20260210,0.5454,second look
+t053,d1013dc9697d,mkushi_chinsali-20260210,0.5425,second look
+t054,32be876db3bb,mkushi_chinsali-20260210,0.4362,second look
+t055,1eac06c0bc99,chipata_lusaka-20260618,0.4498,second look
+t056,1f9af52381c6,chinsali_chitambo-20260214,0.5225,second look
+t057,fa9733766389,mkushi_chinsali-20260210,0.6753,second look
+t058,d514bbf10ea2,mufulira_lusaka-20260121,0.4307,second look
+t059,2a356fc79f44,mkushi_chinsali-20260210,0.7138,second look
+t060,00d525a6808b,lusaka_sinda-20230701,0.6021,second look
+t061,bb3a32ecd1c8,lusaka_livingstone-20260315,0.4333,second look
+t062,4cc9f99c1703,chinsali_chitambo-20260214,0.4238,second look
+t063,5de0336277ee,chinsali_chitambo-20260214,0.4587,second look
+t064,b322d7ae20b8,mufulira_lusaka-20260121,0.4633,second look
+t065,811e59c0e65c,lusaka_mkushi-20260209,0.5989,second look
+t066,7e3528133f33,mkushi_chinsali-20260210,0.5561,second look
+t067,b6d9425eee1f,lusaka_kafue_gorge-20230524,0.4669,second look
+t068,b6c0ca628a6c,mufulira_lusaka-20260121,0.4477,second look
+t069,a7acdae6004d,mkushi_chinsali-20260210,0.4285,second look
+t070,fa797c2c064b,lusaka_sinda-20230701,0.5451,second look
+t071,544231a123f6,lusaka_mkushi-20260209,0.5089,second look
+t072,57ef706fabf1,lusaka-20260628,0.4223,second look
+t073,05c334d8959c,mufulira_lusaka-20260121,0.6857,second look
+t074,392dfc3ebd5a,mkushi_chinsali-20260210,0.7226,second look
+t075,8554ec1f4c22,mufulira_lusaka-20260121,0.4537,second look
+t076,8cbb3524f18f,chipata_lusaka-20260618,0.4665,second look
+t077,8c5495b7ba63,chinsali_chitambo-20260214,0.5813,second look
+t078,85c837003a32,mkushi_chinsali-20260210,0.5615,second look
+t079,0a0074d878b2,mkushi_chinsali-20260210,0.4974,second look
+t080,643218dca0a4,mkushi_chinsali-20260210,0.5079,second look
+t081,25da40a033e0,lusaka_mkushi-20260209,0.5489,second look
+t082,88c980a1c403,mkushi_chinsali-20260210,0.4525,second look
+t083,5d7412cd0044,lusaka-20230624,0.4108,second look
+t084,d65a06f8b4c4,chinsali_chitambo-20260214,0.5891,second look
+t085,def454b4b3f9,mkushi_chinsali-20260210,0.4012,second look
+t086,bbaea7cc9bf4,mufulira_lusaka-20260121,0.4139,second look
+t087,fc0003625ff6,chinsali_chitambo-20260214,0.4431,second look
+t088,324cda861001,chitambo_lusaka-20260214,0.4715,second look
+t089,d9ccdffab8b6,mkushi_chinsali-20260210,0.4694,second look
+t090,7a406b140f60,lusaka-20230602,0.6313,second look
+t091,331a089875c5,mufulira_lusaka-20260121,0.5372,second look
+t092,3213a98ec883,lusaka-20241129,0.5163,second look
+t093,313e3ce5b494,chinsali_chitambo-20260214,0.4085,second look
+t094,9455df5d8465,chipata-20260617,0.4741,second look
+t095,8e4fbb882779,mkushi_chinsali-20260210,0.4762,second look
+t096,de644c388e3b,mkushi_chinsali-20260210,0.4973,second look
+t097,2dcd639b2907,mufulira_lusaka-20260121,0.4185,second look
+t098,7b529e3a98e3,mkushi_chinsali-20260210,0.4925,second look
+t099,3dfcc4b9cabb,lusaka_sinda-20230701,0.6207,second look
+t100,fd6d05ae67d5,mufulira_lusaka-20260121,0.5149,second look
+t101,af52be60c60f,mufulira_lusaka-20260121,0.597,second look
+t102,1cecfbfa62c3,mufulira_lusaka-20260121,0.7568,second look
+t103,a3394bc70524,livingstone_lusaka-20241107,0.6532,second look
+t104,db15362a0bf9,mkushi_chinsali-20260210,0.4191,second look
+t105,8c4b040922c6,chinsali_chitambo-20260214,0.4271,second look
+t106,8199129c0002,mufulira_lusaka-20260121,0.6393,second look
+t107,c6eb75847a69,mufulira_lusaka-20260121,0.5694,second look
+t108,5a338b81d9aa,chinsali_chitambo-20260214,0.4355,second look
+t109,13ea029d5919,lusaka-20260628,0.5243,second look
+t110,872fe7d311de,chinsali_chitambo-20260214,0.7116,second look
+t111,2496bb1e8061,lusaka-20260628,0.4616,second look
+t112,49ad019e5a7e,mufulira_lusaka-20260121,0.5676,second look
+t113,cdc466ad6bce,chinsali_chitambo-20260214,0.7875,second look
+t114,06c3bc03b26f,chinsali_chitambo-20260214,0.4969,second look
+t115,9ba4a40ba66c,lusaka-20260620,0.5352,second look
+t116,2eebcd285d6e,mkushi_chinsali-20260210,0.4369,second look
+t117,1f989aab7b27,chipata_lusaka-20260618,0.4646,second look
+t118,4fde88d3e64a,lusaka-20230703,0.4084,second look
+t119,6bae5c42c1b0,chinsali_chitambo-20260214,0.6017,second look
+t120,2b3b31883d92,mufulira_lusaka-20260121,0.7133,second look
+t121,823c53436951,mkushi_chinsali-20260210,0.596,second look
+t122,4b7a58973e64,mkushi_chinsali-20260210,0.5217,second look
+t123,35311fdedf43,chinsali_chitambo-20260214,0.4982,second look
+t124,1e2584e5cb48,lusaka-20230703,0.5717,second look
+t125,95ea1b341957,mkushi_chinsali-20260210,0.456,second look
+t126,3bf1588939ae,mufulira_lusaka-20260121,0.4805,second look
+t127,41f4fb7eda95,chinsali_chitambo-20260214,0.5051,second look
+t128,5113920e0fda,mkushi_chinsali-20260210,0.4161,second look
+t129,54e8da6f4f9d,mkushi_chinsali-20260210,0.4385,second look
+t130,160c284500c0,chinsali_chitambo-20260214,0.6309,second look
+t131,3ae6b58f7b9c,chinsali_chitambo-20260214,0.4581,second look
+t132,9d6cfcfb6cd2,lusaka_kafue_gorge-20230524,0.4373,second look
+t133,0750e1979901,chipata_lusaka-20260618,0.4034,second look
+t134,4300df4314fe,mkushi_chinsali-20260210,0.5201,second look
+t135,a95ec81856b9,chinsali_chitambo-20260214,0.4026,second look
+t136,1fec97d2a1d4,chinsali_chitambo-20260214,0.6547,second look
+t137,a56f8ab12372,chipata-20260616-v2,0.6809,second look
+t138,d859b7a3f0f2,lusaka-20241129,0.6181,second look
+t139,978b25738c65,lusaka-20260628,0.4547,second look
+t140,c791b001b953,mufulira_lusaka-20260121,0.4636,second look
+t141,431002c1f82b,mkushi_chinsali-20260210,0.497,second look
+t142,710e68b7be9d,mkushi_chinsali-20260210,0.6302,second look
+t143,66063ed7f69c,mufulira_lusaka-20260121,0.6309,second look
+t144,c37855152e99,mkushi_chinsali-20260210,0.4857,second look
+t145,2d2276fb0cf4,chipata_lusaka-20260618,0.5632,second look
+t146,be50bdbd9b8b,mufulira_lusaka-20260121,0.6148,second look
+t147,86daf6398cba,mkushi_chinsali-20260210,0.4229,second look
+t148,b85a966c85f4,chipata-20260616-v2,0.5661,second look
+t149,5646b696419d,lusaka-20230624,0.5568,second look
+t150,4c3293a36088,livingstone_lusaka-20241107,0.4712,second look
+t151,031eaa1f478c,mufulira_lusaka-20260121,0.5751,second look
+t152,a606dbcf7645,chinsali_chitambo-20260214,0.5327,second look
+t153,746e10aabb45,mkushi_chinsali-20260210,0.4222,second look
+t154,98514ceba236,mufulira_lusaka-20260121,0.4111,second look
+t155,e7bcee73e1d3,chinsali_chitambo-20260214,0.516,second look
+t156,a40d9571c994,mkushi_chinsali-20260210,0.5864,second look
+t157,9a761c966019,mufulira_lusaka-20260121,0.5643,second look
+t158,1a7d5b8a0a21,chitambo_lusaka-20260214,0.6841,second look
+t159,34174ab419b2,chinsali_chitambo-20260214,0.4853,second look
+t160,925b48f55c31,mufulira_lusaka-20260121,0.5969,second look
+t161,902fa9825806,chipata-20260616-v2,0.5182,second look
+t162,7042e5cd7bc6,lusaka_mkushi-20260209,0.6662,second look
+t163,eca35dc1a14a,chipata_lusaka-20260618,0.5986,second look
+t164,3e6a343f6891,mkushi_chinsali-20260210,0.5255,second look
+t165,51516843998f,livingstone_lusaka-20241107,0.7505,second look
+t166,25c61d865e77,mkushi_chinsali-20260210,0.423,second look
+t167,80e5ba9918c6,livingstone_lusaka-20241107,0.6285,second look
+t168,af955cb77b2c,lusaka-20230716,0.4852,second look
+t169,d378efee1594,lusaka-20241129,0.6376,second look
+t170,4b31670a7f9b,chipata_lusaka-20260618,0.4954,second look
+t171,847b4d7af852,chipata_lusaka-20260618,0.5815,second look
+t172,61b35f2d4d17,mufulira_lusaka-20260121,0.4361,second look
+t173,dda69ec935d6,mufulira_lusaka-20260121,0.7227,second look
+t174,4b90e431ac1f,chipata_lusaka-20260618,0.4146,second look
+t175,dedfb38b7e48,mkushi_chinsali-20260210,0.5437,second look
+t176,2093ea8ffb8d,mufulira_lusaka-20260121,0.6688,second look
+t177,50c4784d88fe,mkushi_chinsali-20260210,0.5211,second look
+t178,868f0a245825,chinsali_chitambo-20260214,0.4923,second look
+t179,59a0f26f987a,lusaka-20230624,0.4233,second look
+t180,4a8dddd96aa7,mufulira_lusaka-20260121,0.7171,second look
+t181,282d020677e6,mufulira_lusaka-20260121,0.5356,second look
+t182,7a1c57266d22,chinsali_chitambo-20260214,0.5726,second look
+t183,c1f714f16082,chinsali_chitambo-20260214,0.5138,second look
+t184,1b72d24a47e2,livingstone_lusaka-20241107,0.4017,second look
+t185,29830080e37b,lusaka_mkushi-20260209,0.5608,second look
+t186,f82bff579da7,chinsali_chitambo-20260214,0.5212,second look
+t187,1a12be43befd,lusaka-20230703,0.5505,fresh
+t188,3ba9c2586575,chitambo_lusaka-20260214,0.4451,fresh
+t189,54a3ace01121,lusaka-20230703,0.4896,fresh
+t190,22397b54a8cc,lusaka-20230522,0.4627,fresh
+t191,c8225c9929c5,lusaka_mkushi-20260209,0.4312,fresh
+t192,5840c985c109,lusaka-20230716,0.5556,fresh
+t193,2de5f5bd8e40,lusaka_chilanga-20260804,0.5432,fresh
+t194,a2a135cc22a7,chinsali_chitambo-20260214,0.4789,fresh
+t195,2f84a4ed5b14,lusaka_mkushi-20260209,0.5107,fresh
+t196,2e46377ff956,chinsali_chitambo-20260214,0.719,fresh
+t197,5fec3dfe04d3,chipata-20260617,0.4192,fresh
+t198,050aea1bf784,mkushi_chinsali-20260210,0.4271,fresh
+t199,caf9218f0359,lusaka-20241112,0.4761,fresh
+t200,53f414df5c81,lusaka-20230703,0.4941,fresh
+t201,88c0be891d2a,chinsali_chitambo-20260214,0.6181,fresh
+t202,bd4a0d773431,lusaka-20230526,0.6846,fresh
+t203,af17043bfce4,lusaka-20241129,0.417,fresh
+t204,67fef6e67823,livingstone_lusaka-20241107,0.4645,fresh
+t205,040765633126,lusaka-20241129,0.6668,fresh
+t206,9651168dcea4,chinsali_chitambo-20260214,0.6299,fresh
+t207,efa66f6020c6,mufulira_lusaka-20260121,0.4546,fresh
+t208,6bf3d33ed811,lusaka-20260724,0.4259,fresh
+t209,21ce84cf84e3,mufulira_lusaka-20260121,0.4496,fresh
+t210,5fe5d5e66e28,chitambo_lusaka-20260214,0.5281,fresh
+t211,dfaef2dbd9ff,lusaka-20230602,0.4815,fresh
+t212,71682f164c64,livingstone_lusaka-20241107,0.5679,fresh
+t213,6bdb7e649ca1,livingstone_lusaka-20241107,0.4375,fresh
+t214,a0b3a23f937c,mkushi_chinsali-20260210,0.4074,fresh
+t215,dbd7ffa48af0,mkushi_chinsali-20260210,0.4664,fresh
+t216,7e0244b3485a,mkushi_chinsali-20260210,0.7544,fresh
+t217,7d2b103c27a1,mkushi_chinsali-20260210,0.4993,fresh
+t218,fb561b372513,livingstone_lusaka-20241107,0.4221,fresh
+t219,267aed78e4f6,mufulira_lusaka-20260121,0.5329,fresh
+t220,a2ab75bce370,lusaka_kafue_gorge-20230524,0.5184,fresh
+t221,f02c2e0c0fe3,mkushi_chinsali-20260210,0.4089,fresh
+t222,7bdc298a3927,lusaka-20230602,0.5495,fresh
+t223,b7847a9d67cf,lusaka-20230716,0.4424,fresh
+t224,2208010a2032,mufulira_lusaka-20260121,0.6031,fresh
+t225,e0d9bd7fc1ac,chipata-20260617,0.4503,fresh
+t226,1bb8792275b4,chinsali_chitambo-20260214,0.5197,fresh
+t227,a43e8e5fc1f4,lusaka-20230602,0.4327,fresh
+t228,67a3101d64ec,livingstone_lusaka-20241107,0.461,fresh
+t229,3f446c076293,chinsali_chitambo-20260214,0.6027,fresh
+t230,683679f0b225,chipata_lusaka-20260618,0.443,fresh
+t231,8a67e7be245e,chitambo_lusaka-20260214,0.4476,fresh
+t232,448e8b71d742,mufulira_lusaka-20260121,0.4462,fresh
+t233,ba2f9ccb5d67,mkushi_chinsali-20260210,0.4522,fresh
+t234,00689bd8580a,chitambo_lusaka-20260214,0.4007,fresh
+t235,2d5b48557e60,lusaka-20241129,0.6548,fresh
+t236,1d3bf92293af,chipata_lusaka-20260618,0.4032,fresh
+t237,992b2c459994,lusaka-20260620,0.5825,fresh
+t238,a0e6996ed425,chipata-20260616-v2,0.5166,fresh
+t239,3f46a542f1c0,lusaka_mkushi-20260209,0.5005,fresh
+t240,12f69a0cd51b,chinsali_chitambo-20260214,0.5028,fresh
+t241,9858613a0c75,lusaka-20230526,0.5137,fresh
+t242,3e6220280c38,mkushi_chinsali-20260210,0.6443,fresh
+t243,5a55391d2780,chitambo_lusaka-20260214,0.431,fresh
+t244,619f0a104386,lusaka-20230526,0.6558,fresh
+t245,d23cb85862c7,lusaka-20230716,0.4708,fresh
+t246,b612036b2a73,chipata_lusaka-20260618,0.5861,fresh
+t247,16301d9e118d,lusaka-20241129,0.5271,fresh
+t248,f2ad7c0cc499,chipata_lusaka-20260618,0.6928,fresh
+t249,939848551757,mkushi_chinsali-20260210,0.5007,fresh
+t250,ab24fdcd505e,lusaka_kafue_gorge-20230524,0.4051,fresh
+t251,289411887a40,lusaka_livingstone-20260714,0.5326,fresh
+t252,db050bb5d430,lusaka-20241129,0.6653,fresh
+t253,d83574747c0d,lusaka-20230703,0.5436,fresh
+t254,0da9453ca03f,lusaka_mkushi-20260209,0.4006,fresh
+t255,bdd733e39bb1,chitambo_lusaka-20260214,0.4676,fresh
+t256,2f804f4806b3,livingstone_lusaka-20241107,0.4451,fresh
+t257,6d7b1f06ea34,lusaka_livingstone-20260714,0.6431,fresh
+t258,0ed717531665,lusaka-20241129,0.4079,fresh
+t259,455c41ac3868,lusaka_mkushi-20260209,0.5932,fresh
+t260,4bc54b6846dc,chinsali_chitambo-20260214,0.4639,fresh
+t261,0a2e5996d56b,livingstone_lusaka-20241107,0.4269,fresh
+t262,644e684a6bd0,lusaka_kafue_gorge-20230524,0.4089,fresh
+t263,238e9a52c0d5,lusaka-20230624,0.4762,fresh
+t264,95d60dce71a9,lusaka-20230716,0.4381,fresh
+t265,756bfb0bfc6e,lusaka-20230624,0.4767,fresh
+t266,e0efcb94b22c,chinsali_chitambo-20260214,0.5965,fresh
+t267,1dfbee34d445,lusaka-20260710,0.584,fresh
+t268,552aec1b34b2,mufulira_lusaka-20260121,0.5327,fresh
+t269,d46a3ce5befa,lusaka-20230703,0.4383,fresh
+t270,3831cf9e26bc,lusaka_kafue_gorge-20230524,0.4054,fresh
+t271,322a593db152,chipata-20260616-v2,0.4899,fresh
+t272,348ceaf805c0,lusaka_sinda-20230701,0.552,fresh
+t273,0c5401a2d1fd,lusaka-20241129,0.6522,fresh
+t274,4908ff6908bb,mkushi_chinsali-20260210,0.4055,fresh
+t275,6345f0873f7d,chinsali_chitambo-20260214,0.5742,fresh
+t276,5013065b03cd,mufulira_lusaka-20260121,0.4888,fresh
+t277,932648e4e3c4,lusaka_livingstone-20260714,0.5403,fresh
+t278,56ae3bbbd89f,livingstone_lusaka-20241107,0.475,fresh
+t279,218a08787646,lusaka_kafue_gorge-20230524,0.5792,fresh
+t280,ef52148a2c78,lusaka-20241129,0.5758,fresh
+t281,4ee7792cb8a6,mkushi_chinsali-20260210,0.6142,fresh
+t282,7252811105ba,lusaka-20230624,0.4257,fresh
+t283,b9de5577c589,chinsali_chitambo-20260214,0.4708,fresh
+t284,60297571a9df,lusaka_sinda-20230701,0.4127,fresh
+t285,affe8521079f,lusaka_sinda-20230701,0.4261,fresh
+t286,0f30bc527408,mkushi_chinsali-20260210,0.4914,fresh
+t287,db7d483055e7,lusaka-20241129,0.5719,fresh
+t288,fd894c84e4e5,lusaka-20230526,0.6487,fresh
+t289,0b870b701aeb,chipata-20260616-v2,0.4269,fresh
+t290,e25991df67d7,mufulira_lusaka-20260121,0.7589,fresh
+t291,db572f3295a8,lusaka_livingstone-20260315,0.455,fresh
+t292,9f142a30bb3e,chinsali_chitambo-20260214,0.414,fresh
+t293,a40ee6205f57,lusaka-20260620,0.564,fresh
+t294,d15036abf563,chitambo_lusaka-20260214,0.4212,fresh
+t295,945588827b71,chinsali_chitambo-20260214,0.4324,fresh
+t296,2d6265393064,mufulira_lusaka-20260121,0.5277,fresh
+t297,9b363abf0444,mkushi_chinsali-20260210,0.5359,fresh
+t298,d42447d778df,chinsali_chitambo-20260214,0.5568,fresh
+t299,5184d08204ab,chipata_lusaka-20260618,0.4031,fresh
+t300,f70aebfc9e0c,lusaka-20230624,0.4978,fresh
+t301,d5f3f8ad47aa,chinsali_chitambo-20260214,0.447,fresh
+t302,fffe65b3e3a3,chitambo_lusaka-20260214,0.5978,fresh
+t303,500926d99488,mkushi_chinsali-20260210,0.5223,fresh
+t304,0d65db41e338,lusaka_mkushi-20260209,0.4273,fresh
+t305,1693af84828a,lusaka-20230716,0.4045,fresh
+t306,706b764b5db6,lusaka-20241129,0.4328,fresh
+t307,a9437eaf7fcc,chinsali_chitambo-20260214,0.4939,fresh
+t308,1c592c027c27,mkushi_chinsali-20260210,0.5779,fresh
+t309,ccbb954f354d,lusaka-20260620,0.4175,fresh
+t310,4678c8de5c6a,chipata-20260616-v2,0.455,fresh
+t311,015268e009b5,chitambo_lusaka-20260214,0.5089,fresh
+t312,14dbc7a5f804,chinsali_chitambo-20260214,0.6241,fresh
+t313,2f48ed85f96e,mufulira_lusaka-20260121,0.5744,fresh
+t314,dbee55f3ddfc,lusaka_sinda-20230701,0.6468,fresh
+t315,a0b08e5f89ae,chipata_lusaka-20260618,0.6278,fresh
+t316,799e092daf16,lusaka_kafue_gorge-20230524,0.7237,fresh
+t317,cea313f8f1d7,lusaka-20241129,0.4081,fresh
+t318,925503466703,lusaka-20230716,0.4544,fresh
+t319,54afb83467db,mkushi_chinsali-20260210,0.4276,fresh
+t320,bffdabc13e1b,livingstone_lusaka-20241107,0.4343,fresh
+t321,9b25cac009ad,mkushi_chinsali-20260210,0.469,fresh
+t322,b1afb7325407,lusaka_livingstone-20260714,0.4569,fresh
+t323,3f97a8d686a1,mkushi_chinsali-20260210,0.6815,fresh
+t324,45d1de41a5d0,chitambo_lusaka-20260214,0.4225,fresh
+t325,96c1d8c884f9,chitambo_lusaka-20260214,0.434,fresh
+t326,97aa4fe8cc0f,chitambo_lusaka-20260214,0.5495,fresh
+t327,83d9c1961db7,lusaka-20230716,0.4413,fresh
+t328,050dd75b483d,chinsali_chitambo-20260214,0.592,fresh
+t329,62bfeac76a23,mkushi_chinsali-20260210,0.5669,fresh
+t330,ac4dc180210f,lusaka-20241112,0.5995,fresh
+t331,1635c5058a0a,lusaka-20230526,0.4003,fresh
+t332,41c0aea041bf,mkushi_chinsali-20260210,0.5426,fresh
+t333,264dad071517,livingstone_lusaka-20241107,0.5493,fresh
+t334,ecf11aaed116,chinsali_chitambo-20260214,0.805,fresh
+t335,b44325c1e366,mkushi_chinsali-20260210,0.4368,fresh
+t336,07d551713fd8,lusaka-20230624,0.6433,fresh

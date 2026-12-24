@@ -39,18 +39,20 @@ figcaption{font-size:14px}ul{padding-left:20px}li{margin:3px 0}
 <li><b>One box per pothole</b>, tight around the visible hole.</li>
 <li>For several potholes that touch, draw <b>one box</b> and tick <b>cluster</b>.</li>
 <li><b>Ignore</b> (blue, key <kbd>2</kbd>): box a pothole that is tiny (narrower than 16 pixels in the full image, which is about one letter of this text wide when the whole image fits a laptop screen) or too far or too blurred to judge. It counts neither for nor against the model.</li>
+<li><b>Blur</b> (purple, key <kbd>3</kbd>): faces and number plates are blurred automatically, but a few are missed. If you can still read a number plate or recognise a face, draw a <b>blur</b> box over it. It is not a pothole label; the area is blurred before the dataset is released.</li>
 <li><b>Draw:</b> drag on the image. <b>Select:</b> click a box. <b>Resize:</b> drag a corner of the selected box. <b>Move:</b> drag the selected box. <b>Delete:</b> <kbd>Delete</kbd> or ✕ in the list.</li>
-<li>Use <b>Zoom +</b> for small or distant potholes.</li>
+<li>Use <b>Zoom +</b> for small or distant potholes; it zooms into the middle of the view, or onto the selected box. On a laptop you can also pinch on the touchpad or hold Ctrl and scroll. On a phone, pinch with two fingers to zoom where you pinch and drag with two fingers to move around; or tap <b>Move view</b> and drag with one finger (tap it again to go back to drawing).</li>
 </ul>
 
 <h2>Frame tags</h2>
 <ul>
 <li><b>Road class:</b>
  <ul>
- <li>trunk/main: highways and main roads between towns;</li>
- <li>urban: paved town streets;</li>
- <li>gravel/earth: unpaved roads.</li>
- </ul></li>
+ <li>gravel/earth: the road is not tarred (unpaved);</li>
+ <li>urban: a tarred road inside a town or city, with buildings, shops or houses along it, <i>including</i> big roads such as Great East Road or Cairo Road;</li>
+ <li>trunk/main: a tarred road outside towns (between towns, open country on both sides);</li>
+ <li>unsure: you really cannot tell (for example, a frame at a town's edge). Use it rarely: the frame still counts in the results, only not in the road-class breakdown.</li>
+ </ul>Decide in that order: first tarred or not, then in town or not.</li>
 <li><b>Light:</b> day, dusk or night. The tool suggests one, so correct it if it is wrong.</li>
 <li><b>Usable:</b> choose <b>no</b> if the image is not a road seen from a moving car, for example a black frame, a parked car, the dashboard only or a title card. Then just save.</li>
 </ul>
@@ -63,7 +65,7 @@ figcaption{font-size:14px}ul{padding-left:20px}li{margin:3px 0}
 </div>
 
 <h2>Keys</h2>
-<p><kbd>1</kbd> pothole · <kbd>2</kbd> ignore · <kbd>Delete</kbd> remove box · <kbd>Enter</kbd> save &amp; next · <kbd>←</kbd>/<kbd>→</kbd> previous/next. On a phone, use your finger to draw and the buttons below the image.</p>
+<p><kbd>1</kbd> pothole · <kbd>2</kbd> ignore · <kbd>3</kbd> blur · <kbd>Delete</kbd> remove box · <kbd>Enter</kbd> save &amp; next · <kbd>←</kbd>/<kbd>→</kbd> previous/next. On a phone, use your finger to draw and the buttons below the image.</p>
 
 <h2>Good to know</h2>
 <ul>
