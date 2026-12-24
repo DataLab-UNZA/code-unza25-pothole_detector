@@ -14,3 +14,9 @@ Developed by the DataLab Research Group, University of Zambia, as part of the Ro
 ## Getting started
 
 See [HOWTO.md](HOWTO.md) for environment set-up, model download, running the two services and processing a video.
+
+## Licence
+
+Copyright (C) 2026 Lighton Phiri, DataLab Research Group, University of Zambia.
+
+The code is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only): see [LICENSE](LICENSE). It comes without any warranty. Software, models and data by others keep their own licences: see [THIRD-PARTY-LICENCES.md](THIRD-PARTY-LICENCES.md). The licence covers the code, not the close-up photos and map data in `docs/data/`.
