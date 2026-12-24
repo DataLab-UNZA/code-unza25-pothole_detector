@@ -23,4 +23,8 @@ The code is free software under the GNU Affero General Public License, version 3
 
 ## Citation
 
-Please cite the software as given in [CITATION.cff](CITATION.cff). The project began as the 2024 ICT 4014 capstone project of Peter Daka, Lloyd Hangoma, Harris Shikapande and David Tembo, supervised by Lighton Phiri (https://datalab.unza.zm/publications/69); the present software was written in 2026.
+Please cite the version that you used. Version 2.0.0:
+
+> Phiri, L. (2026). *Road Condition Monitor: Pothole Detection and Mapping from Dashcam Video* (Version 2.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25592672
+
+The same details are in [CITATION.cff](CITATION.cff). The copy on Zenodo has the code without the map photos and map data, which are in `docs/` in this repository. The project began as the 2024 ICT 4014 capstone project of Peter Daka, Lloyd Hangoma, Harris Shikapande and David Tembo, supervised by Lighton Phiri (https://datalab.unza.zm/publications/69); the present software was written in 2026.
