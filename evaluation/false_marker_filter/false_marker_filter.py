@@ -70,7 +70,7 @@ def numbers(out, part=512, batch=16):
             continue
         c = d.iloc[a:a + part]
         x = np.concatenate([read(m, [v for r in c.iloc[b:b + batch].itertuples() for v in views(r)]) for b in range(0, len(c), batch)])
-        np.savez(str(f) + '.tmp.npz', id=c.id.values.astype('U12'), x=x)
+        np.savez(str(f) + '.tmp.npz', id=np.array(list(c.id), dtype='U12'), x=x)
         os.rename(str(f) + '.tmp.npz', f)
         print(a + len(c), 'of', len(d), flush=True)
 

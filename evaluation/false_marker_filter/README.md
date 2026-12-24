@@ -25,7 +25,7 @@ A small program that learns from a person's photo checks to spot map markers who
 | Unclear | 67 of 205 (33%) |
 | All | 300 of 750 (40%) |
 
-Area under the curve 0.961 (95% interval over trips 0.934 to 0.981); with real = road damage only, 0.979 (0.965 to 0.989). For comparison: the detector's certainty alone 0.594; certainty, box position and light 0.826. With patches left out, the result stays the same when same-date trips and photos within 1 km are left out (0.976), and falls to chance with shuffled answers (0.44 to 0.55).
+Area under the curve 0.961 (95% interval over trips 0.934 to 0.981) in the first run and 0.967 when repeated with the code in this folder, which reads the photos with 16-bit arithmetic; the counts in the table, and those of the evaluation set below, are the same in both; with real = road damage only, 0.979 (0.965 to 0.989). For comparison: the detector's certainty alone 0.594; certainty, box position and light 0.826. With patches left out, the result stays the same when same-date trips and photos within 1 km are left out (0.976), and falls to chance with shuffled answers (0.44 to 0.55).
 
 **Hand-labelled evaluation set** (1,124 test frames; the eight runs of the same trips left out of training: 357 photos from 18 trips, 75 real of which 26 patches, 282 false):
 
@@ -38,6 +38,8 @@ Area under the curve 0.961 (95% interval over trips 0.934 to 0.981); with real =
 The YouTube frames were filmed from 2020 to February 2023, and one video in July 2023; that one has no label and no detection. The app's Lusaka runs start in May 2023, so no frame with a label or detection comes from a trip in the training photos. They can show the same streets.
 
 **An earlier look at the test frames.** Before the rules for this test were agreed, the test frames had been scored with other versions of the filter (two image model sizes, two definitions of "real", three cut-offs, only same-date trips left out). The version above was recommended from the 750 random markers, but the test is not strictly a first and only look.
+
+**Whole map.** Trained on all 648 real and false answers, this version would hide 6,345 of the 15,991 markers now shown (2,760 of 7,952 at 50% certainty and above). It will be trained again after check 4.
 
 ## Running
 See the notes at the top of `false_marker_filter.py` (train and test) and `evaluation_set_test.py`. `crop_evaluation_boxes.py` runs in the paper's working repository.
