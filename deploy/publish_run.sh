@@ -2,7 +2,7 @@
 # Publish one finished batch job to the live Road Condition Monitor (HOWTO §21).
 # Run on the laptop from the repository root:
 #   bash deploy/publish_run.sh <job> "<title>" [--remove <old-job>]
-# Steps: checks stats.json and plates.json, packs the job without clips/ and frames/ and with number plates blurred, copies it to the server,
+# Steps: checks stats.json and plates.json, checks that the run went through the false marker filter and that its list is on GitHub, packs the job without clips/ and frames/ and with number plates blurred, copies it to the server,
 # imports it with import_job.py, optionally removes an old job (database copied first) and
 # prints the runs now live. ACCESS defaults to the DataLab website-upgrade access folder.
 set -euo pipefail
@@ -16,10 +16,31 @@ APP=/opt/potholes/app/backend
 [ -f "$SRC/stats.json" ] || { echo "No $SRC/stats.json: the run has not finished." >&2; exit 1; }
 [ -f "$SRC/plates.json" ] || { echo "Number plates not checked yet. Run first (backend/): python blur_plates.py find data/jobs/$JOB" >&2; exit 1; }
 
+# Every marker must be scored by the false marker filter or hidden by another rule (HOWTO §39)
+python3 - "$ROOT" "$SRC" <<'PY' || { echo "Run first: python3 evaluation/false_marker_filter/false_marker_filter.py run backend/data/jobs/$JOB" >&2; exit 1; }
+import csv, json, sys
+from pathlib import Path
+root, job = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(root / "backend"))
+from services.surveys import hidden_rules
+d = [f["properties"] for f in json.loads((job / "detections.geojson").read_text())["features"]]
+folder = root / "evaluation" / "false_marker_filter"
+scored = {r["id"] for f in (folder / "scores-20261224.csv", *folder.glob("runs/*.csv")) for r in csv.DictReader(f.open())}
+other = {i for i, rules in hidden_rules(d).items() if set(rules) - {"filter"}}
+left = [x for x in d if x["id"] not in scored | other]
+if left:
+    sys.exit(f"{len(left)} of {len(d)} markers of {job.name} have not been through the false marker filter.")
+PY
+LISTS=$(cat "$ROOT"/backend/services/{false_markers,on_vehicle}.json | sha256sum | cut -d' ' -f1)
+
 K=$(mktemp); cp "$ACCESS/id_ed25519_claude_ops" "$K"; chmod 600 "$K"
 TAR=$(mktemp --suffix=.tgz); PACK=$(mktemp -d)
 trap 'rm -rf "$K" "$TAR" "$PACK"' EXIT
 SSH=(ssh -i "$K" -o UserKnownHostsFile="$ACCESS/known_hosts" -o BatchMode=yes -o ConnectTimeout=15 claude-ops@41.63.1.14)
+
+# The server reads the filter's list from GitHub: stop before anything is copied if it does not have this one
+"${SSH[@]}" "sudo git -C /opt/potholes/app pull -q --ff-only && cat $APP/services/{false_markers,on_vehicle}.json | sha256sum | grep -q ^$LISTS" ||
+  { echo "The lists of hidden markers on the server differ from yours. Commit and push backend/services/ and evaluation/false_marker_filter/runs/, then run this again." >&2; exit 1; }
 
 # Blurred photos (blur_plates.py) replace the originals in the public copy; the list of plates stays here.
 tar -C "$ROOT/backend/data/jobs" --exclude="$JOB/clips" --exclude="$JOB/frames" --exclude="$JOB/blurred" \

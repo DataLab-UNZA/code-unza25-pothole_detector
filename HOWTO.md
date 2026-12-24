@@ -595,7 +595,8 @@ December 23, 2026.
 - **New step before publishing a run** (laptop, `backend/`):
   1. `python blur_plates.py find data/jobs/<job>` looks for plates and faces and writes `plates_review.jpg` in the job folder.
   2. Look at the sheet: green boxes will be blurred, yellow ones will not. To correct: `python blur_plates.py find data/jobs/<job> --drop 4,9 --add 31`.
-  3. Publish as usual (§21). `publish_run.sh` and `export_static.py` use the blurred copies and stop if the run was not checked.
+  3. Run the false marker filter on the run and push its list (§39).
+  4. Publish as usual (§21). `publish_run.sh` and `export_static.py` use the blurred copies and stop if the run was not checked.
 - **Originals:** `crops/` on the laptop is never changed; blurred copies are in `blurred/`. `plates.json`, `plates_candidates.json` and the review sheet stay on the laptop and are never published.
 - **Commit codes changed on December 23, 2026.** The photos were replaced in every version of the offline copy, so all commits have new codes and the tag `potholepaper26-arxiv-v1` moved with them. Codes quoted in this file are the new ones. A clone made before that date must be brought in line with `git fetch origin && git reset --hard origin/main` (untracked files are kept), never `git pull`.
 - **About page:** Privacy text corrected (photos can show vehicles, people or part of the street; plates and faces blurred where found; contact address), and the Paper track's three draw.io diagrams added from `figures/drawio/` in the paper repository (`frontend/public/diagrams/`). The paper repository holds the originals: copy the SVG files again if they change.
@@ -731,6 +732,19 @@ December 24, 2026.
 
   Reasons (a marker can have two): photo filter 6,134, photo checked 325, on a vehicle 105, the three rules as in §36.
 - **Compare periods:** no stretch is flagged any more (8 before), and only 10 stretches have enough detections to be judged (79 before). The earlier flags rested on false markers.
-- **A new run** has to go through the filter before it is published: after it is in `docs/data/`, run `false_marker_filter.py numbers`, `false_marker_filter.py score` (with the filter as it is) and `write_hidden_lists.py`, then `export_static.py --refresh`. Not yet tried on a new run.
+- **A new run** has to go through the filter before it is published: see §39.
 - **Markers filmed in the dark** have no rule of their own; the filter handles them.
 - **Labelling service:** photo check mode (`labelling/www/photo.html`, item kind `photo`); prepare photos with `labelling/prepare_photo_check.py`. Reviewers with only photo items go straight to it. Live at https://datalab.unza.zm/apps/pothole-labelling/.
+
+## 39. The filter as part of publishing a run (session 30)
+December 24, 2026.
+- **Order for a new run**, from the repository root on the laptop, after `run_summary.py`:
+  1. `cd backend && python blur_plates.py find data/jobs/<job>` and check the sheet (§35).
+  2. `python evaluation/false_marker_filter/false_marker_filter.py run backend/data/jobs/<job>`. It reads the photos as they will be published, scores them with the filter as it is (no training), writes `evaluation/false_marker_filter/runs/<job>.csv` and adds the markers to hide to `backend/services/false_markers.json`. Needs `pip install timm pandas` once, and downloads the image model (about 350 MB) from Hugging Face the first time.
+  3. Commit and push `evaluation/false_marker_filter/runs/` and `backend/services/`.
+  4. `bash deploy/publish_run.sh <job> "<title>"`. It now stops, before anything is copied, if a marker of the run has not been through the filter, or if the lists on the server (after a `git pull` there) differ from those on the laptop.
+  5. Rebuild the offline copy as before.
+- **To try it without changing anything:** add `--try <folder>` to step 2; the scores go to that folder and the lists are left alone.
+- **Test on a published run** (`lusaka_chilanga-20260804`, no change to the map): 442 markers, 60 hidden by the other rules, 382 scored in 51 s on 2 cores. All 382 scores and all 270 "hide" decisions are the same as in `scores-20261224.csv`. The two stops in `publish_run.sh` were tested too.
+- **`write_hidden_lists.py`** rebuilds the lists from the stored scores (`scores-20261224.csv` and `runs/*.csv`) and Lighton's answers; without new runs, it gives exactly the lists in use.
+- **Limit:** the filter was trained on photos of these 26 trips. On a new road or camera, check some of the photos that it hides, as in §38.

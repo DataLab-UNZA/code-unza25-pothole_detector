@@ -6,13 +6,15 @@ It works after detection. The detector, the published runs and the 15 m merging 
   python3 false_marker_filter.py numbers --out numbers/            every shown marker's photo to numbers (about 20 min on 2 CPU cores; resumable)
   python3 false_marker_filter.py test --numbers numbers/           leave-one-trip-out test on the checked photos
   python3 false_marker_filter.py fit --numbers numbers/ --model filter_model.npz --scores scores.csv     trains on all answers, scores all
-  python3 false_marker_filter.py score --numbers numbers/ --model filter_model.npz --scores scores.csv   scores with the filter as it is (new runs)
+  python3 false_marker_filter.py score --numbers numbers/ --model filter_model.npz --scores scores.csv   scores with the filter as it is
+  python3 false_marker_filter.py run ../../backend/data/jobs/<job>     a NEW run, before it is published (about 0.1 s a photo): scores its photos with
+                                                                 the filter as it is, writes runs/<job>.csv and the lists that the app reads
 
 Method: the drawn box and its label are removed from the photo; the whole close-up and the box with a quarter of its size around it are each read by
 DINOv2 ViT-B/14 (Meta, Apache-2.0), used as published, not trained further; a logistic regression on those numbers gives the chance that
 the marker is real. Real = road damage or a repaired patch; false = no damage or on a vehicle; unclear answers are not used for training.
 A marker is hidden when its score is below that of the lowest 2% of real markers, measured inside the training trips on trips left out.
-Needs torch, timm, scikit-learn, pandas, opencv-python. Settings and results: README.md in this folder."""
+Needs torch, timm, pandas, opencv-python, and scikit-learn for test and fit. Settings and results: README.md in this folder."""
 import argparse
 import os
 import sys
@@ -24,6 +26,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'docs' / 'data'
 CHECKS = ROOT / 'evaluation' / 'photo_checks'
+HERE = Path(__file__).resolve().parent
+MODEL_FILE = HERE / 'filter_model.npz'
+RUNS = HERE / 'runs'  # scores of the runs published after December 24, 2026, one file a run
 MODEL = 'vit_base_patch14_dinov2.lvd142m'
 STRENGTHS = (1e-5, 1e-4, 1e-3, 1e-2, .1, 1)
 LOSE = .02  # share of real training markers allowed below the cut-off
@@ -75,6 +80,39 @@ def numbers(out, part=512, batch=16):
         np.savez(str(f) + '.tmp.npz', id=np.array(list(c.id), dtype='U12'), x=x)
         os.rename(str(f) + '.tmp.npz', f)
         print(a + len(c), 'of', len(d), flush=True)
+
+
+def run(job, folder=None):
+    """A finished run that is not published yet: its photos as they will be published (number plates blurred) through the filter as it is.
+    Markers that another rule already hides are not scored. Nothing is trained. Returns the file of scores."""
+    import json
+    job = Path(job).resolve()
+    if not (job / 'plates.json').exists():
+        sys.exit(f'{job.name}: number plates not checked yet. Run first (backend/): python blur_plates.py find data/jobs/{job.name}')
+    sys.path.insert(0, str(ROOT / 'backend'))
+    from services.surveys import hidden_rules
+    d = [f['properties'] for f in json.loads((job / 'detections.geojson').read_text())['features']]
+    other = {i for i, rules in hidden_rules(d).items() if set(rules) - {'checked', 'filter'}}
+    todo = sorted((x for x in d if x['id'] not in other), key=lambda x: x['id'])
+    photos = [next(f for f in (job / 'blurred' / f"{x['id']}.jpg", job / 'crops' / f"{x['id']}.jpg") if f.exists()) for x in todo]
+    boxes = [pd.Series(dict(zip(('box_left', 'box_top', 'box_right', 'box_bottom'), x['bbox']))) for x in todo]
+    out = Path(folder or RUNS) / f'{job.name}.csv'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    m, x = image_model() if todo else None, []
+    for a in range(0, len(todo), 16):
+        x.append(read(m, [v for b, f in zip(boxes[a:a + 16], photos[a:a + 16]) for v in views(b, f)]))
+        print(min(a + 16, len(todo)), 'of', len(todo), end='\r', flush=True)
+    p = chance(np.concatenate(x), np.load(MODEL_FILE)) if todo else np.zeros(0)
+    t = pd.DataFrame({'id': [x['id'] for x in todo], 'score': p.round(4), 'hide': (p < np.load(MODEL_FILE)['cut']).astype(int)})
+    t.to_csv(out, index=False)
+    print(f'{job.name}: {len(d)} markers, {len(other)} hidden by the other rules, {t.hide.sum()} of the other {len(t)} show no road damage '
+          f'by the filter; {len(t) - t.hide.sum()} left. Scores: {out}')
+    return out
+
+
+def chance(x, m):
+    """The chance that each marker is real, with a saved filter."""
+    return 1 / (1 + np.exp(-(((x - m['mean']) / m['scale']) @ m['weights'] + m['bias'])))
 
 
 def image_model():
@@ -167,7 +205,7 @@ def train(folder, model, scores):
 def score(folder, model, scores):
     at, x = load(folder)
     m = np.load(model)
-    p = 1 / (1 + np.exp(-(((x - m['mean']) / m['scale']) @ m['weights'] + m['bias'])))
+    p = chance(x, m)
     out = pd.DataFrame({'id': at.index, 'score': p.round(4), 'hide': (p < m['cut']).astype(int)}).sort_values('id')
     out.to_csv(scores, index=False)
     print(f'{out.hide.sum()} of {len(out)} below the cut-off')
@@ -175,11 +213,21 @@ def score(folder, model, scores):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['numbers', 'test', 'fit', 'score'])
+    ap.add_argument('step', choices=['numbers', 'test', 'fit', 'score', 'run'])
+    ap.add_argument('job', nargs='?', help='run: the job folder')
+    ap.add_argument('--try', dest='folder', help='run: write the scores to this folder and leave the lists of the app alone')
     ap.add_argument('--out', default='numbers')
     ap.add_argument('--numbers', default='numbers')
     ap.add_argument('--model', default='filter_model.npz')
     ap.add_argument('--scores', default='scores.csv')
     a = ap.parse_args()
+    if a.step == 'run':
+        if not a.job:
+            ap.error('give the job folder')
+        run(a.job, a.folder)
+        if not a.folder:
+            import write_hidden_lists
+            write_hidden_lists.main()
+        sys.exit()
     {'numbers': lambda: numbers(a.out), 'test': lambda: test(a.numbers), 'fit': lambda: train(a.numbers, a.model, a.scores),
      'score': lambda: score(a.numbers, a.model, a.scores)}[a.step]()

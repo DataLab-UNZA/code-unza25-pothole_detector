@@ -1,6 +1,8 @@
 """Turns the filter's scores and the reviewer's answers into the lists that the app reads:
-backend/services/false_markers.json and backend/services/on_vehicle.json. Run after `false_marker_filter.py fit`:
-  python3 write_hidden_lists.py scores.csv
+backend/services/false_markers.json and backend/services/on_vehicle.json.
+  python3 write_hidden_lists.py                 # the scores in this folder: scores-20261224.csv and runs/*.csv
+  python3 write_hidden_lists.py scores.csv      # other scores for the first 26 runs (after `false_marker_filter.py fit`), and runs/*.csv
+`false_marker_filter.py run <job folder>` does this for a new run.
 The reviewer's answer counts more than the filter: a marker answered road damage or repaired patch is never hidden by the filter; one
 answered no damage or on a vehicle is hidden, whatever its score. Unclear ones follow the filter."""
 import json
@@ -23,9 +25,9 @@ def every_answer():
     return pd.concat([a, b, c[c.part == 'fresh'][['id', 'answer']]]).set_index('id').answer
 
 
-if __name__ == '__main__':
-    d = pd.read_csv(f.DATA / 'detections.csv')
-    s = pd.read_csv(sys.argv[1]).set_index('id').hide
+def main(scores=f.HERE / 'scores-20261224.csv'):
+    s = pd.concat([pd.read_csv(p, dtype={'id': str}) for p in (scores, *sorted(f.RUNS.glob('*.csv')))]).set_index('id').hide
+    assert s.index.is_unique, 'a marker is in two files of scores'
     a = every_answer()
     assert a.index.is_unique
     low = set(s.index[s == 1])
@@ -39,3 +41,7 @@ if __name__ == '__main__':
            'checked': sorted(checked), 'filter': sorted(low - checked - seen('damage', 'patch', 'vehicle') - set(old['ids']))}
     (S / 'false_markers.json').write_text(json.dumps(out, indent=0, ensure_ascii=False) + '\n', encoding='utf-8')
     print({k: len(v) for k, v in out.items() if k != 'note'}, 'on a vehicle', len(old['ids']), 'kept although the filter would hide them', len(low & seen('damage', 'patch')))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:2])

@@ -62,3 +62,5 @@ The YouTube frames were filmed from 2020 to February 2023, and one video in July
 See the notes at the top of `false_marker_filter.py` (train and test) and `evaluation_set_test.py`. `crop_evaluation_boxes.py` runs in the paper's working repository.
 
 After `fit`, `write_hidden_lists.py scores.csv` writes the lists that the app reads.
+
+A new run, before it is published: `false_marker_filter.py run <job folder>` (HOWTO §39).
