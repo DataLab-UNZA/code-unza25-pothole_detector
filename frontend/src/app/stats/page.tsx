@@ -170,8 +170,8 @@ function RepeatSurveys({ surveys, rows, path, level, minConf }: { surveys: Surve
             <h2 className="font-display text-base font-semibold">Change between two periods</h2>
             <p className="mt-0.5 text-xs text-muted">Only road driven in both periods in the same direction, at any certainty. Fewer detections do not prove a repair:
               the model misses most potholes, and light, speed and lane differ between trips. Footage read at more frames per second finds more, so
-              the count at the same frame rate is given in brackets where it differs, and the stretches allow for it. Boxes that are almost never
-              potholes are not counted, and stretches filmed mostly in the dark are not judged.</p>
+              the count at the same frame rate is given in brackets where it differs, and the stretches allow for it. Detections that show no
+              road damage are not counted, and stretches filmed mostly in the dark are not judged.</p>
           </div>
           <PeriodSelect periods={ps} pair={pair} onChange={(p) => { setPair(p); trackEvent("Statistics", "Compare periods", p.join("-")); }} />
           <Link className={btn} href={{ pathname: "/", query: { view: "compare", from: pair[0], to: pair[1], ...Object.fromEntries(Object.entries(path).filter(([, v]) => v)) } }}>View on map</Link>

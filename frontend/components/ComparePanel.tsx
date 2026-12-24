@@ -44,7 +44,7 @@ export default function ComparePanel({ stretches, pair, selected, onSelect }: {
         {(ja !== a || jb !== b) && <p className="mt-2 text-[11px] leading-snug text-muted">The {ja !== a ? pair[0] : pair[1]} footage was read at more frames
           per second, which finds more. At the same rate the totals would be about <b className="text-ink">{ja}</b> and <b className="text-ink">{jb}</b>; the results below allow for this.</p>}
         {leftOut(stretches) > 0 && <p className="mt-2 text-[11px] leading-snug text-muted">Not counted: <b className="text-ink">{leftOut(stretches)}</b> detections that
-          are almost never potholes, because the box is on the car itself (same place on the screen again and again), covers more than a tenth of the picture, is above the road, or is on another vehicle.</p>}
+          show no road damage: for example the car itself, a kerb, another vehicle or scenery.</p>}
         <ul className="mt-3 space-y-1 text-sm">
           {(["fewer", "more", "similar", "dark", "few"] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">
