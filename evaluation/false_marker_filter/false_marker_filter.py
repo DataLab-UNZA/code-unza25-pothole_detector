@@ -6,6 +6,7 @@ It works after detection. The detector, the published runs and the 15 m merging 
   python3 false_marker_filter.py numbers --out numbers/            every shown marker's photo to numbers (about 20 min on 2 CPU cores; resumable)
   python3 false_marker_filter.py test --numbers numbers/           leave-one-trip-out test on the checked photos
   python3 false_marker_filter.py fit --numbers numbers/ --model filter_model.npz --scores scores.csv     trains on all answers, scores all
+  python3 false_marker_filter.py score --numbers numbers/ --model filter_model.npz --scores scores.csv   scores with the filter as it is (new runs)
 
 Method: the drawn box and its label are removed from the photo; the whole close-up and the box with a quarter of its size around it are each read by
 DINOv2 ViT-B/14 (Meta, Apache-2.0), used as published, not trained further; a logistic regression on those numbers gives the chance that
@@ -62,7 +63,8 @@ def numbers(out, part=512, batch=16):
     out.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(DATA / 'detections.csv')
     judged = set(answers().id)
-    d = d[d.hidden_rule.isna() | d.id.isin(judged)].sort_values('id')
+    by_photo = d.hidden_rule.fillna('').isin(['', 'no road damage (photo filter)', 'no road damage (photo checked)'])  # not hidden by another rule
+    d = d[by_photo | d.id.isin(judged)].sort_values('id')
     m = image_model()
     for a in range(0, len(d), part):
         f = out / f'{a:05d}.npz'
@@ -162,12 +164,22 @@ def train(folder, model, scores):
     print(f'trained on {use.sum()} photos (real {real.sum()}, false {false.sum()}); strength {c}, cut-off {cut:.4f}; {out.hide.sum()} of {len(out)} below it')
 
 
+def score(folder, model, scores):
+    at, x = load(folder)
+    m = np.load(model)
+    p = 1 / (1 + np.exp(-(((x - m['mean']) / m['scale']) @ m['weights'] + m['bias'])))
+    out = pd.DataFrame({'id': at.index, 'score': p.round(4), 'hide': (p < m['cut']).astype(int)}).sort_values('id')
+    out.to_csv(scores, index=False)
+    print(f'{out.hide.sum()} of {len(out)} below the cut-off')
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['numbers', 'test', 'fit'])
+    ap.add_argument('step', choices=['numbers', 'test', 'fit', 'score'])
     ap.add_argument('--out', default='numbers')
     ap.add_argument('--numbers', default='numbers')
     ap.add_argument('--model', default='filter_model.npz')
     ap.add_argument('--scores', default='scores.csv')
     a = ap.parse_args()
-    {'numbers': lambda: numbers(a.out), 'test': lambda: test(a.numbers), 'fit': lambda: train(a.numbers, a.model, a.scores)}[a.step]()
+    {'numbers': lambda: numbers(a.out), 'test': lambda: test(a.numbers), 'fit': lambda: train(a.numbers, a.model, a.scores),
+     'score': lambda: score(a.numbers, a.model, a.scores)}[a.step]()

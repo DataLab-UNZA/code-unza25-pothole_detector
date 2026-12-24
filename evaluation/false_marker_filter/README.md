@@ -27,7 +27,7 @@ Trained on 634 photos (261 real, 373 false), with the final answers of checks 2 
 
 Area under the curve (real = road damage or patch): 0.961 with trips left out, 0.959 on the new photos. On the new photos it lost 8 of 67 real markers (12%), more than the 2% aimed at: mostly faint patches and tyre marks. The new photos come from the same 26 trips as the training photos.
 
-**By place** (trips left out): on the eight runs outside Lusaka used for the paper's test frames and their neighbours it hid 46 of 70 false markers; on the other 18 runs, mostly Lusaka, 180 of 202. City false markers are kerbs, vehicles, signs and plants, which are easy to tell from a road; on country and gravel roads they are stones, shadows, tyre marks and worn surface, which look like damage.
+**By place** (trips left out): on the eight runs of the paper's test trips, mostly country roads, it hid 46 of 70 false markers; on the other 18 runs, mostly Lusaka, 180 of 202. City false markers are kerbs, vehicles, signs and plants, which are easy to tell from a road; on country and gravel roads they are stones, shadows, tyre marks and worn surface, which look like damage.
 
 ## Results: the version tested for the paper
 This version was trained before the second look of check 3, and its figures are those sent to the Paper track first.

@@ -731,6 +731,6 @@ December 24, 2026.
 
   Reasons (a marker can have two): photo filter 6,134, photo checked 325, on a vehicle 105, the three rules as in §36.
 - **Compare periods:** no stretch is flagged any more (8 before), and only 10 stretches have enough detections to be judged (79 before). The earlier flags rested on false markers.
-- **A new run** has to go through the filter before it is published: export its data, then `false_marker_filter.py numbers`, `fit` or a scoring with `filter_model.npz`, and `write_hidden_lists.py`. There is no one-step script yet.
+- **A new run** has to go through the filter before it is published: after it is in `docs/data/`, run `false_marker_filter.py numbers`, `false_marker_filter.py score` (with the filter as it is) and `write_hidden_lists.py`, then `export_static.py --refresh`. Not yet tried on a new run.
 - **Markers filmed in the dark** have no rule of their own; the filter handles them.
 - **Labelling service:** photo check mode (`labelling/www/photo.html`, item kind `photo`); prepare photos with `labelling/prepare_photo_check.py`. Reviewers with only photo items go straight to it. Live at https://datalab.unza.zm/apps/pothole-labelling/.
