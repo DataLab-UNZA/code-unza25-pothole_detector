@@ -102,3 +102,11 @@ def test_hidden_boxes_are_in_no_total_but_in_the_downloads():
     assert sum(sum(a[4:]) for a in out["latestAreas"]) == 1
     rows = detections_csv([("r", dets)]).splitlines()
     assert len(rows) == 3 and rows[1].endswith(",") and rows[2].endswith("above the road")
+
+
+def test_markers_without_road_damage_are_hidden():
+    from services.surveys import NO_DAMAGE, ON_VEHICLE, RULES
+    assert set(NO_DAMAGE.values()) == {"checked", "filter"} <= set(RULES) and not ON_VEHICLE & set(NO_DAMAGE)
+    for how in ("checked", "filter"):
+        known = min(i for i, k in NO_DAMAGE.items() if k == how)
+        assert hidden_rules([{"id": known, "timestamp": "2024-12-05T13:36:00", "bbox": [900, 700, 1000, 740]}]) == {known: [how]}

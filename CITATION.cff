@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Road Condition Monitor: Pothole Detection and Mapping from Dashcam Video"
+abstract: "Turns dashcam video into a map of road damage: reads the GPS overlay, detects potholes, removes markers whose photo shows no road damage with a filter trained on photo checks, and shows the rest on a public map of Zambia. Includes the labelling service and the evaluation scripts."
+authors:
+  - family-names: "Phiri"
+    given-names: "Lighton"
+    email: "lighton.phiri@unza.ac.zm"
+    affiliation: "DataLab Research Group, University of Zambia"
+repository-code: "https://github.com/DataLab-UNZA/code-unza25-pothole_detector"
+url: "https://datalab.unza.zm/apps/road-condition/"
+license: AGPL-3.0-only
+keywords:
+  - pothole detection
+  - road condition monitoring
+  - dashcam video
+  - Zambia

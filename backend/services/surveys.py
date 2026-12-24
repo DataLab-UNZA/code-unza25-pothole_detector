@@ -40,6 +40,8 @@ BIG_BOX = 0.1          # share of the frame above which a box is scenery (trees,
 ROAD_TOP = 600         # a box that ends above this row (of 1,440) is above the road: sky, trees, street lamps
 FRAME_PX = 2560 * 1440  # all footage so far; bbox is in these pixels
 ON_VEHICLE = frozenset(json.loads(Path(__file__).with_name("on_vehicle.json").read_text(encoding="utf-8"))["ids"])  # looked at one by one
+NO_DAMAGE = json.loads(Path(__file__).with_name("false_markers.json").read_text(encoding="utf-8"))
+NO_DAMAGE = {i: k for k in ("filter", "checked") for i in NO_DAMAGE[k]}  # id -> how it was found
 KX, KY = 107300.0, 110600.0  # metres per degree at Zambian latitudes (as thin_line)
 
 
@@ -75,7 +77,8 @@ def iou(a, b):
 
 
 RULES = {"same_place": "same place on the screen", "very_large": "very large box", "above_road": "above the road",
-         "on_vehicle": "on a vehicle (photo checked)"}
+         "on_vehicle": "on a vehicle (photo checked)",
+         "checked": "no road damage (photo checked)", "filter": "no road damage (photo filter)"}
 
 
 def hidden_rules(detections):
@@ -84,11 +87,15 @@ def hidden_rules(detections):
       detection is already merged within 15 m), so it is part of the car, such as a dashboard fitting;
     very_large: the box covers more than BIG_BOX of the frame (trees, walls, verges);
     above_road: the box ends above row ROAD_TOP;
-    on_vehicle: its photo was looked at and shows a car, lorry or bicycle (on_vehicle.json, a list and not a rule)."""
+    on_vehicle: its photo was looked at and shows a car, lorry or bicycle (on_vehicle.json, a list and not a rule);
+    checked, filter: its photo shows no road damage, as seen by a person or as found by the false marker filter
+      (false_markers.json; the filter runs outside the app, evaluation/false_marker_filter)."""
     out, days = defaultdict(list), defaultdict(list)
     for d in detections:
         if d["id"] in ON_VEHICLE:
             out[d["id"]].append("on_vehicle")
+        if d["id"] in NO_DAMAGE:
+            out[d["id"]].append(NO_DAMAGE[d["id"]])
         b = d.get("bbox")
         if not b:
             continue

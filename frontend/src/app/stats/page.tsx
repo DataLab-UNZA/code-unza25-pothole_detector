@@ -367,8 +367,8 @@ export default function StatsPage() {
               </>);
             })()}
           </section>
-          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes; a pothole passed on several trips is counted once for each, and one detection may cover more than one pothole.
-            {hiddenTotal(data.hidden) > 0 && <> Not counted on this page: {hiddenTotal(data.hidden).toLocaleString()} detections, in all trips and at any certainty, whose box is almost never a pothole (part of a vehicle, scenery, or above the road; <Link
+          <p className="mt-3 text-xs text-muted">Areas use the 2016–2021 electoral boundaries. Counts are model detections, not inspected potholes; a pothole passed on several trips is counted once for each, and one detection may cover more than one pothole. In a photo check, about 4 in 10 of the markers shown were real road damage (<Link className="text-accent underline" href="/about#how-many-are-real">how we know</Link>).
+            {hiddenTotal(data.hidden) > 0 && <> Not counted on this page: {hiddenTotal(data.hidden).toLocaleString()} detections, in all trips and at any certainty, that show no road damage, such as a kerb, a vehicle or scenery (<Link
               className="text-accent underline" href="/about#hidden">how this works</Link>). The <a className="text-accent underline" href={detectionsCsvUrl} onClick={() => trackEvent("Statistics", "CSV download", "all detections")}>file with
             every detection (CSV)</a> includes them, with the reason.</>}</p>
         </>

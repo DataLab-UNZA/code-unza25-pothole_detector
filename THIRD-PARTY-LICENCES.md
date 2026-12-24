@@ -18,3 +18,7 @@ The code in this repository is under the GNU Affero General Public License, vers
 | Zambian Dashcam Pothole Evaluation Set (https://doi.org/10.34740/KAGGLE/DSV/24268544) | Evaluation | CC BY 4.0 | No |
 
 The Hippocratic License adds conditions of use that the AGPL does not have. Anyone who redistributes the built web pages must also follow it.
+
+## Additional permission for react-leaflet
+
+Additional permission under section 7 of the GNU Affero General Public License, version 3: if you modify this program, or any covered work, by linking or combining it with react-leaflet or @react-leaflet/core (or a modified version of those libraries), which are under the Hippocratic License 2.1, the licensor of this program grants you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination includes the source code of the parts of react-leaflet used as well as that of the covered work.

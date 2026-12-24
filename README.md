@@ -19,4 +19,8 @@ See [HOWTO.md](HOWTO.md) for environment set-up, model download, running the two
 
 Copyright (C) 2026 Lighton Phiri, DataLab Research Group, University of Zambia.
 
-The code is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only): see [LICENSE](LICENSE). It comes without any warranty. Software, models and data by others keep their own licences: see [THIRD-PARTY-LICENCES.md](THIRD-PARTY-LICENCES.md). The licence covers the code, not the close-up photos and map data in `docs/data/`.
+The code is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only): see [LICENSE](LICENSE). An additional permission allows combining it with the map library react-leaflet ([THIRD-PARTY-LICENCES.md](THIRD-PARTY-LICENCES.md)). It comes without any warranty. Software, models and data by others keep their own licences: see [THIRD-PARTY-LICENCES.md](THIRD-PARTY-LICENCES.md). The licence covers the code, not the close-up photos and map data in `docs/data/`.
+
+## Citation
+
+Please cite the software as given in [CITATION.cff](CITATION.cff). The project began as the 2024 ICT 4014 capstone project of Peter Daka, Lloyd Hangoma, Harris Shikapande and David Tembo, supervised by Lighton Phiri (https://datalab.unza.zm/publications/69); the present software was written in 2026.

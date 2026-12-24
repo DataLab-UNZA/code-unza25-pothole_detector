@@ -33,7 +33,7 @@ export interface Job {
   stats?: Record<string, number | string> | null;
 }
 
-/** Detections left off the maps and out of the counts, because the box is almost never a pothole (backend hidden_rules):
+/** Detections left off the maps and out of the counts, because they show no road damage (backend hidden_rules):
  *  job id -> [low, medium, high certainty]. They stay in the two downloads, with the rule. */
 export type Hidden = Record<string, [number, number, number]>;
 export const hiddenTotal = (h?: Hidden) => Object.values(h ?? {}).flat().reduce((a, b) => a + b, 0);

@@ -88,7 +88,7 @@ export default function About() {
       </div>
       <h2 id="hidden" className="scroll-mt-20 font-display text-xl font-semibold">Detections that are hidden</h2>
       <p>
-        Some boxes drawn by the model are almost never potholes. They are left off the maps and out of every count when one
+        Many boxes drawn by the model are not potholes. They are left off the maps and out of every count when one
         of these applies:
       </p>
       <ul className="list-disc space-y-1 pl-5">
@@ -96,14 +96,34 @@ export default function About() {
           the picture (overlap of 80% or more). The road moves past, so this is part of the car, such as the dashboard.</li>
         <li><b>Very large:</b> the box covers more than a tenth of the picture. These are mostly trees, walls and verges.</li>
         <li><b>Above the road:</b> the box ends in the upper part of the picture (above row 600 of 1,440), where there is sky, trees and street lamps.</li>
-        <li><b>On a vehicle:</b> the box is on a car, lorry or bicycle, such as a wheel or a light. These were found by looking at
-          photos one by one, so vehicles that we have not looked at are still on the map.</li>
+        <li><b>On a vehicle:</b> the box is on a car, lorry or bicycle, such as a wheel or a light, as seen in its photo by the project lead.</li>
+        <li><b>No road damage in the photo:</b> either the project lead looked at the photo and saw none, or the photo filter found none.
+          The filter is a small program that learned from his answers. It reads each close-up photo after the pothole model has finished,
+          and mostly finds kerbs, vehicles, road markings, plants, shadows and lights.</li>
       </ul>
       <p>
-        In December 2026 the first three hid 1,596 of 17,674 detections, and the vehicle list 87 more. As a check, the
-        project lead looked at the photos of 100 of the 1,596, picked at random: none showed road damage. Nothing is deleted: the{" "}
+        In December 2026 these rules hid 8,160 of 17,674 detections, 6,134 of them by the photo filter alone. Nothing is deleted: the{" "}
         <a className="text-accent underline" href={detectionsCsvUrl}>file with every detection (CSV)</a> lists the hidden ones with the rule.
-        Kerbs, some cars, road markings and shadows are still counted, so many markers on the map are wrong too.
+      </p>
+      <h2 id="how-many-are-real" className="scroll-mt-20 font-display text-xl font-semibold">How many markers are real</h2>
+      <p>
+        <b>About 4 in 10 markers on the map show road damage.</b> The project lead looked at the photos of 900 markers picked at random
+        before the filter was added. The table shows what he saw, and what is left when the filter is applied to the same photos.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full max-w-xl text-left text-sm">
+          <thead><tr className="border-b border-rule"><th className="py-1.5 pr-3">In the photo</th><th className="py-1.5 pr-3">Before the filter</th><th className="py-1.5">After the filter</th></tr></thead>
+          <tbody>
+            {[["Road damage", "206 (23%)", "203 (38%)"], ["Repaired patch in good condition", "120 (13%)", "110 (21%)"],
+              ["No damage, or on a vehicle", "332 (37%)", "51 (10%)"], ["Unclear", "242 (27%)", "166 (31%)"], ["All", "900", "530"]].map(([a, b, c]) => (
+              <tr key={a} className="border-b border-rule"><td className="py-1.5 pr-3">{a}</td><td className="py-1.5 pr-3">{b}</td><td className="py-1.5">{c}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm text-muted">
+        Road damage means a pothole or a broken road edge or surface. The filter was tested only on photos that it had not learned from.
+        One person gave all the answers, from small photos, so treat these shares as a guide. A marker is a place to check, not a confirmed pothole.
       </p>
       <h2 className="font-display text-xl font-semibold">Roads driven more than once</h2>
       <p>
@@ -149,7 +169,7 @@ export default function About() {
         led by Dr Lighton Phiri. It extends a{" "}
         <a className="text-rust underline" href="https://datalab.unza.zm/publications/69">2024 undergraduate
         capstone project</a> on pothole detection and mapping. Source code:{" "}
-        <a className="text-rust underline" href="https://github.com/DataLab-UNZA/code-unza25-pothole_detector">GitHub</a>.
+        <a className="text-rust underline" href="https://github.com/DataLab-UNZA/code-unza25-pothole_detector">GitHub</a>, under the GNU Affero General Public License, version 3.
       </p>
       <p className="text-sm text-muted">
         Base maps © OpenStreetMap contributors and Esri. Pothole model: Samdutse/pothole-yolov8 (YOLOv8s, Hugging Face). Ward and constituency boundaries (2016–2021):{" "}

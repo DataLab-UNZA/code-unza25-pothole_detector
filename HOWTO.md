@@ -696,7 +696,7 @@ December 24, 2026.
 
 ## 38. Final photo checks, false marker filter and licence (session 29)
 December 24, 2026.
-- **Licence:** the code is under AGPL-3.0-only (`LICENSE`); licences of what it uses are in `THIRD-PARTY-LICENCES.md`. AGPL was chosen because Ultralytics is under it. react-leaflet is under the Hippocratic License 2.1, which adds conditions that the AGPL does not have; it is part of the built pages in `docs/`.
+- **Licence:** the code is under AGPL-3.0-only (`LICENSE`); licences of what it uses are in `THIRD-PARTY-LICENCES.md`. AGPL was chosen because Ultralytics is under it. react-leaflet is under the Hippocratic License 2.1, which adds conditions that the AGPL does not have; it is part of the built pages in `docs/`, and an additional permission in `THIRD-PARTY-LICENCES.md` (AGPL section 7) allows the combination. Cite the software with `CITATION.cff` (author: Lighton Phiri).
 - **Check 2 corrected** (`evaluation/photo_checks/shown_markers-20261224.csv`, columns `second_look_patches` and `final_answer`). Of the 122 photos answered "road damage", the second look gave 61 road damage, 31 repaired patch, 27 unclear and 3 no damage. **These figures replace the provisional ones in §37:**
 
   | Of the random 300 | Photos | Road damage | Repaired patch |
@@ -707,9 +707,30 @@ December 24, 2026.
   | Daylight | 255 | 57 (22%; 17 to 28%) | 30 |
   | Dark | 45 | 2 (4%; 1 to 15%) | 1 |
 
-- **Check 3** (`shown_markers_check_3-20261224.csv`): 450 new random markers and 50 repeats (`random.Random(20261226)`). New ones: 170 road damage (38%; 33 to 42%), 14 patches, 157 no damage, 97 unclear, 12 on a vehicle. **Do not add the two checks together yet:** the damage answers of check 3 have not had the second look. At first look, with patches counted as damage, the two agree: 118 of 300 (39%) and 184 of 450 (41%).
-- **Steadiness:** 33 of the 50 repeats got the same answer (66%; kappa 0.55); for damage or not, 43 of 50 (86%; kappa 0.64).
-- **Check 4** (key: `shown_markers_check_4_key-20261224.csv`, `random.Random(20261227)`): t001 to t186 are the 186 damage answers of check 3 for a second look; t187 to t336 are 150 new random markers, to test the filter once it is trained. **Do not train on these 150 before that test.**
-- **False marker filter:** `evaluation/false_marker_filter/` (code, training record, results). It hid 83% of the clearly false markers and 1% of the real ones on trips it had not seen. Not in use on the map yet.
-- **Markers filmed in the dark** stay on the map: in the test, the filter removed 86 of 103, all 60 clearly false ones among them, and kept 5 of the 6 real ones.
+- **Check 3** (`shown_markers_check_3-20261224.csv`): 450 new random markers and 50 repeats (`random.Random(20261226)`). The 186 photos answered "road damage" had a second look in check 4: 124 road damage, 47 repaired patch, 14 unclear, 1 no damage (column `final_answer`).
+- **Check 4** (`shown_markers_check_4-20261224.csv`, `random.Random(20261227)`): t001 to t186 are that second look; t187 to t336 are 150 new random markers, used only to test the finished filter.
+- **How many markers are real, before the filter** (final; all three random samples agree):
+
+  | Random markers | Photos | Road damage | Repaired patch | No damage or on a vehicle | Unclear |
+  |---|---|---|---|---|---|
+  | Check 2 | 300 | 59 (20%) | 31 | 102 | 108 |
+  | Check 3 | 450 | 113 (25%) | 56 | 170 | 111 |
+  | Check 4 | 150 | 34 (23%) | 33 | 60 | 23 |
+  | **All** | **900** | **206 (23%; 95% interval 20 to 26%)** | **120 (13%)** | **332 (37%)** | **242 (27%)** |
+
+  Road damage by certainty: 122 of 445 (27%; 23 to 32%) at 50% and above, 84 of 455 (18%; 15 to 22%) below. By light: 201 of 779 (26%; 23 to 29%) in daylight, 5 of 121 (4%; 1 to 9%) in the dark. The first 300 were drawn when 87 markers on vehicles were still shown. The answers of check 4 had the patch button from the start and one look; those of checks 2 and 3 had a second look at the damage answers only.
+- **Steadiness:** with the final answers, 35 of the 50 repeats agree (70%; kappa 0.60); for damage or not, 46 of 50 (92%; kappa 0.75). Before the second look of check 3: 33 (66%; 0.55) and 43 (86%; 0.64).
+- **False marker filter, live since December 24, 2026** (`evaluation/false_marker_filter/`: code, training record, results, the filter itself in `filter_model.npz`). On photos it had not learned from, it hides 281 of 332 clearly false markers (85%), 3 of 206 with road damage (1%), 10 of 120 patches (8%) and 76 of 242 unclear ones. Of the 530 markers left, 203 (38%; 34 to 43%) show road damage, 110 a patch, 51 no damage and 166 are unclear.
+- **What the app hides** (`backend/services/false_markers.json`, written by `write_hidden_lists.py`): the filter's list, and every marker that Lighton answered "no damage". His answer counts more than the filter: the 8 markers that he answered road damage or patch and the filter would hide stay on the map. The 18 new "on a vehicle" answers went into `on_vehicle.json` (now 105).
+
+  | | Session 28 | Now | Session 28, 50% and above | Now, 50% and above |
+  |---|---|---|---|---|
+  | All surveys | 15,991 | 9,514 | 7,952 | 5,124 |
+  | Latest survey | 11,981 | 8,099 | 6,052 | 4,362 |
+  | Hidden | 1,683 | 8,160 | 730 | 3,558 |
+
+  Reasons (a marker can have two): photo filter 6,134, photo checked 325, on a vehicle 105, the three rules as in §36.
+- **Compare periods:** no stretch is flagged any more (8 before), and only 10 stretches have enough detections to be judged (79 before). The earlier flags rested on false markers.
+- **A new run** has to go through the filter before it is published: export its data, then `false_marker_filter.py numbers`, `fit` or a scoring with `filter_model.npz`, and `write_hidden_lists.py`. There is no one-step script yet.
+- **Markers filmed in the dark** have no rule of their own; the filter handles them.
 - **Labelling service:** photo check mode (`labelling/www/photo.html`, item kind `photo`); prepare photos with `labelling/prepare_photo_check.py`. Reviewers with only photo items go straight to it. Live at https://datalab.unza.zm/apps/pothole-labelling/.
