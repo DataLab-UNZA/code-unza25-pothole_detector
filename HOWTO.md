@@ -195,7 +195,7 @@ pothole_detector-v2-20261026/
 │   └── lib/api.ts                       # API base URL, data types, province zoom levels
 ├── colab/train_pothole_yolo11n-colab-20261026.ipynb
 └── tests/
-    ├── frame_sample.png                 # the real dashcam frame used for OCR testing
+    ├── frame_sample.png                 # a real dashcam frame for OCR testing (only the GPS text kept; the scene is blacked out)
     ├── test_gps_parser.py
     └── make_smoke_test_video.py         # synthetic clip for testing the plumbing only, not detection
 ```
