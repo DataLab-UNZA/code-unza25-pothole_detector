@@ -788,6 +788,6 @@ December 24, 2026. Nothing changed on the live app: no marker, total or page.
 Asked by Lighton: the close-up photos leave out the GPS text, so nobody could notice when the OCR had misread it.
 - **On the map:** each marker shows the GPS text cut out of its original frame (`gps/<id>.jpg` in the job folder; 9,493 of 9,514 markers on the map). The rest have no GPS text in the frame, or the frame was not kept. `backend/gps_strips.py` makes these pictures for a finished run; new runs get them while they are processed. `publish_run.sh` stops if they are missing.
 - **Reading:** `backend/services/overlay_reader.py` reads speed and position; the OCR stays for the clock and as a fallback. `video_processor.py` also rejects a position that the car could not have reached from its neighbours (50 m/s), so a misread fix no longer spoils the estimates beside it.
-- **Check of all markers:** `evaluation/gps_check/README.md`. 416 markers are more than 30 m off, 77 more than 1 km.
+- **Check of all markers:** `evaluation/gps_check/README.md`. 416 markers move more than 30 m, 77 more than 1 km.
 - **To put the corrections in** (only after Lighton has checked the list), on the laptop and on the server: `python apply_positions.py ../evaluation/gps_check/positions-20261231.csv`, then `build_surveys.py` and a restart; then the offline copy. Tested on copies: 17,674 markers, 49 estimated, none without an area, and a second run changes nothing.
 - **Known, not done yet:** the green route lines still have spikes from misread positions; the offline copy has no GPS text yet.
