@@ -42,6 +42,7 @@ def detection(job_id, p):  # as main._detection in public mode
             "confidence": p["confidence"], "timestamp": p["timestamp"], "frameImage": crop, "cropImage": crop,
             "frameIndex": p.get("frame_index"), "speedKmh": p.get("speed_kmh"), "seen": p.get("seen"),
             "clip": p.get("clip"), "gpsInterpolated": bool(p.get("gps_interpolated")),
+            "gpsImage": f"{base}/gps/{p['id']}.jpg" if (data / job_id / "gps" / f"{p['id']}.jpg").exists() else None,
             **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
 
 
@@ -69,6 +70,10 @@ for job in a.jobs:
             blurred = src / "blurred" / f"{p['id']}.jpg"  # number plates and faces blurred: blur_plates.py
             shutil.copy2(blurred if blurred.exists() else src / p["crop_image_path"], dst / "crops" / f"{p['id']}.jpg")
     (dst / "detections.geojson").write_text(json.dumps(tag_geojson(gj)))
+    (dst / "gps").mkdir()
+    for d in split([f["properties"] for f in gj["features"]])[0]:  # GPS text pictures, for the markers on the map only
+        if (src / "gps" / f"{d['id']}.jpg").exists():
+            shutil.copy2(src / "gps" / f"{d['id']}.jpg", dst / "gps")
     feats = json.loads((src / "track.geojson").read_text()).get("features", [])
     tracks[job] = [ln for f in feats if f.get("geometry") for ln in clean_lines(f["geometry"]["coordinates"])]
     dets[job] = [detection(job, f["properties"]) for f in gj["features"]]

@@ -16,8 +16,10 @@ import cv2
 
 from .exporter import write_outputs
 from .gps_parser import GPSReading, read_overlay
+from .overlay_reader import read_position, strip
 from .pothole_detector import PotholeDetector
 
+MAX_SPEED_MS = 50.0  # 180 km/h: faster than the car can have gone
 MAX_GAP_S = 10.0  # longest gap between two good GPS fixes that may be interpolated across
 FLIP_WINDOW = 20     # keyframes either side used as reference for the digit-flip check
 FLIP_MIN_DEG = 0.01  # smallest single-digit difference treated as an OCR digit flip (~1 km)
@@ -133,6 +135,8 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
     frames_dir.mkdir(parents=True, exist_ok=True)
     crops_dir = job_dir / "crops"
     crops_dir.mkdir(exist_ok=True)
+    gps_dir = job_dir / "gps"
+    gps_dir.mkdir(exist_ok=True)
 
     log = logging.getLogger(f"job.{job_dir.name}")
     log.setLevel(logging.INFO)
@@ -157,6 +161,10 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
         n_key += 1
         vt = idx / fps
         reading, raw = read_overlay(frame)
+        text = read_position(frame)
+        if text.sure:  # the reader made for this text is more reliable than general OCR, which still gives the clock
+            reading = GPSReading(text.latitude, text.longitude, reading.timestamp if reading else None, text.speed_kmh, raw)
+        gps = strip(frame) if text.found else None
         if reading is None:
             log.warning("frame %d (%s): GPS not parsed; position will be interpolated if possible. OCR=%r",
                         idx, _hms(vt), raw[:120])
@@ -170,7 +178,7 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
             cv2.imwrite(str(frames_dir / fname), thumb, [cv2.IMWRITE_JPEG_QUALITY, 82])
         crops = [_crop(annotated, d["bbox"]) for d in dets]
         records.append({"idx": idx, "vt": vt, "r": reading, "raw": raw, "dets": dets, "fname": fname,
-                        "crops": crops, "why": None if reading else "gps_unparsed"})
+                        "crops": crops, "why": None if reading else "gps_unparsed", "gps": gps if dets else None})
         if progress_cb:
             progress_cb(min(0.99, n_key / planned), f"Keyframe {n_key}/{planned}: {n_hits} detections so far")
 
@@ -209,6 +217,19 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
             rec["why"], rec["dist"] = "gps_digit_flip", round(dist)
             log.warning("frame %d (%s): one GPS digit differs from neighbours by %.4f deg (%.0f m); treated as OCR error",
                         rec["idx"], _hms(rec["vt"]), flip, dist)
+    # Pass 2a (driving speed): reject a fix that the car could not have reached from most of the fixes around it
+    # (at most a minute away). Smaller errors than the two checks above, down to a few tens of metres.
+    left = [rec for rec in fixed if not rec["why"]]
+    odd = []
+    for i, rec in enumerate(left):
+        nb = [n for n in left[max(0, i - 4):i] + left[i + 1:i + 5] if abs(n["vt"] - rec["vt"]) <= 60]
+        far = sum(_haversine_m((n["r"].latitude, n["r"].longitude), (rec["r"].latitude, rec["r"].longitude))
+                  > MAX_SPEED_MS * abs(n["vt"] - rec["vt"]) + 15 for n in nb)
+        if far * 2 > len(nb):
+            odd.append(rec)
+    for rec in odd:
+        rec["why"] = "gps_too_far"
+        log.warning("frame %d (%s): position cannot be reached from its neighbours; treated as misread", rec["idx"], _hms(rec["vt"]))
     for rec in fixed:
         if rec["why"]:
             rec["r"] = None
@@ -260,6 +281,8 @@ def process_video(video_path: str | Path, job_dir: str | Path, detector: Pothole
         for d, crop in zip(rec["dets"], rec["crops"]):
             did = uuid.uuid4().hex[:12]
             cv2.imwrite(str(crops_dir / f"{did}.jpg"), crop, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            if rec["gps"] is not None:
+                cv2.imwrite(str(gps_dir / f"{did}.jpg"), rec["gps"], [cv2.IMWRITE_JPEG_QUALITY, 72])
             detections.append({
                 "id": did, "crop_image_path": f"crops/{did}.jpg",
                 "latitude": r.latitude, "longitude": r.longitude,

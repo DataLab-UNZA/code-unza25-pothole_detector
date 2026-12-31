@@ -194,6 +194,11 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetUrl(d.cropImage ?? d.frameImage)} alt="Frame with detected pothole" />
               </a>
+              {d.gpsImage && <figure style={{ margin: "6px 0 0" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={assetUrl(d.gpsImage)} alt="GPS text in the original image: speed, position, date and time" style={{ width: "100%", height: "auto", borderRadius: 4 }} />
+                <figcaption style={{ marginTop: 2, fontSize: 11, color: "#64748b" }}>GPS text in the original image. The app reads the position from it by software, so check the two if the place looks wrong.</figcaption>
+              </figure>}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                 <b style={{ fontSize: 14 }}>Pothole detected</b>
                 <span style={{ marginLeft: "auto", background: confColour(d.confidence), color: "#fff", borderRadius: 999,
@@ -225,7 +230,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                     </>;
                   })()}
                   <tr><td>Time</td><td style={{ textAlign: "right", color: "#1A1D2E" }}>{d.timestamp.replace("T", " ")}</td></tr>
-                  <tr><td>Position</td><td style={{ textAlign: "right" }}>
+                  <tr><td>{d.gpsInterpolated ? "Position (estimated)" : "Position read"}</td><td style={{ textAlign: "right" }}>
                     <a className="rcm-link" href={mapsLink(d.latitude, d.longitude)} target="_blank" rel="noreferrer" title="Open in Google Maps"
                       onClick={() => trackEvent("Map", "Google Maps link")}>
                       {Math.abs(d.latitude).toFixed(6)}°{d.latitude < 0 ? "S" : "N"}, {d.longitude.toFixed(6)}°E ↗</a></td></tr>

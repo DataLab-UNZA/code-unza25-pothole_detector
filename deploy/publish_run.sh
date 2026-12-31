@@ -14,6 +14,7 @@ ACCESS=${ACCESS:-$HOME/Projects/work/2026/misc-datalab26-datalab_website_upgrade
 [ -d "$ACCESS" ] || ACCESS=$HOME/mnt/Projects/work/2026/misc-datalab26-datalab_website_upgrade/access
 APP=/opt/potholes/app/backend
 [ -f "$SRC/stats.json" ] || { echo "No $SRC/stats.json: the run has not finished." >&2; exit 1; }
+[ -d "$SRC/gps" ] || { echo "No pictures of the GPS text yet. Run first (backend/): python gps_strips.py data/jobs/$JOB" >&2; exit 1; }
 [ -f "$SRC/plates.json" ] || { echo "Number plates not checked yet. Run first (backend/): python blur_plates.py find data/jobs/$JOB" >&2; exit 1; }
 
 # Every marker must be scored by the false marker filter or hidden by another rule (HOWTO §39)

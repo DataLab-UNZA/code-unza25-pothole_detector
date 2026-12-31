@@ -55,6 +55,7 @@ for i, clip in enumerate(clips, 1):
 
 # Merge the clips into the job folder
 (job_dir / "crops").mkdir(exist_ok=True)
+(job_dir / "gps").mkdir(exist_ok=True)
 dets, tracks, stats = [], [], {"video": a.title, "clips": 0, "total_frames": 0, "keyframes_processed": 0,
                                "keyframes_with_gps": 0, "keyframes_interpolated": 0, "keyframes_skipped": 0, "detections": 0,
                                "frames_with_potholes": 0, "processing_seconds": 0.0}
@@ -73,6 +74,8 @@ for clip in clips:
     for f in json.loads((cdir / "detections.geojson").read_text())["features"]:
         p = f["properties"]
         shutil.copy2(cdir / p["crop_image_path"], job_dir / p["crop_image_path"])
+        if (cdir / "gps" / f"{p['id']}.jpg").exists():
+            shutil.copy2(cdir / "gps" / f"{p['id']}.jpg", job_dir / "gps")
         p["frame_image_path"] = f"clips/{clip.stem}/{p['frame_image_path']}"
         p["clip"] = clip.name
         dets.append(p)
@@ -103,6 +106,7 @@ keep = {d["crop_image_path"] for d in dets}
 for c in (job_dir / "crops").glob("*.jpg"):
     if f"crops/{c.name}" not in keep:
         c.unlink()
+        (job_dir / "gps" / c.name).unlink(missing_ok=True)
 stats["processing_seconds"] = round(stats["processing_seconds"], 1)
 stats["max_keyframes"] = 0
 stats["recorded_by"] = a.recorded_by

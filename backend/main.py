@@ -163,7 +163,12 @@ def jobs():
     return db.list_jobs(con)
 
 
-def _detection(job_id, d):
+def _gps_images(job_id):
+    """Markers of a run that have a picture of the GPS text in their original frame (backend/gps_strips.py)."""
+    return {f.stem for f in (db.JOBS_DIR / job_id / "gps").glob("*.jpg")}
+
+
+def _detection(job_id, d, gps=frozenset()):
     base = f"/data/{job_id}"
     return {"id": d["id"], "jobId": job_id, "latitude": d["latitude"], "longitude": d["longitude"],
             "confidence": d["confidence"], "timestamp": d["timestamp"],
@@ -171,6 +176,7 @@ def _detection(job_id, d):
             "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
             "speedKmh": d["speed_kmh"], "seen": d.get("seen"), "clip": d.get("clip"),
             "gpsInterpolated": bool(d.get("gps_interpolated")),
+            "gpsImage": f"{base}/gps/{d['id']}.jpg" if d["id"] in gps else None,
             "province": d.get("province"), "district": d.get("district"),
             "constituency": d.get("constituency"), "ward": d.get("ward")}
 
@@ -192,7 +198,8 @@ def results(job_id: str):
     if not job:
         raise HTTPException(404, "Unknown jobId")
     shown, hidden = split(db.get_detections(con, job_id))
-    return {"job": job, "detections": [_detection(job_id, d) for d in shown], "hidden": {job_id: hidden},
+    gps = _gps_images(job_id)
+    return {"job": job, "detections": [_detection(job_id, d, gps) for d in shown], "hidden": {job_id: hidden},
             "tracks": _track(job_id), "mapUrl": f"/data/{job_id}/map.html", "geojsonUrl": f"/api/geojson/{job_id}"}
 
 
@@ -238,7 +245,7 @@ _ALL_CACHE: dict = {}
 def _all_signature(jobs):
     """Changes whenever a run is published, re-imported or its detections change."""
     files = [db.DB_PATH, db.DB_PATH.with_name(db.DB_PATH.name + "-wal")]
-    files += [db.JOBS_DIR / j["id"] / "track.geojson" for j in jobs]
+    files += [db.JOBS_DIR / j["id"] / n for j in jobs for n in ("track.geojson", "gps")]
     return tuple((j["id"], j.get("status")) for j in jobs) + tuple(f.stat().st_mtime_ns for f in files if f.exists())
 
 
@@ -277,8 +284,9 @@ def results_all(request: Request):
 
     def make():
         parts = {j["id"]: split(db.get_detections(con, j["id"])) for j in jobs}
+        gps = {j["id"]: _gps_images(j["id"]) for j in jobs}
         return {"jobs": jobs, "hidden": {k: v[1] for k, v in parts.items()},
-                "detections": [_detection(j["id"], d) for j in jobs for d in parts[j["id"]][0]],
+                "detections": [_detection(j["id"], d, gps[j["id"]]) for j in jobs for d in parts[j["id"]][0]],
                 "tracks": {j["id"]: [thin_line(l) for l in _track(j["id"])] for j in jobs}}
     return _json_response(request, "results-all", (_all_signature(jobs), make))
 
