@@ -17,6 +17,8 @@ Order: `extract.py`, `fit.py`, `read.py`, `refit.py`, `read.py`, `g3.py` (test),
 
 Sometimes the text is read correctly but the car cannot have been there. `faults.py`, `faults2.py` and `faults3.py` look for jumps that are impossible at the speed shown in the text; `side.py` checks which side of a jump lies on roads that other trips drove. For 8 markers (2 of them on the map) the position is now the nearest good reading, or a point between two good readings, marked as estimated (`gps fault` in the list). The list in use is **`positions-20270101b.csv`** (1,257 rows, 49 estimated); it replaces `positions-20270101.csv`.
 
+The figures by trip are in `figures-20270101b.txt` ("read" and "estimated" say how the earlier position was made).
+
 Limits that remain:
 - In the recording of May 27, 2023, markers in the minutes before the jump may also be off, by an unknown distance. They keep the position in the text.
 - On the two trips of November 2024, the text often stands still and then catches up: half of the jumps are over 107 m (Livingstone to Lusaka) and 90 m (Lusaka), and 1 in 100 is over 356 m and 252 m. A marker can therefore be that far behind along the road.
