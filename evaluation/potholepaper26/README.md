@@ -1,6 +1,6 @@
 # Evaluation Harness: Pothole Detection Paper
 
-Scripts and result summaries behind the paper *Towards Low-Cost Artificial Intelligence-Driven Road Condition Monitoring: Pothole Mapping from Consumer Dashcam Video in Zambia* (Lighton Phiri, Peter Daka, Lloyd Hangoma, Harris Shikapande and David Tembo; DataLab Research Group, University of Zambia).
+Scripts and result summaries behind the paper *Towards Low-Cost Artificial Intelligence-Driven Road Condition Monitoring: Pothole Mapping from Consumer Dashcam Video in Zambia* (Lighton Phiri, Peter Daka, Lloyd Hangoma, Harris Shikapande and David Tembo; DataLab Research Group, University of Zambia; arXiv:2612.43206, https://arxiv.org/abs/2612.43206).
 
 The pipeline and the Road Condition Monitor are in the rest of this repository; this folder holds only what was used to build the evaluation sets and to produce the paper's results. The release tag `potholepaper26-arxiv-v1` marks the state of the repository used for version 1 of the arXiv paper. The tag `potholepaper26-journal-v1` adds the experiments made afterwards for the journal version and version 2 of the arXiv paper.
 

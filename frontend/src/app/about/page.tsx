@@ -69,14 +69,16 @@ export default function About() {
       <p>
         The pothole model does not run when you open this page. Footage is processed in advance on a commodity computer; the
         finished runs are published to the DataLab server, whose web service (API) hands the stored results to this
-        app as JSON. This keeps the site fast and cheap to run, and means full video frames are not published.
+        app as JSON. This keeps the site fast and cheap to run, and means the videos themselves are not published.
       </p>
       <div className="flex flex-col items-stretch sm:flex-row">
         <Tier {...tiers[0]} /><Arrow label="publish (SSH)" /><Tier {...tiers[1]} /><Arrow label="HTTPS / JSON" /><Tier {...tiers[2]} />
       </div>
       <p className="text-sm text-muted">
         Separately, student annotators marked potholes by hand on 1,124 sample frames in a labelling tool; these are
-        used to measure how often the model is right, for the research paper.
+        used to measure how often the model is right, for{" "}
+        <a className="text-accent underline" href="https://arxiv.org/abs/2612.43206">the research paper</a>. You can{" "}
+        <a className="text-accent underline" href="https://datalab.unza.zm/apps/pothole-labelling/demo.html">try the labelling tool</a> with a few sample images.
       </p>
       <h3 className="font-bold">Detailed diagrams</h3>
       <div className="space-y-5">
@@ -152,11 +154,11 @@ export default function About() {
       </p>
       <h2 className="font-display text-xl font-semibold">Privacy</h2>
       <p>
-        Only close-up photos cut out around each detection, and the strip with the GPS text, are published. Full video frames are not made public. Most
-        photos show just the road, but some detections are large or wrong, so a photo can also show vehicles, people
-        passing by or part of the street. Number plates and faces are blurred where they were found: every photo was
-        checked by software. In December 2026 the project lead then looked at all 581 blurred photos, and at 300 others picked at
-        random, and found no readable number plate or recognisable face.
+        For each marker, the map shows a close-up photo, the strip with the GPS text and a link to the whole original
+        image. The videos are not made public. The images can show vehicles, people passing by or part of the street, so
+        number plates, faces and the heads of people are blurred where software found them. The project lead then looked
+        for anything missed. In December 2026 he checked all 581 blurred close-up photos and 300 others picked at random. In
+        January 2027 he checked 60 of the 9,514 original images. He found no readable number plate or recognisable face.
       </p>
       <p>
         A small plate or face may still have been missed. If you see one, or want a photo removed, write to{" "}

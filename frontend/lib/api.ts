@@ -17,6 +17,7 @@ export interface PotholeDetection {
   province?: string | null; district?: string | null; // 2016–2021 electoral boundaries
   constituency?: string | null; ward?: string | null;
   gpsImage?: string | null; // the GPS text cut out of the original frame
+  originalImage?: string | null; // the whole original frame, with plates, faces and heads blurred
   gpsInterpolated?: boolean; // position estimated between two readable GPS fixes
   seen?: number | null; // keyframes in which this pothole was seen (batch runs merge repeats)
   clip?: string | null;
@@ -131,7 +132,7 @@ const offline = {
 export const api: AxiosInstance = STATIC_MODE ? offline : live;
 /** Every detection as CSV, also the hidden ones, with the rule that hides them. */
 export const detectionsCsvUrl = STATIC_MODE ? `${BASE_PATH}/data/detections.csv` : `${API}/api/detections.csv`;
-export const assetUrl = (p: string) => `${STATIC_MODE ? BASE_PATH : API}${p}`;
+export const assetUrl = (p: string) => p.startsWith("https://") ? p : `${STATIC_MODE ? BASE_PATH : API}${p}`;
 export const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 
 // Provincial capitals; zoom levels as in the original application

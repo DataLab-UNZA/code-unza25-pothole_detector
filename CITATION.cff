@@ -20,3 +20,23 @@ keywords:
   - road condition monitoring
   - dashcam video
   - Zambia
+references:
+  - type: article
+    title: "Towards Low-Cost Artificial Intelligence-Driven Road Condition Monitoring: Pothole Mapping from Consumer Dashcam Video in Zambia"
+    authors:
+      - family-names: "Phiri"
+        given-names: "Lighton"
+      - family-names: "Daka"
+        given-names: "Peter"
+      - family-names: "Hangoma"
+        given-names: "Lloyd"
+      - family-names: "Shikapande"
+        given-names: "Harris"
+      - family-names: "Tembo"
+        given-names: "David"
+    year: 2026
+    url: "https://arxiv.org/abs/2612.43206"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.43206"
+        description: "The paper that describes the method and the results"

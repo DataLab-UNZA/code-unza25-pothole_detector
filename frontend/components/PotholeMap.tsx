@@ -191,7 +191,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
             pathOptions={{ color: sel ? "#1A1D2E" : "#ffffff", weight: sel ? 3 : 2, fillColor: confColour(d.confidence), fillOpacity: 0.95 }}>
             {/* Picture heights are fixed, so that the map makes room for the whole popup before they load */}
             <Popup maxWidth={360} maxHeight={typeof window === "undefined" ? 560 : Math.max(300, Math.min(600, window.innerHeight - (window.innerWidth < 1024 ? 190 : 110)))}>
-              <a href={assetUrl(d.frameImage)} target="_blank" rel="noreferrer">
+              <a href={assetUrl(d.originalImage ?? d.frameImage)} target="_blank" rel="noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetUrl(d.cropImage ?? d.frameImage)} alt="Frame with detected pothole" style={{ width: "100%", height: 170, objectFit: "contain", background: "#1A1D2E", borderRadius: 4 }} />
               </a>
@@ -200,6 +200,9 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
                 <img src={assetUrl(d.gpsImage)} alt="GPS text in the original image: speed, position, date and time" style={{ width: "100%", aspectRatio: "581 / 132", objectFit: "contain", background: "#1A1D2E", borderRadius: 4 }} />
                 <figcaption style={{ marginTop: 2, fontSize: 11, color: "#64748b" }}>GPS text in the original image. Compare it with the position below, which software read from it.</figcaption>
               </figure>}
+              {d.originalImage && <p style={{ margin: "6px 0 0", fontSize: 12 }}>
+                <a className="rcm-link" href={assetUrl(d.originalImage)} target="_blank" rel="noreferrer">View original image</a>
+              </p>}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                 <b style={{ fontSize: 14 }}>Pothole detected</b>
                 <span style={{ marginLeft: "auto", background: confColour(d.confidence), color: "#fff", borderRadius: 999,

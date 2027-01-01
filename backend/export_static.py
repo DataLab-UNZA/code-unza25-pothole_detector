@@ -4,8 +4,8 @@
 
 The offline copy is the same Next.js app as the live one, built with NEXT_PUBLIC_STATIC=1: instead of the
 API it reads docs/data/*.json, written here in exactly the shape the API returns (see main.py).
-Only close-up crops and GeoJSON are published (no videos, no full frames), with number plates and
-faces blurred where found, as on the live public site.
+Close-up crops, the GPS text and GeoJSON are copied here, with number plates and faces blurred where found. The
+whole original images (about 380 MB) stay on the live site; the offline copy links to them.
 
   python export_static.py --refresh   # rules, areas or positions changed, same runs: rewrites the data files from docs/data itself
 
@@ -37,6 +37,9 @@ if data.exists() and not a.refresh:
 (data / "results").mkdir(parents=True, exist_ok=True)
 
 
+LIVE = "https://datalab.unza.zm/apps/road-condition"
+
+
 def detection(job_id, p):  # as main._detection in public mode
     base = f"/data/{job_id}"
     crop = f"{base}/crops/{p['id']}.jpg"
@@ -45,6 +48,7 @@ def detection(job_id, p):  # as main._detection in public mode
             "frameIndex": p.get("frame_index"), "speedKmh": p.get("speed_kmh"), "seen": p.get("seen"),
             "clip": p.get("clip"), "gpsInterpolated": bool(p.get("gps_interpolated")),
             "gpsImage": f"{base}/gps/{p['id']}.jpg?v=2" if (data / job_id / "gps" / f"{p['id']}.jpg").exists() else None,
+            "originalImage": f"{LIVE}{base}/original/{p['id']}.webp",
             **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
 
 

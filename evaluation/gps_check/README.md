@@ -12,3 +12,12 @@ Every marker's position comes from the GPS text that the dashcam writes on the p
 - **Not redone:** the 15 m merging. With the corrected positions, 214 markers are within 15 m of a surer marker of the same trip and would have been joined to it.
 
 Order: `extract.py`, `fit.py`, `read.py`, `refit.py`, `read.py`, `g3.py` (test), `settle.py`, `decide.py`, `finish.py`, `dates.py`, `review.py`, `final_net.py`; `figures.py` gives the figures by run and by area. They are kept as a record: they expect to run in a folder two levels beside the job folders of the laptop. `find_in_frames.py` looks for number plates and faces in the whole frames, which are not public.
+
+## Faults of the dashcam's own GPS (January 1, 2027)
+
+Sometimes the text is read correctly but the car cannot have been there. `faults.py`, `faults2.py` and `faults3.py` look for jumps that are impossible at the speed shown in the text; `side.py` checks which side of a jump lies on roads that other trips drove. For 8 markers (2 of them on the map) the position is now the nearest good reading, or a point between two good readings, marked as estimated (`gps fault` in the list). The list in use is **`positions-20270101b.csv`** (1,257 rows, 49 estimated); it replaces `positions-20270101.csv`.
+
+Limits that remain:
+- In the recording of May 27, 2023, markers in the minutes before the jump may also be off, by an unknown distance. They keep the position in the text.
+- On the two trips of November 2024, the text often stands still and then catches up: half of the jumps are over 107 m (Livingstone to Lusaka) and 90 m (Lusaka), and 1 in 100 is over 356 m and 252 m. A marker can therefore be that far behind along the road.
+

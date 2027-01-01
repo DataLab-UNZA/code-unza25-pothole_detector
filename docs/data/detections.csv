@@ -1379,7 +1379,7 @@ da47114137e7,lusaka-20260628,2026-07-02T12:50:23,-15.379877,28.338843,0.5605,Lus
 f897300ffea2,lusaka-20260628,2026-07-02T12:52:10,-15.371903,28.339868,0.4102,Lusaka,Lusaka,Munali,Munali,35,1,no,560,1074,759,1179,
 63afca36b795,lusaka-20260628,2026-07-02T12:52:15,-15.371613,28.339925,0.4311,Lusaka,Lusaka,Munali,Munali,12,1,no,27,1126,228,1281,no road damage (photo filter)
 d82b92cfab88,lusaka-20260628,2026-07-02T12:52:55,-15.371145,28.338037,0.4073,Lusaka,Lusaka,Munali,Roma,14,2,no,0,711,258,1224,no road damage (photo filter)
-26f03a5ce90a,lusaka-20260628,2026-07-03T01:32:11,-15.355461,28.347123,0.6181,Lusaka,Lusaka,Munali,Munali,2,7,no,1918,1070,2163,1420,no road damage (photo filter)
+26f03a5ce90a,lusaka-20260628,2026-07-03T01:32:11,-15.365086,28.335962,0.6181,Lusaka,Lusaka,Munali,Roma,2,7,yes,1918,1070,2163,1420,no road damage (photo filter)
 f6840b5e1792,lusaka-20260628,2026-07-03T01:32:28,-15.365212,28.335982,0.6992,Lusaka,Lusaka,Munali,Roma,1,3,no,1915,1071,2163,1418,no road damage (photo filter)
 df940fbbd320,lusaka-20260628,2026-07-03T01:34:27,-15.365961,28.338204,0.5268,Lusaka,Lusaka,Munali,Munali,36,1,no,0,1222,341,1384,no road damage (photo filter)
 2866b750af86,lusaka-20260628,2026-07-03T01:40:01,-15.380402,28.343925,0.5502,Lusaka,Lusaka,Munali,Munali,42,1,no,534,724,1230,1064,no road damage (photo checked)
@@ -13478,7 +13478,7 @@ c7e008c6a6ee,livingstone_lusaka-20241107,2024-11-07T20:36:48,-15.556291,28.27283
 e50d837d1602,livingstone_lusaka-20241107,2024-11-07T20:36:55,-15.556093,28.272713,0.5131,Lusaka,Chilanga,Chilanga,,43,1,no,342,674,666,872,no road damage (photo filter)
 4581d0433518,livingstone_lusaka-20241107,2024-11-07T20:36:57,-15.55565,28.2724,0.4957,Lusaka,Chilanga,Chilanga,,40,1,no,220,719,591,963,no road damage (photo filter)
 249cb827da62,livingstone_lusaka-20241107,2024-11-07T20:37:08,-15.554551,28.271533,0.4343,Lusaka,Chilanga,Chilanga,,35,1,no,449,729,593,848,no road damage (photo filter)
-0878e61a0eb3,livingstone_lusaka-20241107,2024-11-07T20:37:39,-15.55,28.270361,0.6291,Lusaka,Chilanga,Chilanga,,39,2,no,412,713,754,906,no road damage (photo filter)
+0878e61a0eb3,livingstone_lusaka-20241107,2024-11-07T20:37:39,-15.55253,28.270361,0.6291,Lusaka,Chilanga,Chilanga,,39,2,yes,412,713,754,906,no road damage (photo filter)
 66fbf59723b6,livingstone_lusaka-20241107,2024-11-07T20:38:01,-15.551101,28.269417,0.4514,Lusaka,Chilanga,Chilanga,,35,2,no,200,798,470,1056,no road damage (photo filter)
 467a0cd46507,livingstone_lusaka-20241107,2024-11-07T20:38:05,-15.551259,28.269507,0.5867,Lusaka,Chilanga,Chilanga,,36,2,no,288,725,439,846,no road damage (photo filter)
 42f17acc274f,livingstone_lusaka-20241107,2024-11-07T20:39:01,-15.546372,28.266703,0.4074,Lusaka,Chilanga,Chilanga,,24,1,no,249,743,407,885,no road damage (photo filter)
@@ -13708,9 +13708,9 @@ b3d348f8bc1c,lusaka-20230716,2023-07-18T07:50:09,-15.385063,28.338477,0.6504,Lus
 a232ab10c501,lusaka-20230716,2023-07-18T07:54:06,-15.387162,28.338444,0.564,Lusaka,Lusaka,Munali,Munali,2,4,no,742,1247,964,1370,
 9336a193f032,lusaka-20230716,2023-07-18T07:57:16,-15.387341,28.330241,0.568,Lusaka,Lusaka,Munali,Kalingalinga,35,3,no,485,1200,594,1234,no road damage (photo filter)
 0b75f7dbd4c8,lusaka-20230716,2023-07-18T07:59:24,-15.391056,28.327421,0.6951,Lusaka,Lusaka,Munali,Kalingalinga,9,8,no,1284,107,1527,422,above the road
-221afc504187,lusaka-20230716,2023-07-18T13:45:33,-15.400631,28.319373,0.7447,Lusaka,Lusaka,Munali,Kalingalinga,9,2,no,12,439,185,541,above the road
-d36139c86c17,lusaka-20230716,2023-07-18T13:46:10,-15.399247,28.321163,0.4424,Lusaka,Lusaka,Munali,Kalingalinga,23,2,no,564,1239,761,1296,
-c8be06922ebf,lusaka-20230716,2023-07-18T13:46:24,-15.399512,28.321993,0.4693,Lusaka,Lusaka,Munali,Kalingalinga,32,1,no,1084,1112,1204,1144,no road damage (photo filter)
+221afc504187,lusaka-20230716,2023-07-18T13:45:33,-15.39004,28.33002,0.7447,Lusaka,Lusaka,Munali,Kalingalinga,9,2,yes,12,439,185,541,above the road
+d36139c86c17,lusaka-20230716,2023-07-18T13:46:10,-15.39004,28.33002,0.4424,Lusaka,Lusaka,Munali,Kalingalinga,23,2,yes,564,1239,761,1296,
+c8be06922ebf,lusaka-20230716,2023-07-18T13:46:24,-15.39004,28.33002,0.4693,Lusaka,Lusaka,Munali,Kalingalinga,32,1,yes,1084,1112,1204,1144,no road damage (photo filter)
 36ed5de03d4a,lusaka-20230716,2023-07-18T13:46:56,-15.39141,28.331303,0.485,Lusaka,Lusaka,Munali,Kalingalinga,20,3,no,1406,1123,1668,1282,no road damage (photo filter)
 178ba1c396e6,lusaka-20230716,2023-07-18T13:48:14,-15.394975,28.335803,0.633,Lusaka,Lusaka,Munali,Kalingalinga,34,2,no,798,348,1920,923,very large box
 4db18c1318f1,lusaka-20230716,2023-07-18T13:48:16,-15.395072,28.335929,0.4933,Lusaka,Lusaka,Munali,Kalingalinga,26,3,no,308,111,560,225,above the road
@@ -14054,8 +14054,8 @@ e5966df14da9,lusaka-20230716,2023-07-22T11:12:13,-15.364766,28.337687,0.5551,Lus
 57cdc0355d6b,lusaka-20230716,2023-07-25T09:02:03,-15.362044,28.340967,0.6103,Lusaka,Lusaka,Munali,Munali,55,2,no,1340,1311,1575,1440,no road damage (photo filter)
 480817ed300b,lusaka-20230716,2023-07-25T09:05:17,-15.361727,28.341789,0.449,Lusaka,Lusaka,Munali,Munali,,1,no,2033,1165,2147,1234,no road damage (photo filter)
 35be078b1d8b,lusaka-20230716,2023-07-25T09:05:29,-15.361727,28.341789,0.4209,Lusaka,Lusaka,Munali,Munali,,1,no,2043,1167,2160,1238,no road damage (photo filter)
-d39c4379f12b,lusaka-20230716,2023-07-25T18:13:00,-15.357178,28.348645,0.7188,Lusaka,Lusaka,Munali,Munali,5,8,no,56,360,2535,1425,very large box
-d91b47aed854,lusaka-20230716,2023-07-25T18:13:18,-15.357961,28.347599,0.4709,Lusaka,Lusaka,Munali,Munali,43,1,no,2161,404,2558,633,no road damage (photo filter)
+d39c4379f12b,lusaka-20230716,2023-07-25T18:13:00,-15.362722,28.340308,0.7188,Lusaka,Lusaka,Munali,Munali,5,8,yes,56,360,2535,1425,very large box
+d91b47aed854,lusaka-20230716,2023-07-25T18:13:18,-15.362722,28.340308,0.4709,Lusaka,Lusaka,Munali,Munali,43,1,yes,2161,404,2558,633,no road damage (photo filter)
 37f9c199259c,lusaka-20230716,2023-07-25T18:13:23,-15.362722,28.340308,0.4856,Lusaka,Lusaka,Munali,Munali,46,1,no,1429,289,2560,1327,very large box
 5f6f6cebe6ff,lusaka-20230716,2023-07-25T18:13:40,-15.364091,28.338485,0.574,Lusaka,Lusaka,Munali,Munali,48,2,no,1325,349,2559,1321,very large box
 4b82e5ec4f26,lusaka-20230716,2023-07-26T09:01:38,-15.361739,28.341292,0.5314,Lusaka,Lusaka,Munali,Munali,40,1,no,3,208,302,1168,no road damage (photo filter)
@@ -16668,7 +16668,7 @@ a12991546668,lusaka-20230526,2023-05-27T08:52:21,-15.368203,28.337268,0.416,Lusa
 8a20f6f97823,lusaka-20230526,2023-05-27T08:52:25,-15.368569,28.337158,0.4079,Lusaka,Lusaka,Munali,Roma,39,1,no,1756,439,2555,1040,very large box
 c1d92bc74bcd,lusaka-20230526,2023-05-27T08:52:34,-15.369678,28.336861,0.4106,Lusaka,Lusaka,Munali,Roma,62,1,no,1079,1085,1131,1101,no road damage (photo filter)
 bc64670fcaed,lusaka-20230526,2023-05-27T08:52:36,-15.369967,28.3368,0.599,Lusaka,Lusaka,Munali,Roma,62,1,no,1328,1148,1552,1205,
-11d147e414ec,lusaka-20230526,2023-05-27T08:52:51,-15.371468,28.337081,0.6301,Lusaka,Lusaka,Munali,Roma,46,1,no,1515,1166,1699,1235,
+11d147e414ec,lusaka-20230526,2023-05-27T08:52:51,-15.3772,28.3374,0.6301,Lusaka,Lusaka,Munali,,46,1,yes,1515,1166,1699,1235,
 109ad026caa3,lusaka-20230526,2023-05-27T08:53:01,-15.37518,28.337519,0.4774,Lusaka,Lusaka,Munali,Munali,,1,yes,950,1214,1071,1271,
 11e937395778,lusaka-20230526,2023-05-27T08:53:08,-15.377779,28.337826,0.426,Lusaka,Lusaka,Munali,Munali,25,1,no,1601,1084,1762,1129,
 37159c88f5e0,lusaka-20230526,2023-05-27T08:53:12,-15.378158,28.338062,0.5683,Lusaka,Lusaka,Munali,Munali,31,1,no,1707,1292,1893,1358,
