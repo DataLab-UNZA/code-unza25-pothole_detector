@@ -176,7 +176,7 @@ def _detection(job_id, d, gps=frozenset()):
             "cropImage": f"{base}/crops/{d['id']}.jpg", "frameIndex": d["frame_index"],
             "speedKmh": d["speed_kmh"], "seen": d.get("seen"), "clip": d.get("clip"),
             "gpsInterpolated": bool(d.get("gps_interpolated")),
-            "gpsImage": f"{base}/gps/{d['id']}.jpg" if d["id"] in gps else None,
+            "gpsImage": f"{base}/gps/{d['id']}.jpg?v=2" if d["id"] in gps else None,
             "province": d.get("province"), "district": d.get("district"),
             "constituency": d.get("constituency"), "ward": d.get("ward")}
 

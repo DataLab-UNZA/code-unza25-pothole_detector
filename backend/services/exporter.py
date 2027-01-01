@@ -51,9 +51,38 @@ def split_jumps(coords, km=1.0, min_pts=5):
     return keep or [max(pieces, key=len)] if coords else []
 
 
+def drop_detours(coords, metres=25.0, longest=150, gap=300.0):
+    """Drop runs of route points that jump away and later jump back by the same distance (a misread GPS digit).
+
+    The points have no time, so only the shape is used: a misread digit moves every point that has it by the same
+    amount, so the jump out and the jump back are equal and opposite. A car that turns round moves in small steps, and
+    a dashcam whose text stood still jumps forwards only; neither is touched. A run is kept when dropping it would
+    leave a hole of more than `gap` metres in the line."""
+    v = lambda a, b: ((b[0] - a[0]) * 107300, (b[1] - a[1]) * 110600)
+    size = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
+    steps = [v(a, b) for a, b in zip(coords, coords[1:])]
+    jumps = [i for i, s in enumerate(steps) if size(s) > metres]
+    drop, done = set(), -1
+    for n, i in enumerate(jumps):
+        if i <= done:
+            continue
+        for j in jumps[n + 1:]:
+            if j - i > longest:
+                break
+            small = min(size(steps[i]), size(steps[j]))
+            left = size((steps[i][0] + steps[j][0], steps[i][1] + steps[j][1]))
+            # one or two points may be only a little away; a longer run must be a clear jump
+            if left < 0.3 * small + (0 if small < 60 else 25) and (j - i <= 2 or small > 60) \
+                    and size(v(coords[i], coords[j + 1])) < gap:
+                drop.update(range(i + 1, j + 1))
+                done = j
+                break
+    return [c for k, c in enumerate(coords) if k not in drop]
+
+
 def clean_lines(coords):
-    """Route line(s) for drawing: one-point spikes removed, split at remaining big jumps."""
-    return [p for p in split_jumps(despike(coords)) if len(p) > 1]
+    """Route line(s) for drawing: spikes and misread runs removed, split at remaining big jumps."""
+    return [p for p in split_jumps(drop_detours(drop_detours(despike(coords)))) if len(p) > 1]
 
 
 def clean_track(gj):

@@ -42,7 +42,7 @@ def detection(job_id, p):  # as main._detection in public mode
             "confidence": p["confidence"], "timestamp": p["timestamp"], "frameImage": crop, "cropImage": crop,
             "frameIndex": p.get("frame_index"), "speedKmh": p.get("speed_kmh"), "seen": p.get("seen"),
             "clip": p.get("clip"), "gpsInterpolated": bool(p.get("gps_interpolated")),
-            "gpsImage": f"{base}/gps/{p['id']}.jpg" if (data / job_id / "gps" / f"{p['id']}.jpg").exists() else None,
+            "gpsImage": f"{base}/gps/{p['id']}.jpg?v=2" if (data / job_id / "gps" / f"{p['id']}.jpg").exists() else None,
             **{k: p.get(k) for k in ("province", "district", "constituency", "ward")}}
 
 

@@ -197,7 +197,7 @@ export default function PotholeMap({ detections, tracks, onMapReady, selectedId,
               </a>
               {d.gpsImage && <figure style={{ margin: "6px 0 0" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={assetUrl(d.gpsImage)} alt="GPS text in the original image: speed, position, date and time" style={{ width: "100%", aspectRatio: "540 / 116", borderRadius: 4 }} />
+                <img src={assetUrl(d.gpsImage)} alt="GPS text in the original image: speed, position, date and time" style={{ width: "100%", aspectRatio: "581 / 132", objectFit: "contain", background: "#1A1D2E", borderRadius: 4 }} />
                 <figcaption style={{ marginTop: 2, fontSize: 11, color: "#64748b" }}>GPS text in the original image. Compare it with the position below, which software read from it.</figcaption>
               </figure>}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>

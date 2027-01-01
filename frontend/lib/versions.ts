@@ -7,9 +7,10 @@ export const REPO = "https://github.com/DataLab-UNZA/code-unza25-pothole_detecto
 export const versions: Version[] = [
   {
     name: "Since version 2.0.0",
-    date: "December 2026",
+    date: "December 2026 to January 2027",
     note: "On this site, but not yet in a numbered version.",
-    changes: [["December 31, 2026", "Each marker now shows the GPS text from its original image under the photo, so that anyone can compare it with the position the app read. New trips are read with a program made for this text, which misreads far fewer digits."],
+    changes: [["January 1, 2027", "Corrected positions: 1,244 of the 17,674 stored markers moved, most of them by a few metres, 419 by more than 30 metres and 79 by more than 1 kilometre. The software had misread the GPS text, and the text was read again from the full-size videos. The project lead compared 140 of these readings with the pictures. The GPS text under each photo is now sharp enough to read, and the false spikes are gone from the green route lines."],
+      ["December 31, 2026", "Each marker now shows the GPS text from its original image under the photo, so that anyone can compare it with the position the app read. New trips are read with a program made for this text, which misreads far fewer digits."],
       ["December 24, 2026", "This version history was added. The privacy text now says how the photos were checked: all of them by software, and all 581 blurred photos and 300 others by the project lead."]],
   },
   {
