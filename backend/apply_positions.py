@@ -1,6 +1,6 @@
 """Put corrected positions into the job folders and, on the server, into the database.
 
-  python apply_positions.py ../evaluation/gps_check/positions-20261231.csv [--jobs data/jobs]
+  python apply_positions.py ../evaluation/gps_check/positions-20270101.csv [--jobs data/jobs]
 
 The list has one row per marker (id, trip, latitude, longitude, position: read or estimated). The position it had
 before stays in detections.geojson as ocr_latitude and ocr_longitude. Running it twice changes nothing more.

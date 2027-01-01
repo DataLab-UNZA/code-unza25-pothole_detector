@@ -1,4 +1,4 @@
-"""positions-20261231.csv (every marker whose position changes, and how each position was found) and the check page."""
+"""positions-20270101.csv (every marker whose position changes, and how each position was found) and the check page."""
 import sys,pickle,csv,base64,collections,cv2; sys.path.insert(0,'.')
 from labels import R; import json,os,numpy as np
 R2,_=pickle.load(open('final2.pkl','rb')); app=os.path.join(R,'../../'); sys.path.insert(0,os.path.abspath(app)); no=set(open('no_text.txt').read().split())
@@ -17,7 +17,7 @@ for J,i,_,how,ola,olo,la,lo,d in R2:
     if d>30: c['>30']+=1; c['>30 shown']+=i not in hid
     if d>1000: c['>1km']+=1; c['>1km shown']+=i not in hid
 est0=sum(bool(p.get('gps_interpolated')) for d in det.values() for p in d); print(c,'estimated before',est0,'after',sum(r['position']=='estimated' for r in rows))
-rows.sort(key=lambda r:-r['moved_m']); w=csv.DictWriter(open('positions-20261231.csv','w',newline=''),rows[0].keys()); w.writeheader(); w.writerows(rows); print(len(rows))
+rows.sort(key=lambda r:-r['moved_m']); w=csv.DictWriter(open('positions-20270101.csv','w',newline=''),rows[0].keys()); w.writeheader(); w.writerows(rows); print(len(rows))
 # markers of one trip that are now within 15 m of a more certain one
 def near(ds,pos):
     n=0; xy=np.array([pos(d) for d in ds]); o=np.argsort([-d['confidence'] for d in ds]); kept=[]; 
