@@ -7,7 +7,9 @@ API it reads docs/data/*.json, written here in exactly the shape the API returns
 Only close-up crops and GeoJSON are published (no videos, no full frames), with number plates and
 faces blurred where found, as on the live public site.
 
-  python export_static.py --refresh   # rules or areas changed, same runs: rewrites the data files from docs/data itself
+  python export_static.py --refresh   # rules, areas or positions changed, same runs: rewrites the data files from docs/data itself
+
+Corrected positions go in first with: python apply_positions.py <list> --jobs ../docs/data
 """
 import argparse
 import json
@@ -51,10 +53,13 @@ if a.refresh:  # photos, routes and detections as exported before; only the file
     jobs = json.loads((data / "jobs.json").read_text())
     for j in jobs:
         gj = json.loads((data / j["id"] / "detections.geojson").read_text())
+        for f in gj["features"]:
+            f["properties"].update(lookup(f["properties"]["latitude"], f["properties"]["longitude"]))
         (data / j["id"] / "detections.geojson").write_text(json.dumps(tag_geojson(gj)))
         stored[j["id"]] = [f["properties"] for f in gj["features"]]
         dets[j["id"]] = [detection(j["id"], p) for p in stored[j["id"]]]
-        tracks[j["id"]] = json.loads((data / "results" / f"{j['id']}.json").read_text())["tracks"]
+        lines = json.loads((data / "results" / f"{j['id']}.json").read_text())["tracks"]
+        tracks[j["id"]] = [ln for l in lines for ln in clean_lines(l)]
 for job in a.jobs:
     src, dst = db.JOBS_DIR / job, data / job
     if not (src / "plates.json").exists():
