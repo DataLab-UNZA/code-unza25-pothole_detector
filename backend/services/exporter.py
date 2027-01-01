@@ -72,7 +72,8 @@ def drop_detours(coords, metres=25.0, longest=150, gap=300.0):
             small = min(size(steps[i]), size(steps[j]))
             left = size((steps[i][0] + steps[j][0], steps[i][1] + steps[j][1]))
             # one or two points may be only a little away; a longer run must be a clear jump
-            if left < 0.3 * small + (0 if small < 60 else 25) and (j - i <= 2 or small > 60) \
+            # a single point that turns back sharply is never a car
+            if (left < (0.6 if j - i == 1 and small > 60 else 0.3) * small + (0 if small < 60 else 25)) and (j - i <= 2 or small > 60) \
                     and size(v(coords[i], coords[j + 1])) < gap:
                 drop.update(range(i + 1, j + 1))
                 done = j
@@ -80,9 +81,18 @@ def drop_detours(coords, metres=25.0, longest=150, gap=300.0):
     return [c for k, c in enumerate(coords) if k not in drop]
 
 
+def trim_ends(coords, metres=60.0, points=5):
+    """Drop a few points at either end that lie a jump away from the rest (no jump back to recognise them by)."""
+    far = lambda a, b: (((b[0] - a[0]) * 107300) ** 2 + ((b[1] - a[1]) * 110600) ** 2) ** 0.5 > metres
+    for _ in range(2):  # once for each end
+        cut = [i for i in range(1, min(points, len(coords) - 1) + 1) if far(coords[i - 1], coords[i])]
+        coords = coords[cut[-1]:][::-1] if cut else coords[::-1]
+    return coords
+
+
 def clean_lines(coords):
     """Route line(s) for drawing: spikes and misread runs removed, split at remaining big jumps."""
-    return [p for p in split_jumps(drop_detours(drop_detours(despike(coords)))) if len(p) > 1]
+    return [p for q in split_jumps(drop_detours(drop_detours(despike(coords)))) for p in [trim_ends(q)] if len(p) > 1]
 
 
 def clean_track(gj):

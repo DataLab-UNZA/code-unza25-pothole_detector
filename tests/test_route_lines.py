@@ -27,3 +27,7 @@ def test_text_that_stood_still_then_caught_up_is_kept():
 def test_no_hole_is_cut_into_the_line():
     line = [P(15 * i, 400 if 10 <= i < 40 else 0) for i in range(60)]
     assert len(clean_lines(line)[0]) == 60
+
+
+def test_a_jump_at_the_end_is_dropped():
+    assert clean_lines([P(0, 300)] + ROAD + [P(900, 500), P(915, 500)]) == [ROAD]
