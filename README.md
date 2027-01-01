@@ -24,9 +24,9 @@ The code is free software under the GNU Affero General Public License, version 3
 
 ## Citation
 
-Please cite the version that you used. Version 2.0.0:
+Please cite the version that you used. Version 2.1.0:
 
-> Phiri, L. (2026). *Road Condition Monitor: Pothole Detection and Mapping from Dashcam Video* (Version 2.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25592672
+> Phiri, L. (2027). *Road Condition Monitor: Pothole Detection and Mapping from Dashcam Video* (Version 2.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25869885
 
 If you use the method or the results, please also cite the paper:
 

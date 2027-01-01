@@ -805,5 +805,7 @@ Asked by Lighton: the close-up photos leave out the GPS text, so nobody could no
 - **To remove one image:** delete that file on the server and restart `potholes-api`.
 - **Paper:** the README, CITATION.cff, the About page and `evaluation/potholepaper26/README.md` link to https://arxiv.org/abs/2612.43206 (without a version number).
 - **Labelling demo:** https://datalab.unza.zm/apps/pothole-labelling/demo.html, a separate page without a password. `labelling/build_demo.py` makes it from `index.html`; run it after every change to that page. Images and labels: `labelling/www/demo/` (7 images of the public dataset). The page never calls the service.
-- **Boundary file:** Kwacha constituency had the district Kabwe; it is now Kitwe. No marker was affected.
+- **Boundary file:** the district of three constituencies was wrong: Kwacha (Kabwe, now Kitwe), Chimwemwe ("Kiwe", now Kitwe) and Ndola Central ("Ndola Central", now Ndola). No marker was affected. The same names should be checked in the Kaggle electoral dataset.
+- **Check of the blurred original images:** 0 of 60 had a readable plate or a recognisable face. That still allows up to about 6% of the others (95% exact interval), so the About page keeps the sentence that something may have been missed.
+- **Version 2.1.0**, tag `v2.1.0`, DOI https://doi.org/10.5281/zenodo.25869885, made by the steps in §39. The Zenodo record of 2.0.0 also links to the paper now.
 

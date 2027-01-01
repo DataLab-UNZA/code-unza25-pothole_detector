@@ -53,7 +53,7 @@ export default function About() {
         model&apos;s confidence.
       </p>
       <p className="text-sm text-muted">
-        Current release: version 2.0.0, December 24, 2026. <a className="text-accent underline" href="#versions">See what has changed</a>.
+        Current release: version 2.1.0, January 1, 2027. <a className="text-accent underline" href="#versions">See what has changed</a>.
       </p>
       <h2 className="font-display text-xl font-semibold">How it works</h2>
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

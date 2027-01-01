@@ -6,9 +6,11 @@ export const REPO = "https://github.com/DataLab-UNZA/code-unza25-pothole_detecto
 
 export const versions: Version[] = [
   {
-    name: "Since version 2.0.0",
-    date: "December 2026 to January 2027",
-    note: "On this site, but not yet in a numbered version.",
+    name: "Version 2.1.0",
+    date: "January 1, 2027",
+    doi: "10.5281/zenodo.25869885",
+    tag: "v2.1.0",
+    note: "Corrected positions, and the original image behind every marker.",
     changes: [["January 1, 2027", "Corrected positions: 1,252 of the 17,674 stored markers moved, 427 of them by more than 30 metres and 84 by more than 1 kilometre. In nearly all cases the software had misread the GPS text, and the text was read again from the full-size videos. For 8 markers the GPS of the dashcam itself was wrong, and their position is now an estimate. The project lead compared 140 of these readings with the pictures. The GPS text under each photo is now sharp enough to read, and the false spikes are gone from the green route lines."],
       ["January 1, 2027", "Each marker now has a link to its whole original image, with number plates, faces and heads blurred where they were found. The About page links to the research paper and to a demo of the labelling tool."],
       ["December 31, 2026", "Each marker now shows the GPS text from its original image under the photo, so that anyone can compare it with the position the app read. New trips are read with a program made for this text, which misreads far fewer digits."],
